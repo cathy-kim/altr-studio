@@ -1,0 +1,10 @@
+packages:
+  - "packages/*"
+  - "apps/*"
+onlyBuiltDependencies:
+  - electron
+  - esbuild
+
+# @electron/osx-sign 이 쓰는 isbinaryfile 4 는 일부 YAML 파일에서 RangeError 로 서명을 멈춘다. 5 에서 고쳐졌다.
+overrides:
+  "@electron/osx-sign>isbinaryfile": ^5.0.7

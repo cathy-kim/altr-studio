@@ -1,0 +1,61 @@
+/* Studio v5 node form under a selected flow node. Colors and radii come from tokens; radius stays at 12px or below. */
+.oc-sv5n { position: relative; z-index: var(--oc-studio-z-form); width: 320px; border-radius: var(--radius-lg); background: var(--oc-studio-panel);
+  box-shadow: var(--oc-studio-pop-form); cursor: default; user-select: text; }
+.oc-sv5n__body { display: grid; gap: 12px; max-height: 250px; overflow-y: auto; scrollbar-width: none; padding: 12px 14px 4px; }
+
+.oc-sv5n-shot { position: relative; height: 120px; border-radius: var(--radius-md); overflow: hidden; background: var(--oc-studio-frame); }
+.oc-sv5n-shot img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.oc-sv5n-shot__ver { position: absolute; left: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 2px; height: 22px; padding: 0 2px;
+  border-radius: var(--radius-sm); background: var(--oc-studio-scrim); font-size: var(--oc-studio-type-caption); color: var(--oc-studio-text); font-variant-numeric: tabular-nums; }
+.oc-sv5n-shot__ver button { display: grid; place-items: center; width: 18px; height: 18px; padding: 0; border: 0; border-radius: var(--radius-sm);
+  background: none; color: inherit; cursor: pointer; }
+.oc-sv5n-shot__ver button:hover:not(:disabled) { background: var(--oc-studio-s15); }
+.oc-sv5n-shot__ver button:disabled { color: var(--oc-studio-text-3); cursor: default; }
+.oc-sv5n-shot__busy { position: absolute; inset: 0; display: grid; place-items: center; background: var(--oc-studio-black-50); font-size: var(--oc-type-sm);
+  color: var(--oc-studio-text); opacity: 0; pointer-events: none; transition: opacity 240ms var(--oc-studio-ease); }
+.oc-sv5n-shot__busy[data-on] { opacity: 1; }
+.oc-sv5n-shot__busy > span { display: inline-flex; align-items: center; gap: 8px; }
+.oc-sv5n-spin { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--oc-studio-white-14); border-top-color: var(--oc-studio-text);
+  flex: none; animation: oc-sv5n-spin 800ms linear infinite; }
+@keyframes oc-sv5n-spin { to { transform: rotate(360deg); } }
+
+.oc-sv5n-faces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.oc-sv5n-faces span { display: grid; gap: 5px; font-size: var(--oc-studio-type-caption); line-height: 1.3; color: var(--oc-studio-text-muted); }
+.oc-sv5n-faces img { display: block; width: 100%; height: 76px; object-fit: cover; object-position: center 20%; border-radius: var(--oc-studio-radius-control); }
+
+.oc-sv5n-f { display: grid; gap: 1px; }
+.oc-sv5n-f__label { display: flex; align-items: center; gap: 8px; min-height: 20px; font-size: var(--oc-studio-type-caption); line-height: 1.3; color: var(--oc-studio-text-3); }
+.oc-sv5n-f__text { display: block; box-sizing: border-box; width: 100%; min-height: 20px; margin: 0; padding: 1px 0; border: 0; border-radius: var(--radius-sm);
+  background: transparent; font: inherit; font-size: var(--oc-studio-type-body); line-height: 1.6; color: var(--oc-studio-white-88); resize: none; overflow: hidden;
+  field-sizing: content; outline: none; transition: background-color 700ms var(--oc-studio-ease), box-shadow 200ms var(--oc-studio-ease); }
+.oc-sv5n-f__text:focus { background: var(--oc-studio-s5); box-shadow: var(--oc-studio-halo); }
+.oc-sv5n-f[data-fresh] .oc-sv5n-f__text { background: var(--oc-studio-accent-08); box-shadow: var(--oc-studio-focus-ring); }
+
+.oc-sv5n-verdict { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: var(--oc-studio-type-caption); opacity: 0; pointer-events: none;
+  transition: opacity 300ms var(--oc-studio-ease); }
+.oc-sv5n-verdict[data-show] { opacity: 1; pointer-events: auto; transition-delay: 320ms; }
+.oc-sv5n-verdict button { display: inline-flex; align-items: center; height: 20px; border: 0; border-radius: var(--radius-sm); font: inherit; cursor: pointer; }
+.oc-sv5n-verdict__keep { padding: 0 7px; background: var(--oc-studio-accent); color: var(--oc-studio-on-accent); font-weight: var(--oc-weight-semibold); }
+.oc-sv5n-verdict__keep:active { background: var(--oc-studio-accent-edge); }
+.oc-sv5n-verdict__undo { padding: 0 6px; background: none; color: var(--oc-studio-text-muted); }
+.oc-sv5n-verdict__undo:hover { color: var(--oc-studio-text); }
+
+.oc-sv5n-ask { margin: 8px; padding: 10px 10px 8px 12px; border-radius: var(--oc-studio-radius-card); background: var(--oc-studio-s5); box-shadow: var(--oc-studio-ring-08);
+  transition: box-shadow 200ms var(--oc-studio-ease); }
+.oc-sv5n-ask:focus-within { box-shadow: var(--oc-studio-ring-accent); }
+.oc-sv5n-ask input { display: block; box-sizing: border-box; width: 100%; height: 20px; padding: 0; border: 0; background: none; outline: none;
+  font: inherit; font-size: var(--oc-studio-type-body); line-height: 20px; color: var(--oc-studio-text); }
+.oc-sv5n-ask input::placeholder { color: var(--oc-studio-text-3); }
+.oc-sv5n-ask__bar { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: var(--oc-studio-type-caption); color: var(--oc-studio-text-muted); white-space: nowrap; }
+.oc-sv5n-ask__model { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* Send: a square icon button with a round mask (allowed), not a pill. */
+.oc-sv5n-send { display: grid; place-items: center; width: 24px; height: 24px; margin-left: auto; padding: 0; border: 0; border-radius: 50%; flex: none;
+  background: var(--oc-studio-s10); color: var(--oc-studio-text-3); cursor: default; transition: background-color 200ms var(--oc-studio-ease), color 200ms var(--oc-studio-ease); }
+.oc-sv5n-send[data-ready] { background: var(--oc-studio-text); color: var(--oc-studio-frame); cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) {
+  .oc-sv5n-shot__busy, .oc-sv5n-f__text, .oc-sv5n-verdict, .oc-sv5n-ask, .oc-sv5n-send { transition: none; }
+  .oc-sv5n-spin { animation-duration: 2400ms; }
+}
+.oc-sv5n-shot__redraw { left: auto; right: 8px; }
+.oc-sv5n-err { margin: 0; font-size: var(--oc-type-sm); line-height: 1.4; color: var(--oc-studio-danger, var(--oc-studio-text)); }

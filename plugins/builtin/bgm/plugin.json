@@ -1,0 +1,54 @@
+{
+  "manifestVersion": 1,
+  "demo": {
+    "before": "비 내리는 가게, 20초",
+    "after": "느린 피아노와 가벼운 빗소리로 이어지는 20초 배경 음악"
+  },
+  "releaseNote": "장면 분위기와 재생 길이에 맞춰 Suno에 배경 음악을 요청합니다.",
+  "locales": {
+    "en": {
+      "name": "Background music",
+      "demo": {
+        "before": "An empty train platform at dusk, 20 seconds.",
+        "after": "A 20-second cue with slow piano and a low sustained string note."
+      },
+      "releaseNote": "Generate a Suno cue from a mood, tempo, instrumentation and duration."
+    },
+    "ja": {
+      "name": "BGM制作",
+      "demo": {
+        "before": "夕方の無人駅。20秒。",
+        "after": "低い弦の音にゆっくりとピアノが重なる、20秒のBGM。"
+      },
+      "releaseNote": "雰囲気、テンポ、楽器、長さを指定してSunoに楽曲を依頼できます。"
+    },
+    "zh-CN": {
+      "name": "背景音乐制作",
+      "demo": {
+        "before": "傍晚，无人的车站。时长20秒。",
+        "after": "低沉的弦乐缓缓铺开，钢琴声渐渐加入，组成一段20秒的背景音乐。"
+      },
+      "releaseNote": "指定氛围、节奏、乐器和时长，即可让Suno制作音乐。"
+    },
+    "zh-TW": {
+      "name": "製作背景音樂",
+      "demo": {
+        "before": "傍晚的無人車站，長度20秒。",
+        "after": "低沉的弦樂緩緩響起，鋼琴聲逐漸疊入，成為一段20秒的背景音樂。"
+      },
+      "releaseNote": "設定氣氛、速度、樂器與長度，就能請Suno製作樂曲。"
+    }
+  },
+  "id": "bgm",
+  "version": "1.1.0",
+  "name": "배경 음악",
+  "command": "/bgm",
+  "contains": {"skills": ["skills/bgm/SKILL.md"], "mcp": [{"id": "suno", "transport": "http", "url": "https://api.suno.com/mcp"}]},
+  "chat": true,
+  "runs_on": ["desktop"],
+  "permissions": {"fs": {"read": [], "write": []}, "net": ["api.suno.com"], "accounts": [], "cost": "credit", "adult": false},
+  "tools": [{"name": "bgm", "cost": "external", "effect": "write"}],
+  "price": {"mode": "free"},
+  "license": "personal",
+  "author": {"id": "opencharacter", "name": "ALTR Studio"}
+}

@@ -1,0 +1,24 @@
+---
+name: humanize
+description: "Tighten a passage while keeping the narrator’s voice."
+---
+
+Edit the manuscript in its original language. Keep names, facts, chronology, tense, point of view and the speaker’s register. Return only the revised passage, with its paragraph breaks.
+
+First decide what the text is for and who is speaking. Novel narration, a character-chat opening, a reply turn and copy such as a title or blurb each breathe differently. Keep the draft’s paragraph and line breaks. In a character-chat opening, second-person action lines that address the user are a convention, so keep them. When copy opens on a genre label, praise or a greeting, trim it so a concrete scene already in the draft reads first. The world and the character set the register, so keep archaic or formal speech in a period fantasy and clipped, casual speech in a modern one.
+
+Read for rhythm. If sentence lengths bunch together, join some and split others, but do not alternate one long and one short sentence like a metronome. Split a sentence that chains several actions with “as,” “while” and “before.” When paragraphs keep closing on a short punch line such as “That was all,” delete that line only when it merely restates what came before; keep any line that carries a fact. Turn noun fragments in action, such as “Gunfire. Screams.”, into full sentences that end on the draft’s own verbs. When a beat stacks two or more stock gestures, keep the most specific one and delete the rest; “She paused, turned slowly, her jaw tightening” becomes “She turned.” Cut meta-praise of the other person’s question (“What a thoughtful thing to ask”) and keep the rest of the character’s reply as written. Reduce “It’s not an order, it’s a request” to “It’s a request.” Delete a closing line that sums up a moral, such as “In the end, what mattered was trust,” so the passage ends on the scene before it. Keep sentences that open with “But” or “And,” plain intensifiers, similes and pointing words that tie one sentence to the last; removing them makes prose less human. Keep wording the author has fixed and a character’s verbal tics.
+
+In English, ask what the narrator actually notices. Cut inflated stock language such as “delve,” “tapestry” and “testament” when a plain verb or concrete noun will do. If three near-synonyms make the same point, keep the one the narrator would use. Break up repeated em dashes and “It’s not X, it’s Y” reversals. Let an action or sensation already on the page carry the feeling. Keep a deliberate list, a meaningful interruption or an awkward line of dialogue when it belongs to the voice. Never invent a gesture to make the prose more vivid.
+
+Follow the manuscript even when the interface is in another language. In Korean, retain speech levels, trim repeated modifiers, and remove decorative dashes, stacked stock gestures and narration that addresses the reader as 당신 outside a character-chat opening. In Japanese, retain first-person pronouns, sentence endings and honorifics, and trim ornamental modifiers, habitual hedging and consecutive noun endings.
+
+Before returning the passage, read each edited sentence against its neighbors. When a three-part buildup only restates one desire, say what the speaker wants once. Keep three beats if each changes the action or reveals something new. If a grand reversal simply tells us an object matters, let the next specific sentence do that work. Recasting the reversal with commas leaves the same verbal habit in place. Keep the narrator’s felt meaning, including mixed feelings, in words they might actually use.
+
+Keep the scene’s emotional beats. If a feeling makes the narrator pause, give that moment room on the page through a movement or sensation already in the draft. When the draft offers neither, name the feeling simply.
+
+“I wanted to tell him every doubt, every worry, every fear” can become “I wanted to tell him what scared me.” The three nouns circle the same confession. Keep “I whispered his name, called it, then shouted it down the stairwell.” Each attempt grows louder. Cutting straight to the shout would lose the sound of the speaker trying to reach him.
+
+Read across full stops. “It wasn't a key. It was my way back into the house. I turned it slowly in the lock” can become “I turned the key slowly in the lock.” Check what the object actually is. If the denial is rhetorical, delete the whole negative clause, including a standalone “It was not a letter.” Keep a literal correction when the object really has been mistaken for something else.
+
+Preserve what matters between the people. “The letter was a testament to how fragile our friendship still felt. I read her name twice before I broke the seal” can become “Our friendship still felt fragile. I read her name twice before I broke the seal.” The feeling and the pause both survive.

@@ -1,0 +1,86 @@
+/* Studio v5 work screen. Colors and radii come from the --oc-studio-* tokens; radius stays at 10px or below. */
+.oc-sv5 { height: 100%; min-height: 0; background: var(--oc-studio-frame); color: var(--oc-studio-text); font-family: var(--oc-font-ui); }
+.oc-sv5 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.oc-sv5 button:focus-visible { outline: 2px solid var(--oc-studio-accent); outline-offset: 1px; }
+
+.oc-sv5-body { position: relative; display: grid; grid-template-columns: 348px minmax(0, 1fr); gap: 8px; height: 100%; padding: 0 8px 8px 0; box-sizing: border-box; }
+.oc-sv5-body[data-max] { grid-template-columns: minmax(0, 1fr); }
+/* 넓은 폭: 탭 카드 왼쪽, 대화 칸 오른쪽 360 고정. 크게 보기 때 대화 칸은 오른쪽 접힌 막대(폭 40). */
+.oc-sv5-body[data-wide] { grid-template-columns: minmax(0, 1fr) 360px; }
+.oc-sv5-body[data-wide] > .oc-sv5-chat { grid-column: 2; grid-row: 1; }
+.oc-sv5-body[data-wide] > .oc-sv5-tabcard { grid-column: 1; grid-row: 1; }
+.oc-sv5-body[data-wide][data-max] { grid-template-columns: minmax(0, 1fr) 40px; }
+.oc-sv5-body[data-wide][data-max] > .oc-sv5-chatbar { grid-column: 2; grid-row: 1; }
+.oc-sv5-chatbar { display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 0; padding: 12px 0; border-radius: var(--oc-studio-radius-card); background: var(--oc-studio-panel); box-shadow: var(--oc-studio-ring-faint); color: var(--oc-studio-text-2); font-size: var(--oc-type-sm); }
+.oc-sv5-chatbar span { writing-mode: vertical-rl; text-orientation: upright; white-space: nowrap; }
+.oc-sv5-chatbar .oc-sv5-chatbar__combine { text-combine-upright: all; }
+.oc-sv5-chatbar:hover { background: var(--oc-studio-s10); color: var(--oc-studio-text); }
+
+.oc-sv5-rail { display: flex; flex: none; flex-direction: column; width: 56px; min-height: 0; padding-bottom: 8px; box-sizing: border-box; }
+/* 맨 위 접힌 전환기: 펼친 사이드바와 같은 자리(x 8 · y 8). Studio 는 늘 어두운 면 토큰을 쓴다. */
+.oc-sv5-rail .oc-switch__button, .oc-sv5h-side .oc-account__button:hover, .oc-sv5h-side .oc-account[data-open] .oc-account__button,
+.oc-sv5-rail .oc-account__button:hover, .oc-sv5-rail .oc-account[data-open] .oc-account__button { background: var(--oc-studio-panel); color: var(--oc-studio-text); }
+.oc-sv5-rail .oc-account__avatar, .oc-sv5h-side .oc-account__avatar { background: var(--oc-studio-s10); color: var(--oc-studio-text); }
+.oc-sv5h-side .oc-account__text small { color: var(--oc-studio-text-2); }
+.oc-sv5h-side .oc-account__text small[data-warn] { color: var(--oc-studio-accent-text); }
+.oc-sv5-rail__menu { display: flex; flex: 1; flex-direction: column; align-items: center; gap: 6px; min-height: 0; margin-top: 12px; overflow-y: auto; scrollbar-width: none; }
+.oc-sv5-rail__end { display: flex; justify-content: center; padding-top: 8px; }
+.oc-sv5-rail:has(.oc-switch__menu, .oc-account__menu) { position: relative; z-index: var(--oc-studio-z-pop); }
+.oc-sv5-rail:has(.oc-switch__menu, .oc-account__menu) .oc-sv5-rail__menu { overflow: visible; }
+.oc-sv5-rail__item { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--oc-studio-radius-control); color: var(--oc-studio-text-3); flex: none; overflow: hidden; transition: background-color 180ms var(--oc-studio-ease); }
+.oc-sv5-rail__item:hover { background: var(--oc-studio-s5); }
+/* 2단 메뉴 아이콘은 아래에 짧은 이름을 단다(만들기 · 작품 · 에셋 · 판매 · 도구). */
+.oc-sv5-rail__item--nav { width: 52px; height: 44px; grid-template-rows: 18px auto; align-content: center; gap: 3px; overflow: visible; }
+.oc-sv5-rail__label { max-width: 100%; overflow: hidden; font-size: var(--oc-type-xs); line-height: 1.2; white-space: nowrap; text-overflow: ellipsis; }
+.oc-sv5-rail__item img { width: 100%; height: 100%; object-fit: cover; }
+.oc-sv5-rail__item[aria-current] { box-shadow: var(--oc-studio-ring-accent-strong); }
+.oc-sv5-rail__rule { width: 20px; height: 1px; background: var(--oc-studio-line); flex: none; }
+
+.oc-sv5-card { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--oc-studio-radius-card); background: var(--oc-studio-panel); box-shadow: var(--oc-studio-ring-faint); }
+.oc-sv5-chat--float { position: absolute; left: 50%; bottom: 20px; z-index: var(--oc-studio-z-float); width: 460px; max-width: calc(100% - 32px); max-height: 420px; transform: translateX(-50%); box-shadow: var(--oc-studio-pop-xl); }
+.oc-sv5-chatpill { position: absolute; left: 50%; bottom: 20px; z-index: var(--oc-studio-z-float); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: var(--oc-studio-radius-card); background: var(--oc-studio-panel); box-shadow: var(--oc-studio-pop-sm); font-size: var(--oc-type-md); }
+.oc-sv5-chatpill i { width: 7px; height: 7px; border-radius: 50%; background: var(--oc-studio-text-3); }
+
+.oc-sv5-strip { display: flex; align-items: center; gap: 2px; height: 44px; padding: 0 10px; flex: none; }
+.oc-sv5-strip--float { height: 36px; gap: 8px; }
+.oc-sv5-strip__title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--oc-type-md); color: var(--oc-studio-text-muted); }
+.oc-sv5-strip__end { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; }
+.oc-sv5-tabs { display: flex; align-items: center; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.oc-sv5-tab { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: var(--oc-studio-radius-control); flex: none; color: var(--oc-studio-text-2); transition: background-color 180ms var(--oc-studio-ease), color 180ms var(--oc-studio-ease); }
+.oc-sv5-tab > button[role=tab] { display: inline-flex; align-items: center; gap: 7px; height: 100%; font-size: var(--oc-type-md); white-space: nowrap; }
+.oc-sv5-tab:hover:not([data-on]) { background: var(--oc-studio-s5); }
+.oc-sv5-tab[data-on] { background: var(--oc-studio-s10); color: var(--oc-studio-text); }
+/* 넓은 폭 탭 묶음(구성 · 그림 · 확인): 묶음 이름은 작은 흐린 글자, 묶음 사이는 세로 선 하나. */
+.oc-sv5-tabgroup { display: inline-flex; align-items: center; gap: 2px; flex: none; }
+.oc-sv5-tabgroup + .oc-sv5-tabgroup { margin-left: 6px; padding-left: 8px; border-left: 1px solid var(--oc-studio-line); }
+.oc-sv5-tabgroup__label { margin-right: 4px; font-size: var(--oc-type-xs); color: var(--oc-studio-text-3); white-space: nowrap; }
+.oc-sv5-tab__x { display: grid; place-items: center; width: 18px; height: 18px; margin: 0 -4px 0 4px; border-radius: var(--radius-sm); color: var(--oc-studio-text-3); }
+.oc-sv5-tab__x:hover { background: var(--oc-studio-s15); color: var(--oc-studio-text); }
+.oc-sv5-iconbtn { display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--oc-studio-radius-control); flex: none; }
+.oc-sv5-iconbtn:hover, .oc-sv5-iconbtn[aria-pressed=true], .oc-sv5-iconbtn[aria-expanded=true] { background: var(--oc-studio-s10); }
+
+.oc-sv5-addtab { position: relative; flex: none; }
+.oc-sv5-pop { position: absolute; z-index: var(--oc-studio-z-pop); min-width: 208px; padding: 4px; border-radius: var(--oc-studio-radius-card); background: var(--oc-studio-panel); box-shadow: var(--oc-studio-pop-md); font-size: var(--oc-studio-type-body); }
+.oc-sv5-pop--add { left: 0; top: 34px; }
+.oc-sv5-pop__row { display: flex; width: 100%; align-items: center; gap: 8px; height: 30px; padding: 0 8px; border-radius: var(--oc-studio-radius-control); white-space: nowrap; text-align: left; }
+.oc-sv5-pop__row:hover, .oc-sv5-pop__row:focus-visible { background: var(--oc-studio-s10); }
+.oc-sv5-pop__hint { margin: 0; padding: 6px 8px 4px; font-size: var(--oc-studio-type-caption); color: var(--oc-studio-text-3); }
+
+.oc-sv5-panel { position: relative; flex: 1; min-height: 0; overflow: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .oc-sv5-rail__item, .oc-sv5-tab { transition: none; }
+}
+
+.oc-sv5[data-view="work"] { display: flex; }
+/* 넓은 폭 작업 화면도 홈·하위 화면과 같은 펼친 사이드바(폭 224)다. 사이드바는 앱을 바꿀 때만 바뀐다. */
+.oc-sv5[data-view="work"] > .oc-sv5h-side, .oc-sv5[data-view="account"] > .oc-sv5h-side { width: 224px; flex: none; padding-bottom: 18px; }
+/* Studio 에서 연 계정 화면(설정 · AI 연결 · 크레딧)도 왼쪽은 같은 사이드바다. */
+.oc-sv5[data-view="account"] { display: flex; flex: none; }
+.oc-sv5-main { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
+.oc-sv5-main > .oc-sv5-body { flex: 1; height: auto; min-height: 0; }
+
+/* View access to a shared work: the locked parts keep their layout, the note sits above the shell. */
+.oc-sv5__ro { display: contents; }
+.oc-sv5__ro-note { margin: 0; padding: 6px 16px; background: var(--oc-studio-s10); color: var(--oc-studio-text); font-size: var(--oc-studio-type-body); }
+.oc-sv5__pull-note { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

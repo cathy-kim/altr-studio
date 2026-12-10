@@ -1,0 +1,38 @@
+/* Studio v5 top bar. Colors come from the --oc-studio-* tokens; radius stays at 10px or below. */
+.oc-sv5t { position: relative; display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 10px 0 14px; box-sizing: border-box; color: var(--oc-studio-text); font-size: var(--oc-type-md); }
+.oc-sv5t button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.oc-sv5t button:focus-visible { outline: 2px solid var(--oc-studio-accent); outline-offset: 1px; }
+.oc-sv5t__lead { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.oc-sv5t__title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--oc-weight-semibold); }
+.oc-sv5t__kind, .oc-sv5t__saved { flex: none; font-size: var(--oc-type-sm); color: var(--oc-studio-text-3); }
+.oc-sv5t__saved[data-failed] { color: var(--oc-studio-danger, var(--oc-studio-text)); }
+.oc-sv5t__path { position: relative; display: inline-flex; align-items: center; gap: 4px; min-width: 0; color: var(--oc-studio-text-3); }
+.oc-sv5t__crumb { flex: none; height: 28px; padding: 0 6px; border-radius: var(--radius-sm); color: var(--oc-studio-text-2); }
+.oc-sv5t__crumb:hover { background: var(--oc-studio-s5); color: var(--oc-studio-text); }
+.oc-sv5t .oc-sv5t__switch { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 6px; border-radius: var(--radius-sm); color: var(--oc-studio-text); }
+.oc-sv5t__switch span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oc-sv5t__switch:hover, .oc-sv5t__switch[aria-expanded=true] { background: var(--oc-studio-s5); }
+.oc-sv5t__pop--left { left: 0; right: auto; }
+.oc-sv5t__hint { margin: 0; padding: 6px 8px 4px; font-size: var(--oc-studio-type-caption); color: var(--oc-studio-text-3); }
+.oc-sv5t .oc-sv5-versions__pop { left: 0; right: auto; }
+.oc-sv5t__tools { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+.oc-sv5t__faces { display: inline-flex; margin-right: 4px; }
+.oc-sv5t__faces > span + span { margin-left: -6px; }
+.oc-sv5t__faces img, .oc-sv5t__faces i { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; object-fit: cover; background: var(--oc-studio-s15); font-style: normal; font-size: var(--oc-type-xs); font-weight: var(--oc-weight-semibold); box-shadow: var(--oc-studio-ring-frame); }
+.oc-sv5t__btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: var(--radius-md); box-shadow: var(--oc-studio-inset-line); font-size: var(--oc-studio-type-body); white-space: nowrap; transition: background-color 180ms var(--oc-studio-ease); }
+.oc-sv5t__btn:hover, .oc-sv5t__btn[aria-expanded=true] { background: var(--oc-studio-s5); }
+.oc-sv5t .oc-sv5t__go { display: inline-flex; align-items: center; height: 28px; padding: 0 14px; border-radius: var(--radius-md); background: var(--oc-studio-accent); color: var(--oc-studio-on-accent); font-size: var(--oc-studio-type-body); font-weight: var(--oc-weight-semibold); white-space: nowrap; }
+.oc-sv5t__menu { position: relative; }
+.oc-sv5t__pop { position: absolute; right: 0; top: 34px; z-index: var(--oc-studio-z-pop); min-width: 208px; padding: 4px; border-radius: var(--oc-studio-radius-card); background: var(--oc-studio-panel); box-shadow: var(--oc-studio-pop-md); font-size: var(--oc-studio-type-body); }
+.oc-sv5t__row { display: flex; width: 100%; align-items: center; gap: 10px; height: 30px; padding: 0 8px; border-radius: var(--oc-studio-radius-control); white-space: nowrap; text-align: left; }
+.oc-sv5t__row:hover, .oc-sv5t__row:focus-visible { background: var(--oc-studio-s10); }
+.oc-sv5t__row span { flex: 1; }
+.oc-sv5t__row small { font-size: var(--oc-studio-type-caption); color: var(--oc-studio-text-3); }
+.oc-sv5t__row[data-off] span { color: var(--oc-studio-text-2); }
+.oc-sv5t__rule { display: block; height: 1px; margin: 4px 0; background: var(--oc-studio-line); }
+.oc-sv5t__toast { position: fixed; left: 50%; bottom: 28px; z-index: var(--oc-studio-z-overlay); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: var(--oc-studio-radius-card); background: var(--oc-studio-panel); box-shadow: var(--oc-studio-pop-sm); font-size: var(--oc-type-md); }
+.oc-sv5t__toast svg { color: var(--oc-studio-accent-text); }
+
+@media (prefers-reduced-motion: reduce) {
+  .oc-sv5t__btn { transition: none; }
+}

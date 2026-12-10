@@ -1,0 +1,54 @@
+{
+  "manifestVersion": 1,
+  "demo": {
+    "before": "새벽 열차를 소재로 한 웹툰",
+    "after": "전조등을 등진 주인공을 크게 잡은 웹툰 커버"
+  },
+  "releaseNote": "그림체 참고 자료와 11개 슬롯으로 표지와 썸네일을 제작합니다.",
+  "locales": {
+    "en": {
+      "name": "Webcomic cover",
+      "demo": {
+        "before": "A night conductor framed by the last train’s headlights.",
+        "after": "A vertical webcomic cover with the conductor in silhouette and clear space for the title."
+      },
+      "releaseNote": "Use a style reference and eleven prompt slots to compose or revise a cover."
+    },
+    "ja": {
+      "name": "縦読みマンガの表紙",
+      "demo": {
+        "before": "始発前の車掌を描いた縦読みマンガ",
+        "after": "列車の前照灯を背にした車掌を大きく配し、上部に題字の余白を残した表紙。"
+      },
+      "releaseNote": "絵柄の参考画像と11項目の指定で、表紙の作成と部分修正ができます。"
+    },
+    "zh-CN": {
+      "name": "条漫封面",
+      "demo": {
+        "before": "一部描写首班车发车前列车员的条漫。",
+        "after": "以列车前灯为背景，放大列车员的身影，封面顶部留出标题空间。"
+      },
+      "releaseNote": "结合画风参考图和11项设置，制作封面并进行局部修改。"
+    },
+    "zh-TW": {
+      "name": "直式漫畫封面",
+      "demo": {
+        "before": "以首班車發車前的列車長為主角的直式漫畫。",
+        "after": "以列車頭燈作為背景，突出列車長的身影，封面上方留白放置標題。"
+      },
+      "releaseNote": "搭配畫風參考圖與11項設定，製作封面或進行局部修改。"
+    }
+  },
+  "id": "builtin_webtoon-cover",
+  "version": "1.0.0",
+  "name": "웹툰 커버 만들기",
+  "command": "/webtoon-cover",
+  "contains": {"skills": ["skills/webtoon-cover/SKILL.md"], "mcp": []},
+  "chat": false,
+  "runs_on": ["desktop"],
+  "permissions": {"fs": {"read": ["refs:**"], "write": []}, "net": [], "accounts": ["chatgpt"], "cost": "credit", "adult": false},
+  "tools": [{"name": "webtoon_cover", "cost": "subscription", "effect": "write"}, {"name": "webtoon_cover_credit", "cost": "credit", "effect": "write"}],
+  "price": {"mode": "free"},
+  "license": "personal",
+  "author": {"id": "opencharacter", "name": "ALTR Studio"}
+}

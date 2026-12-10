@@ -1,0 +1,54 @@
+{
+  "manifestVersion": 1,
+  "demo": {
+    "before": "녹슨 열쇠가 나오는 추리소설",
+    "after": "어두운 바닥에 열쇠가 놓인 세로 표지. 위쪽에는 제목 여백."
+  },
+  "releaseNote": "제목과 작가명을 위한 여백을 남긴 세로 표지를 생성합니다.",
+  "locales": {
+    "en": {
+      "name": "Book cover",
+      "demo": {
+        "before": "A mystery about a missing key.",
+        "after": "A rusted key on slate, with the upper third clear for the title."
+      },
+      "releaseNote": "Generate a 3:4 cover centered on a character or object."
+    },
+    "ja": {
+      "name": "書籍の表紙",
+      "demo": {
+        "before": "消えた鍵をめぐるミステリー",
+        "after": "暗い石の上に錆びた鍵。上部を空けた縦長の表紙。"
+      },
+      "releaseNote": "作品を象徴する人物や小物を中心に、縦横比4対3の縦長の表紙を生成します。"
+    },
+    "zh-CN": {
+      "name": "书籍封面",
+      "demo": {
+        "before": "一部围绕失踪钥匙展开的悬疑小说。",
+        "after": "暗色石面上放着一把生锈的钥匙，竖版封面顶部留出书名位置。"
+      },
+      "releaseNote": "以能代表作品的人物或物件为中心，生成高宽比4:3的竖版封面。"
+    },
+    "zh-TW": {
+      "name": "書籍封面",
+      "demo": {
+        "before": "一部以失蹤鑰匙為線索的推理小說。",
+        "after": "深色石面上擺著一把鏽鑰匙，直式封面上方留白，供書名排版。"
+      },
+      "releaseNote": "以象徵作品的人物或物件為主體，產生高寬比4:3的直式封面。"
+    }
+  },
+  "id": "cover",
+  "version": "1.1.0",
+  "name": "작품 표지",
+  "command": "/표지",
+  "contains": {"skills": ["skills/cover/SKILL.md"], "mcp": []},
+  "chat": true,
+  "runs_on": ["desktop"],
+  "permissions": {"fs": {"read": [], "write": ["pack:assets/**"]}, "net": [], "accounts": ["chatgpt"], "cost": "subscription", "adult": false},
+  "tools": [{"name": "cover", "cost": "subscription", "effect": "write"}],
+  "price": {"mode": "free"},
+  "license": "personal",
+  "author": {"id": "opencharacter", "name": "ALTR Studio"}
+}

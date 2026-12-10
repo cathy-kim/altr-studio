@@ -1,0 +1,316 @@
+/*
+ * ALTR Studio 디자인 토큰. 다크가 기본이고, 라이트는 data-theme="light" 일 때만 쓴다.
+ * 색 값은 이 파일에만 둔다(가드 테스트가 확인한다).
+ * Tailwind 4 의 기본 색·반경을 지우고 이 토큰만 쓰게 한다.
+ */
+@theme {
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --color-bg: var(--oc-bg);
+  --color-surface: var(--oc-surface);
+  --color-surface-2: var(--oc-surface-2);
+  --color-line: var(--oc-line);
+  --color-scrim: #111111;
+  /* QR 바탕: 테마와 상관없이 밝아야 휴대폰 카메라가 읽는다(모듈은 scrim). */
+  --color-qr-paper: #FFFFFF;
+  --color-text: var(--oc-text);
+  --color-text-2: var(--oc-text-2);
+  --color-text-3: var(--oc-text-3);
+  --color-primary: var(--oc-primary);
+  --color-on-primary: var(--oc-on-primary);
+  --color-accent: var(--oc-accent);
+  --color-accent-press: var(--oc-accent-press);
+  --color-accent-text: var(--oc-accent-text);
+  --color-on-accent: var(--oc-on-accent);
+  --color-danger: var(--oc-danger);
+  /* 브랜드 고정색: 심볼 타일 블루, 잉크·흰색 워드마크. 테마와 무관하다. */
+  --color-brand-blue: #1A6CF0;
+  --color-brand-ink: #0D0D0D;
+  --color-brand-white: #FFFFFF;
+  /* 심볼 흰 타일의 안쪽 1px 선. 밝은 테마에서만 잉크 12%, 다크는 투명. */
+  --color-brand-edge: var(--oc-brand-edge);
+  /* 화면 안 워드마크: 다크는 흰색, 라이트는 잉크. */
+  --color-wordmark: var(--oc-wordmark);
+  /* 스토리·채팅 v4 의 ALTR 블루. COLORS(무채색+강조 하나) 밖의 별도 축이라 --oc-story-* 로만 둔다. */
+  --color-story-key: var(--oc-story-key);
+  --color-story-key-text: var(--oc-story-key-text);
+  --color-story-tint: var(--oc-story-tint);
+  --color-genre-story: var(--oc-genre-story);
+  --color-genre-chat: var(--oc-genre-chat);
+  --color-genre-vn: var(--oc-genre-vn);
+  --font-serif: var(--oc-font-serif);
+  --color-story-on-key: var(--oc-story-on-key);
+  --color-story-info-head: var(--oc-story-info-head);
+  --color-story-info-body: var(--oc-story-info-body);
+  /* 서체: Tailwind font-sans·font-mono 도 브랜드 스택을 쓴다(fonts.css 가 Geist 를 싣는다). */
+  --font-sans: var(--oc-font-ui);
+  --font-mono: var(--oc-font-mono);
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+}
+
+html:lang(ja) body {
+  line-break: strict;
+}
+
+/* 서체 스택: 라틴은 Geist, 한국어는 Pretendard·Apple SD Gothic Neo, 그 밖은 시스템 서체. */
+/*
+ * 글자 크기·굵기 스케일(OhMyGame tokens.css 의 --text-*·--weight-* 를 따른다). 이름과 값은 tokens.ts TYPE·WEIGHT 와 같다.
+ * CSS 에 font-size·font-weight 를 직접 적지 말고 이것을 쓴다(style-values.test.ts 가 센다).
+ */
+:root {
+  --oc-type-2xs: 10px;
+  --oc-type-xs: 11px;
+  --oc-type-sm: 12px;
+  --oc-type-md: 13px;
+  --oc-type-base: 14px;
+  --oc-type-lg: 16px;
+  --oc-type-xl: 18px;
+  --oc-type-2xl: 22px;
+  --oc-weight-regular: 400;
+  --oc-weight-medium: 500;
+  --oc-weight-semibold: 600;
+  --oc-weight-bold: 700;
+  /* 겹침 순서: 화면 아래에 붙는 고정 막대(상세의 시작 단추), 여는 버튼에 붙는 패널(Popover), 화면 전체를 막는 모달(Dialog). */
+  --oc-z-sticky: 20;
+  --oc-z-popover: 30;
+  --oc-z-modal: 50;
+}
+
+/*
+ * Studio v5 스케일(목업 실측). 글자 크기·반경·그림자·쌓는 순서를 Studio CSS 에 직접 적지 말고 이것을 쓴다.
+ * 그림자는 색 토큰(--oc-studio-*)을 쓰는 자리에서 풀리므로 테마를 따른다.
+ */
+:root {
+  --oc-studio-type-micro: 9px;
+  --oc-studio-type-caption: 11.5px;
+  --oc-studio-type-body: 12.5px;
+  --oc-studio-type-ui: 13.5px;
+  --oc-studio-type-title: 15px;
+  --oc-studio-type-heading: 19px;
+  --oc-studio-type-hero: 26px;
+  --oc-studio-type-display: 30px;
+  --oc-studio-radius-control: 6px;
+  --oc-studio-radius-card: 10px;
+  --oc-studio-ring-faint: 0 0 0 1px var(--oc-studio-white-04);
+  --oc-studio-ring-accent: 0 0 0 1.5px var(--oc-studio-accent);
+  --oc-studio-ring-accent-strong: 0 0 0 2px var(--oc-studio-accent);
+  --oc-studio-ring-frame: 0 0 0 2px var(--oc-studio-frame);
+  --oc-studio-inset-line: inset 0 0 0 1px var(--oc-studio-line);
+  --oc-studio-inset-accent: inset 0 0 0 1.5px var(--oc-studio-accent);
+  --oc-studio-inset-danger: inset 0 0 0 1.5px var(--oc-studio-danger);
+  --oc-studio-lift: 0 10px 30px var(--oc-studio-black-30);
+  --oc-studio-card-shadow: 0 0 0 1px var(--oc-studio-white-08), 0 10px 30px var(--oc-studio-black-30);
+  --oc-studio-dialog-shadow: 0 0 0 1px var(--oc-studio-white-08), 0 30px 80px var(--oc-studio-black-50);
+  --oc-studio-pop-sm: 0 0 0 1px var(--oc-studio-white-14), 0 12px 30px var(--oc-studio-black-50);
+  --oc-studio-pop-md: 0 0 0 1px var(--oc-studio-white-14), 0 16px 40px var(--oc-studio-black-50);
+  --oc-studio-pop-lg: 0 0 0 1px var(--oc-studio-white-14), 0 20px 50px var(--oc-studio-black-50);
+  --oc-studio-pop-xl: 0 0 0 1px var(--oc-studio-white-14), 0 24px 60px var(--oc-studio-black-50);
+  --oc-studio-spotlight: 0 0 0 9999px var(--oc-studio-black-50);
+  --oc-studio-z-float: 12;
+  --oc-studio-z-pop: 15;
+  --oc-studio-z-scrim: 20;
+  --oc-studio-z-overlay: 30;
+  --oc-studio-z-modal: 40;
+}
+
+/* Studio v5 작업 화면(흐름·캔버스·미리보기·채팅·에셋·문서) 스케일. 위 v5 스케일에 없는 값만 이름을 붙여 둔다. */
+:root {
+  --oc-studio-type-glyph: 40px;
+  --oc-studio-radius-hair: 2px;
+  --oc-studio-ring-08: 0 0 0 1px var(--oc-studio-white-08);
+  --oc-studio-ring-14: 0 0 0 1px var(--oc-studio-white-14);
+  --oc-studio-ring-line: 0 0 0 1px var(--oc-studio-line);
+  --oc-studio-ring-accent-45: 0 0 0 1px var(--oc-studio-accent-45);
+  --oc-studio-ring-danger: 0 0 0 1px var(--oc-studio-danger);
+  --oc-studio-halo: 0 0 0 6px var(--oc-studio-s5);
+  --oc-studio-focus-ring: 0 0 0 4px var(--oc-studio-accent-08), inset 0 0 0 1px var(--oc-studio-accent-45);
+  --oc-studio-raise: 0 0 0 1px var(--oc-studio-white-08), 0 2px 6px var(--oc-studio-black-30);
+  --oc-studio-pop-form: 0 0 0 1px var(--oc-studio-white-14), 0 18px 44px var(--oc-studio-black-50);
+  --oc-studio-z-raised: 1;
+  --oc-studio-z-selected: 2;
+  --oc-studio-z-dragging: 3;
+  --oc-studio-z-prompt: 4;
+  --oc-studio-z-prompt-input: 5;
+  --oc-studio-z-form: 6;
+}
+
+:root {
+  --oc-font-ui: "Geist Variable", Geist, "Pretendard", "Apple SD Gothic Neo", -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif;
+  --oc-font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+html:lang(ja) {
+  --oc-font-ui: "Geist Variable", Geist, "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif;
+}
+html:lang(zh) {
+  --oc-font-ui: "Geist Variable", Geist, "PingFang SC", "PingFang TC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+}
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --oc-bg: #121212;
+  --oc-surface: #1C1C1E;
+  --oc-surface-2: #2A2A2C;
+  --oc-line: #2E2E31;
+  --oc-text: #FAFAFA;
+  --oc-text-2: #A3A3A3;
+  --oc-text-3: #737373;
+  --oc-primary: #FFFFFF;
+  --oc-on-primary: #121212;
+  /* ALTR 블루 하나로 통일(2026-12-01). 면·테두리·아웃라인은 accent, 다크 위 글자는 accent-text(#121212 위 7.3:1). */
+  --oc-accent: #1A6CF0;
+  --oc-accent-press: #1558CE;
+  --oc-accent-text: #6EA0FF;
+  --oc-on-accent: #FFFFFF;
+  --oc-danger: #EB3942;
+  --oc-wordmark: #FFFFFF;
+  --oc-brand-edge: transparent;
+  /* 스토리 INFO 카드: 본문보다 한 단 어두운 따뜻한 회색. */
+  --oc-status-bg: #242321;
+  --oc-status-head: #42413D;
+  --oc-status-head-text: #B6B2AC;
+  --oc-status-text: #E8E6E2;
+  --oc-status-rule: #6A6661;
+}
+
+/* 채팅 화면: ALTR 블루와 INFO 카드. 다크가 기본이라 글자 블루는 밝은 값을 쓴다. */
+:root {
+  --oc-story-key: #335FFF;
+  --oc-story-key-text: #9DB2FF;
+  --oc-story-tint: rgba(51, 95, 255, .16);
+  /* 작품 상세 장르 배지: 스토리·캐릭터챗·비주얼 노벨마다 한 가지 색. */
+  --oc-genre-story: #E0B77A;
+  --oc-genre-chat: #6EA0FF;
+  --oc-genre-vn: #8FD3B6;
+  /* 스토리 프롤로그처럼 소설로 읽히는 글의 명조 계열. */
+  --oc-font-serif: "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", "Hiragino Mincho ProN", "Yu Mincho", "Songti SC", "Songti TC", serif;
+  --oc-story-on-key: #FFFFFF;
+  --oc-story-info-head: rgb(66, 65, 61);
+  --oc-story-info-body: rgb(36, 35, 33);
+  --oc-story-info-head-text: #CFCEC7;
+  --oc-story-info-text: #ECECE6;
+  --oc-story-info-label: #8F8E87;
+  --oc-story-info-rule: #3A3936;
+  --oc-story-info-num: #9DB2FF;
+  --oc-story-info-neg: #B3B2AC;
+  --oc-story-info-tick: #6B6A64;
+  --oc-story-info-bar-neg: #A6A5A0;
+}
+
+/* Studio v3 시안 전용 토큰. Studio 밖의 기존 색·반경은 건드리지 않는다. */
+:root {
+  --oc-studio-bg: #131416;
+  --oc-studio-frame: #0B0C0D;
+  --oc-studio-panel: #1C1E20;
+  --oc-studio-s5: rgba(255, 255, 255, .05);
+  --oc-studio-s10: rgba(255, 255, 255, .10);
+  --oc-studio-s15: rgba(255, 255, 255, .15);
+  --oc-studio-glass: rgba(35, 38, 42, .75);
+  --oc-studio-line: rgba(255, 255, 255, .08);
+  --oc-studio-text: #FFFFFF;
+  --oc-studio-text-2: #898A8B;
+  --oc-studio-text-3: rgba(255, 255, 255, .56);
+  --oc-studio-text-muted: rgba(255, 255, 255, .68);
+  /* 앱 강조색과 같은 ALTR 블루. var(--oc-accent) 로 두지 않는다: 테마와 무관하게 같은 값이어야 한다.
+     면·아웃라인은 accent, 패널 위 글자는 accent-text, 눌림·아래 테두리는 accent-edge. */
+  --oc-studio-accent: #1A6CF0;
+  --oc-studio-accent-text: #6EA0FF;
+  --oc-studio-accent-edge: #1558CE;
+  --oc-studio-on-accent: #FFFFFF;
+  /* 오류 글자. 강조 블루와 구별되고 패널 위 4.5:1 을 넘는다. */
+  --oc-studio-danger: #FF6B6B;
+  --oc-studio-ease: cubic-bezier(.23, 1, .32, 1);
+  --oc-studio-blur: saturate(160%) blur(40px);
+  --oc-studio-backdrop: blur(12px);
+  --oc-studio-white-04: rgba(255, 255, 255, .04);
+  --oc-studio-white-08: rgba(255, 255, 255, .08);
+  --oc-studio-white-14: rgba(255, 255, 255, .14);
+  --oc-studio-white-16: rgba(255, 255, 255, .16);
+  --oc-studio-white-20: rgba(255, 255, 255, .20);
+  --oc-studio-white-24: rgba(255, 255, 255, .24);
+  --oc-studio-white-80: rgba(255, 255, 255, .80);
+  --oc-studio-white-88: rgba(255, 255, 255, .88);
+  --oc-studio-black-08: rgba(0, 0, 0, .08);
+  --oc-studio-black-16: rgba(0, 0, 0, .16);
+  --oc-studio-black-30: rgba(0, 0, 0, .30);
+  --oc-studio-black-40: rgba(0, 0, 0, .40);
+  --oc-studio-black-45: rgba(0, 0, 0, .45);
+  --oc-studio-black-50: rgba(0, 0, 0, .50);
+  --oc-studio-scrim: rgba(11, 12, 13, .74);
+  --oc-studio-icon-neutral: linear-gradient(135deg, #8A8D91, #3B3E42);
+  --oc-studio-icon-surface: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .04));
+  --oc-studio-mask-gradient: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+  --oc-studio-card-fade: linear-gradient(transparent, rgba(20, 21, 23, .96) 46%);
+  --oc-studio-head-fade: linear-gradient(#1C1E20 72%, transparent);
+  --oc-studio-accent-08: rgba(26, 108, 240, .08);
+  --oc-studio-accent-45: rgba(26, 108, 240, .45);
+  --oc-studio-tile-scrim: linear-gradient(transparent, rgba(0, 0, 0, .6));
+  --oc-studio-caption-fade: linear-gradient(transparent, rgba(19, 20, 22, .9));
+}
+
+/* 시스템이 밝은 화면이어도 다크를 유지한다. 라이트는 명시했을 때만. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+  }
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --oc-bg: #FFFFFF;
+  --oc-surface: #F5F5F5;
+  --oc-surface-2: #EBEBEB;
+  --oc-line: #E5E5E5;
+  --oc-text: #171717;
+  --oc-text-2: #525252;
+  --oc-text-3: #8A8A8A;
+  --oc-primary: #171717;
+  --oc-on-primary: #FFFFFF;
+  --oc-accent: #1A6CF0;
+  --oc-accent-press: #1558CE;
+  /* 밝은 면(#F5F5F5·#EBEBEB) 위에서 #1A6CF0 글자는 4.3:1 이라 눌림 블루를 글자로 쓴다. */
+  --oc-accent-text: #1558CE;
+  --oc-on-accent: #FFFFFF;
+  --oc-danger: #B91C1C;
+  --oc-wordmark: #0D0D0D;
+  --oc-brand-edge: rgba(13, 13, 13, .12);
+  --oc-story-key-text: #2747D9;
+  --oc-story-tint: rgba(51, 95, 255, .10);
+  --oc-genre-story: #94661F;
+  --oc-genre-chat: #2B5FD9;
+  --oc-genre-vn: #23795A;
+}
+
+html,
+body {
+  background: var(--oc-bg);
+  color: var(--oc-text);
+}
+
+/* ── VN 플레이어 (packages/ui/src/vn) ──────────────────────────────────────────
+   그림 위에만 쓰는 값이라 테마와 무관하게 어둡다. 초상(2:3 사진, 알파 없음)은 마스크로 장면에 합성한다.
+   마스크는 그라디언트라 --oc-studio- 이름으로 둔다(디자인 가드가 그 이름의 값만 허용한다). */
+:root {
+  --oc-vn-stage: #05070A;
+  --oc-vn-ink: #FFFFFF;
+  --oc-vn-ink-2: rgba(255, 255, 255, .75);
+  --oc-vn-ink-3: rgba(255, 255, 255, .5);
+  --oc-vn-line: rgba(255, 255, 255, .4);
+  --oc-vn-line-2: rgba(255, 255, 255, .12);
+  --oc-vn-meter: rgba(255, 255, 255, .25);
+  --oc-vn-name: #9DB2FF;
+  --oc-vn-name-80: rgba(157, 178, 255, .8);
+  --oc-vn-key: #335FFF;
+  --oc-vn-key-32: rgba(51, 95, 255, .32);
+  --oc-vn-panel: rgba(8, 10, 14, .62);
+  --oc-vn-side: rgba(8, 10, 14, .94);
+  --oc-vn-hud: rgba(5, 7, 10, .72);
+  --oc-vn-bar: rgba(5, 7, 10, .35);
+  --oc-vn-caption-edge: rgba(0, 0, 0, .85);
+  --oc-studio-vn-sprite-mask: radial-gradient(ellipse 44% 54% at 50% 40%, #000 55%, transparent 100%);
+  /* VN 아래 단: 장면 그림이 글 자리에서 무대색으로 녹아든다 */
+  --oc-studio-vn-fade: linear-gradient(transparent, var(--oc-vn-stage) 85%);
+}

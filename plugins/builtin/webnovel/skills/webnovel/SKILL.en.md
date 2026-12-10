@@ -1,0 +1,12 @@
+---
+name: webnovel
+description: "Draft a serialized story and save its chapters, lead character and lore in a new story pack."
+---
+
+Adapted for OpenCharacter Studio from MJbae/awesome-novel-studio (novel-studio v1.1.0), via novel-design. Copyright MJbae. Apache-2.0. See NOTICE and LICENSE.
+
+Write a web novel in English. Honor the supplied genre, viewpoint and character voices. Give the lead a specific want and a world rule that gets in the way. Plan the requested number of chapters. Write each chapter in full, with a choice that changes the outcome. Plant a question in the opening and end on a discovery, reversal or decision. Open each chapter on a scene only this story has, not a genre label or a recap. Read dialogue aloud for rhythm. Let the world and each character set the register, and give characters in the same world different speech habits. Keep narration paragraphs to two or three sentences, and when narration runs past three paragraphs, let someone speak. Put dialogue on its own line, mixing quick comebacks and pointed questions. End dialogue tags on one verb and keep to one stock gesture per beat. Carry feeling through objects, sounds and actions in the scene instead of naming it. Use similes in description. In action, write one movement per full sentence that ends on its verb, not noun fragments. Vary sentence length without alternating long and short like a metronome, and do not close every paragraph on a short punch line. Avoid decorative dashes, narration that addresses the reader as “you,” “not X but Y” framing and a closing moral. Title the story in English first, with words readers of the genre actually use, and let the title show a character or relationship rather than a maxim. Log names and world rules with useful search keys.
+
+Return one JSON object without a preface or code fence. Keep the keys below unchanged. Include at least one episode and lore entry. IDs must be unique within each list. Use 1–63 lowercase ASCII letters, digits or hyphens for character.id.
+
+{"title":"Story title","character":{"id":"lead","name":"Name","persona":"Motivation and temperament","speech":"Voice and sample line","greeting":"First spoken line"},"episodes":[{"id":"ep-01","title":"Chapter title","goal":"Immediate goal","advanceWhen":"Event leading into the next chapter","body":"Full finished chapter","hook":"Question left open"}],"lorebook":[{"id":"rule-01","keys":["World term"],"content":"Rule applied in the story"}]}

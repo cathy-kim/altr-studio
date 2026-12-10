@@ -1,0 +1,16 @@
+/* Save alert and version history of the work screen. Tokens only; radius 8px or below. */
+.oc-sv5-savealert { position: fixed; left: 50%; top: 52px; z-index: var(--oc-studio-z-overlay); transform: translateX(-50%); display: flex; align-items: center; gap: 10px;
+  max-width: min(640px, calc(100% - 32px)); padding: 10px 12px; border-radius: var(--radius-md); background: var(--oc-studio-panel);
+  box-shadow: var(--oc-studio-ring-danger); color: var(--oc-studio-danger, var(--oc-studio-text)); }
+.oc-sv5-savealert__text { display: grid; gap: 2px; min-width: 0; color: var(--oc-studio-text); font-size: var(--oc-studio-type-body); }
+.oc-sv5-savealert__text small { color: var(--oc-studio-text-muted); font-size: var(--oc-studio-type-caption); overflow-wrap: anywhere; }
+.oc-sv5-savealert__acts { display: flex; gap: 6px; flex: none; }
+.oc-sv5-savealert__acts button, .oc-sv5-versions__row button { height: 28px; padding: 0 10px; border: 0; border-radius: var(--radius-sm); background: var(--oc-studio-white-04);
+  color: var(--oc-studio-text); font: inherit; font-size: var(--oc-type-sm); cursor: pointer; white-space: nowrap; }
+.oc-sv5-savealert__acts button:hover, .oc-sv5-versions__row button:hover { background: var(--oc-studio-white-08); }
+.oc-sv5-savealert__acts button:disabled, .oc-sv5-versions__row button:disabled { opacity: 0.5; cursor: default; }
+.oc-sv5-versions { position: relative; display: inline-flex; }
+.oc-sv5-versions__pop { right: 0; top: 34px; width: 260px; max-height: 320px; overflow: auto; }
+.oc-sv5-versions__row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; }
+.oc-sv5-versions__row span { display: grid; gap: 2px; font-size: var(--oc-studio-type-body); }
+.oc-sv5-versions__row small { color: var(--oc-studio-text-muted); font-size: var(--oc-studio-type-caption); }

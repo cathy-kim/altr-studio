@@ -1,0 +1,18 @@
+@import "tailwindcss";
+@import "@opencharacter/ui/tokens.css";
+@import "@opencharacter/ui/fonts.css";
+@source "../../../../packages/ui/src";
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  /* 서체 스택은 tokens.css --oc-font-ui(언어별로 바뀐다). */
+  font-family: var(--oc-font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+

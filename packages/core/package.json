@@ -1,0 +1,22 @@
+{
+  "name": "@opencharacter/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./studio": "./src/studio.ts",
+    "./currency": "./src/market/currency.ts",
+    "./locale": "./src/locale/index.ts",
+    "./locale/node-messages": "./src/locale/messages/nodeMessages.ts",
+    "./locale/agent-prompt": "./src/locale/messages/agentPrompt.ts",
+    "./locale/testing": "./src/locale/testing.ts"
+  },
+  "dependencies": {
+    "@altr/pack": "workspace:*",
+    "@altr/plugin-api": "workspace:*",
+    "fflate": "~0.8",
+    "yaml": "^2.6.0",
+    "zod": "^4.6.7"
+  },
+  "license": "AGPL-3.0-only"
+}

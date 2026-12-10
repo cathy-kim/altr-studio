@@ -1,0 +1,17 @@
+{
+  "name": "@altr/pack",
+  "version": "0.0.0",
+  "private": true,
+  "description": "ALTR pack format: read and check pack.json and .ocpack archives, verify manifest signatures.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./languages": "./src/languages.ts",
+    "./messages": "./src/messages.ts"
+  },
+  "dependencies": {
+    "fflate": "~0.8",
+    "zod": "^4.6.7"
+  }
+}

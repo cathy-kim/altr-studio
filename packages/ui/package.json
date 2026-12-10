@@ -1,0 +1,31 @@
+{
+  "name": "@opencharacter/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./studio-app": "./src/studio-app/index.ts",
+    "./tokens.css": "./src/theme/tokens.css",
+    "./fonts.css": "./src/theme/fonts.css",
+    "./theme/tokens": "./src/theme/tokens.ts",
+    "./i18n/messages/*": "./src/i18n/messages/*"
+  },
+  "dependencies": {
+    "@altr/plugin-api": "workspace:*",
+    "@fontsource-variable/geist": "5.3.0",
+    "@fontsource-variable/geist-mono": "5.3.0",
+    "@opencharacter/core": "workspace:*",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zustand": "5.1.0"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "6.10.0",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.13",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "jsdom": "26.1.0"
+  },
+  "license": "AGPL-3.0-only"
+}

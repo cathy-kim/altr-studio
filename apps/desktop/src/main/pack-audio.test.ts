@@ -1,0 +1,43 @@
+import { mkdtemp, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { buildOcpack, readOcpack } from '@opencharacter/core/studio';
+import { readPackFolder, scaffoldPack, sha256Tag } from '@opencharacter/node/studio';
+import { expect, onTestFinished, test } from 'vitest';
+import { resolveAsset } from './asset-protocol.ts';
+import { packAudio } from './pack-audio.ts';
+
+test('직접 만든 곡과 환경음을 장면에 배치하고 다시 열거나 팩으로 묶어도 재생한다', async () => {
+  const home = await realpath(await mkdtemp(join(tmpdir(), 'oc-audio-')));
+  onTestFinished(() => rm(home, { recursive: true, force: true }));
+  const dir = join(home, 'packs', 'seoha');
+  await scaffoldPack(dir, { kind: 'story', name: 'Seoha', id: 'seoha', creator: 'tester' });
+  const input = join(home, '비 소리.wav');
+  const wav = Buffer.from('RIFF0000WAVEfmt ');
+  await writeFile(input, wav);
+  const create = () => packAudio(home, async () => input, async () => ['shop']);
+  expect(await create().list('seoha')).toEqual([]);
+  const [track] = await create().upload('seoha', 'ambience');
+  if (!track) throw new Error('환경음 누락');
+  expect(Buffer.from(await create().readBytes!('seoha', track.id))).toEqual(wav);
+  await expect(create().readBytes!('seoha', '../pack.json')).rejects.toThrow();
+  expect(track).toMatchObject({ title: '비 소리', sceneId: null, loop: true, kind: 'ambience' });
+  await create().update('seoha', track.id, { sceneId: 'shop', loop: false });
+  expect(await create().list('seoha')).toEqual([{ ...track, sceneId: 'shop', loop: false }]);
+  const path = resolveAsset(home, track.url);
+  expect(path && await readFile(path)).toEqual(wav);
+  const { input: files } = await readPackFolder(dir);
+  const archive = await buildOcpack(files);
+  // 새 팩 틀의 작가 안내(README.md)만 묶음 밖이고, 올린 소리는 빠지지 않는다.
+  expect(archive.excluded).toEqual(['README.md']);
+  expect((await readOcpack(archive.zip, sha256Tag)).ok).toBe(true);
+  await expect(create().update('seoha', track.id, { sceneId: 'outside', loop: false })).rejects.toThrow();
+  await expect(create().list('../')).rejects.toThrow();
+  await symlink(dir, join(home, 'packs', 'other'));
+  await expect(create().upload('other', 'bgm')).rejects.toThrow();
+  const data = 'data:audio/wav;base64,' + wav.toString('base64');
+  const generated = await create().saveGenerated!('seoha','새 곡',data,{sceneId:'shop',loop:true});
+  expect(generated.at(-1)).toMatchObject({title:'새 곡',kind:'bgm',sceneId:'shop'});
+  expect(await create().saveGenerated!('seoha','새 곡',data,{sceneId:'shop',loop:true})).toEqual(generated);
+  await expect(create().saveGenerated!('other','새 곡',data,{sceneId:null,loop:true})).rejects.toThrow();
+});

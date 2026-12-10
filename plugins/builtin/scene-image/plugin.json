@@ -1,0 +1,54 @@
+{
+  "manifestVersion": 1,
+  "demo": {
+    "before": "역무원의 어깨 너머로 본 빈 승강장",
+    "after": "등불 아래 빈 승강장을 어깨 너머로 담은 가로 삽화"
+  },
+  "releaseNote": "시점과 인물 배치, 조명에 맞는 가로 삽화를 생성합니다.",
+  "locales": {
+    "en": {
+      "name": "Scene illustration",
+      "demo": {
+        "before": "Looking over a conductor’s shoulder at the empty platform.",
+        "after": "A wide frame with the conductor in the foreground and one lit bench beyond."
+      },
+      "releaseNote": "Generate a landscape illustration with the requested lighting and blocking."
+    },
+    "ja": {
+      "name": "場面イラスト",
+      "demo": {
+        "before": "車掌の肩越しに見える無人のホーム",
+        "after": "手前に車掌の肩、奥に明かりの当たるベンチを配した横長の挿絵。"
+      },
+      "releaseNote": "人物の位置と照明を指定して場面の挿絵を生成できます。"
+    },
+    "zh-CN": {
+      "name": "场景插画",
+      "demo": {
+        "before": "越过列车员的肩膀，望向空无一人的站台。",
+        "after": "横版插画：近处是列车员的肩膀，远处的长椅笼罩在灯光中。"
+      },
+      "releaseNote": "指定人物位置和光照，生成故事场景插画。"
+    },
+    "zh-TW": {
+      "name": "場景插畫",
+      "demo": {
+        "before": "越過列車長的肩膀，看向空無一人的月台。",
+        "after": "橫式插畫：前景是列車長的肩膀，遠處是一張被燈光照亮的長椅。"
+      },
+      "releaseNote": "指定人物的位置與打光，產生故事場景的插畫。"
+    }
+  },
+  "id": "scene-image",
+  "version": "1.1.0",
+  "name": "장면 이미지",
+  "command": "/장면이미지",
+  "contains": {"skills": ["skills/scene-image/SKILL.md"], "mcp": []},
+  "chat": true,
+  "runs_on": ["desktop"],
+  "permissions": {"fs": {"read": [], "write": ["pack:assets/**"]}, "net": [], "accounts": ["chatgpt"], "cost": "subscription", "adult": false},
+  "tools": [{"name": "scene_image", "cost": "subscription", "effect": "write"}],
+  "price": {"mode": "free"},
+  "license": "personal",
+  "author": {"id": "opencharacter", "name": "ALTR Studio"}
+}

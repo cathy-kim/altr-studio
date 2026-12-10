@@ -1,0 +1,19 @@
+{
+  "name": "@opencharacter/node",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./studio": "./src/studio.ts"
+  },
+  "dependencies": {
+    "@opencharacter/core": "workspace:*",
+    "saxes": "6.0.0",
+    "tsx": "^4.19.0",
+    "unpdf": "^2.2.1"
+  },
+  "devDependencies": {
+    "fflate": "~0.8"
+  },
+  "license": "AGPL-3.0-only"
+}

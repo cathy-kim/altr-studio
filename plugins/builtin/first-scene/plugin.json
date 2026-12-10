@@ -1,0 +1,54 @@
+{
+  "manifestVersion": 1,
+  "demo": {
+    "before": "막차를 놓친 역무원의 첫 장면",
+    "after": "마지막 전광판이 꺼졌다. 개찰구 너머에서 아이가 표 한 장을 내밀었다."
+  },
+  "releaseNote": "요청한 시점과 분량에 맞춰 첫 장면을 씁니다.",
+  "locales": {
+    "en": {
+      "name": "Opening scene",
+      "demo": {
+        "before": "A locksmith comes home late. First person.",
+        "after": "My key stuck halfway. From the other side of my door someone said, “Try lifting the handle.”"
+      },
+      "releaseNote": "Set the viewpoint, genre and length for an opening scene."
+    },
+    "ja": {
+      "name": "書き出し",
+      "demo": {
+        "before": "鍵屋が深夜に帰宅する。一人称で。",
+        "after": "鍵が半分で止まった。玄関の向こうから「少し持ち上げて」と声がした。"
+      },
+      "releaseNote": "ジャンルや視点、長さに合わせて冒頭の場面を書けます。"
+    },
+    "zh-CN": {
+      "name": "小说开篇",
+      "demo": {
+        "before": "锁匠深夜回家，用第一人称写。",
+        "after": "钥匙转到一半卡住了。门后传来一个声音：“往上抬一点。”"
+      },
+      "releaseNote": "根据题材、叙述视角和篇幅，写出故事的开场。"
+    },
+    "zh-TW": {
+      "name": "故事開場",
+      "demo": {
+        "before": "鎖匠深夜返家，以第一人稱敘述。",
+        "after": "鑰匙轉到一半就卡住了。門的另一頭有人說：「稍微往上抬。」"
+      },
+      "releaseNote": "依照故事類型、敘事視角與篇幅，撰寫開場場景。"
+    }
+  },
+  "id": "first-scene",
+  "version": "1.0.0",
+  "name": "첫 장면",
+  "command": "/첫장면",
+  "contains": {"skills": ["skills/first-scene/SKILL.md"], "mcp": []},
+  "chat": false,
+  "runs_on": ["desktop"],
+  "permissions": {"fs": {"read": [], "write": []}, "net": [], "accounts": ["chatgpt", "claude", "grok", "gemini", "openai-compatible"], "cost": "subscription", "adult": false},
+  "tools": [],
+  "price": {"mode": "free"},
+  "license": "personal",
+  "author": {"id": "opencharacter", "name": "ALTR Studio"}
+}

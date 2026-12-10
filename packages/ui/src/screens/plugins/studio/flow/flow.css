@@ -1,0 +1,45 @@
+/* Studio v5 flow board. Colors, type and radii come from tokens; radius stays at 12px or below. */
+.oc-sv5f { position: relative; height: 100%; min-height: 0; overflow: hidden; cursor: grab; touch-action: none; user-select: none;
+  background-color: var(--oc-studio-bg); border-top: 1px solid var(--oc-studio-line); }
+.oc-sv5f[data-panning] { cursor: grabbing; }
+.oc-sv5f-pan { position: absolute; left: 0; top: 0; width: 1px; height: 1px; transform-origin: 0 0; will-change: transform; }
+.oc-sv5f-edges { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.oc-sv5f-edges path { fill: none; stroke: var(--oc-studio-text-2); stroke-width: 1.5; }
+.oc-sv5f-edges path[data-soft] { stroke: var(--oc-studio-white-24); stroke-dasharray: 4 5; }
+.oc-sv5f-edges circle { fill: var(--oc-studio-text-2); }
+
+.oc-sv5f-node { position: absolute; width: 160px; cursor: grab; touch-action: none; }
+.oc-sv5f-node[data-dragging] { cursor: grabbing; }
+.oc-sv5f-node__card { display: block; box-sizing: border-box; border: 1px solid var(--oc-studio-white-08); border-radius: var(--radius-md); background: var(--oc-studio-panel);
+  overflow: hidden; outline: none; transition: border-color 220ms var(--oc-studio-ease); }
+.oc-sv5f-node:hover .oc-sv5f-node__card { border-color: var(--oc-studio-white-24); }
+.oc-sv5f-node[data-sel] .oc-sv5f-node__card { border-color: var(--oc-studio-accent); outline: 1px solid var(--oc-studio-accent); }
+.oc-sv5f-node__card:focus-visible { outline: 2px solid var(--oc-studio-accent); outline-offset: 1px; }
+.oc-sv5f-node__img { display: block; height: 100px; overflow: hidden; background: var(--oc-studio-frame); }
+.oc-sv5f-node__img img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.oc-sv5f-node__text { display: grid; gap: 5px; padding: 10px 12px 12px; }
+.oc-sv5f-node[data-plain] .oc-sv5f-node__text { padding: 11px 12px 12px; }
+.oc-sv5f-node__kind { display: flex; align-items: center; gap: 5px; font-size: var(--oc-type-xs); line-height: 1.3; color: var(--oc-studio-text-3); }
+.oc-sv5f-node__title { font-size: var(--oc-type-md); font-weight: var(--oc-weight-semibold); line-height: 1.3; color: var(--oc-studio-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The one-line note may wrap to two lines (shown whole); a longer one ends in an ellipsis. */
+.oc-sv5f-node__sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: var(--oc-type-xs); line-height: 1.4;
+  color: var(--oc-studio-text-muted); overflow-wrap: anywhere; }
+
+/* + at a node's end. A round icon button (allowed: square icon button with a round mask). */
+.oc-sv5f .oc-sv5f-node__add { position: absolute; right: -11px; top: 69px; display: grid; place-items: center; width: 22px; height: 22px; padding: 0;
+  border: 1px solid var(--oc-studio-white-16); border-radius: 50%; background: var(--oc-studio-panel); color: var(--oc-studio-text); cursor: pointer;
+  opacity: 0; transition: opacity 160ms var(--oc-studio-ease), background-color 160ms var(--oc-studio-ease); }
+.oc-sv5f-node[data-plain] .oc-sv5f-node__add { top: 27px; }
+.oc-sv5f-node:hover .oc-sv5f-node__add, .oc-sv5f-node[data-sel] .oc-sv5f-node__add, .oc-sv5f-node__add[data-end], .oc-sv5f-node__add:focus-visible { opacity: 1; }
+.oc-sv5f .oc-sv5f-node__add:hover { background: var(--oc-studio-accent); color: var(--oc-studio-on-accent); }
+
+.oc-sv5f-form { position: absolute; cursor: default; user-select: text; touch-action: auto; }
+.oc-sv5f-hint { position: absolute; left: 14px; bottom: 12px; margin: 0; font-size: var(--oc-type-xs); color: var(--oc-studio-text-3); pointer-events: none; }
+
+.oc-sv5f-tool { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: var(--radius-sm); font-size: var(--oc-type-sm);
+  color: var(--oc-studio-text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.oc-sv5f-tool:hover { background: var(--oc-studio-s10); color: var(--oc-studio-text); }
+
+@media (prefers-reduced-motion: reduce) {
+  .oc-sv5f-node__card, .oc-sv5f .oc-sv5f-node__add { transition: none; }
+}

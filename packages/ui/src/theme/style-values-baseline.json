@@ -1,0 +1,24 @@
+{
+  "layout/app-slot.css": {
+    "fontSize": 1
+  },
+  "parts/Sheet.tsx": {
+    "zIndex": 1
+  },
+  "screens/plugins/AuthorRegister.tsx": {
+    "fontSize": 1
+  },
+  "screens/plugins/ManifestEditor.tsx": {
+    "zIndex": 1
+  },
+  "screens/plugins/Market.tsx": {
+    "fontSize": 3
+  },
+  "screens/plugins/studio-shared.css": {
+    "fontSize": 15,
+    "fontWeight": 8,
+    "radius": 18,
+    "shadow": 4,
+    "zIndex": 2
+  }
+}

@@ -1,0 +1,8 @@
+/*
+ * ALTR Studio 서체: Geist(영문 UI)·Geist Mono(숫자·코드), 둘 다 OFL-1.1(@fontsource-variable).
+ * 한국어는 Pretendard·Apple SD Gothic Neo, 일본어·중국어는 시스템 서체로 글자마다 넘어간다(--oc-font-ui 스택).
+ * Anton 은 본 앱 워드마크에만 쓰며 패스로 그려 서체 파일을 싣지 않는다.
+ * 앱은 tokens.css 와 함께 이 파일을 불러온다. 의존성이 packages/ui 에 있어 여기서 해석한다.
+ */
+@import "@fontsource-variable/geist/wght.css";
+@import "@fontsource-variable/geist-mono/wght.css";

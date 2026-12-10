@@ -1,0 +1,54 @@
+{
+  "manifestVersion": 1,
+  "demo": {
+    "before": "문지기는 비 오는 날에도 자리를 지킨다.",
+    "after": "역할은 문지기. 목표는 문을 지키는 것. 평소 대사 제안은 ‘우산 접고 들어오세요.’"
+  },
+  "releaseNote": "원고 속 단서와 새로 제안한 인물 설정을 구분합니다.",
+  "locales": {
+    "en": {
+      "name": "Character sheet",
+      "demo": {
+        "before": "June hides the rent notice from her brother.",
+        "after": "Goal: keep him in school. Under pressure she changes the subject. Suggested line: “Did you finish that essay?”"
+      },
+      "releaseNote": "Character sheets pair everyday dialogue with a line under pressure."
+    },
+    "ja": {
+      "name": "キャラクター設定",
+      "demo": {
+        "before": "姉は督促状を弟から隠した。",
+        "after": "行動：督促状を伏せる。台詞案「宿題、終わった？」。お金の話になると話題を変える。"
+      },
+      "releaseNote": "普段の台詞と追い詰められたときの台詞を並べて確認できます。"
+    },
+    "zh-CN": {
+      "name": "角色设定",
+      "demo": {
+        "before": "姐姐把催款通知藏了起来，不让弟弟看见。",
+        "after": "动作：把催款通知翻过来扣在桌上。台词示例：“作业写完了吗？”一谈到钱，她就转移话题。"
+      },
+      "releaseNote": "对照角色平时和走投无路时的台词，检查人物是否一致。"
+    },
+    "zh-TW": {
+      "name": "角色設定",
+      "demo": {
+        "before": "姊姊把催繳通知藏起來，不讓弟弟看見。",
+        "after": "動作：將催繳通知翻面蓋住。台詞範例：「功課寫完了嗎？」只要談到錢，她就岔開話題。"
+      },
+      "releaseNote": "並列角色平常與被逼入絕境時的台詞，檢視人物的一致性。"
+    }
+  },
+  "id": "character-sheet",
+  "version": "1.0.0",
+  "name": "캐릭터 시트",
+  "command": "/캐릭터시트",
+  "contains": {"skills": ["skills/character-sheet/SKILL.md"], "mcp": []},
+  "chat": false,
+  "runs_on": ["desktop"],
+  "permissions": {"fs": {"read": [], "write": []}, "net": [], "accounts": ["chatgpt", "claude", "grok", "gemini", "openai-compatible"], "cost": "subscription", "adult": false},
+  "tools": [],
+  "price": {"mode": "free"},
+  "license": "personal",
+  "author": {"id": "opencharacter", "name": "ALTR Studio"}
+}

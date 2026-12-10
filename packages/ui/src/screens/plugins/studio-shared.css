@@ -1,0 +1,554 @@
+/* 옛 Studio CSS(studio-v3*.css 등)를 걷어내며, Studio 밖 화면(작품 등록·초안 폼·선택 팝오버·토글)이 쓰던 규칙만 그대로 옮겼다.
+   새 Studio 디자인이 이 부품들을 바꾸면 이 파일도 함께 정리한다. */
+
+/* StudioToggle 스위치 본체·켜짐 상태. 옛 studio-v3 계열 CSS 에서 그대로 옮겼다. */
+.studio-mini:focus-visible,
+.studio-toggle:focus-visible {
+  outline: 2px solid var(--oc-studio-accent);
+  outline-offset: 2px;
+}
+.studio-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--oc-studio-text);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease-out;
+}
+.studio-toggle:hover {
+  background: var(--oc-studio-s5);
+}
+.studio-toggle:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.studio-toggle[aria-checked="true"] .studio-toggle-track {
+  background: var(--oc-studio-accent);
+}
+.studio-toggle[aria-checked="true"] .studio-toggle-track::after {
+  translate: 14px 0;
+  background: var(--oc-studio-on-accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-toggle,
+  .studio-toggle-track,
+  .studio-toggle-track::after {
+    transition: none;
+  }
+}
+aside[data-testing-versions] .studio-toggle,
+aside[data-earnings-checks] .studio-toggle {
+  min-height: 30px;
+  padding: 3px 8px;
+}
+.studio-popover-anchor:has(> .studio-bar-trigger) {
+  min-width: 0;
+  max-width: 100%;
+}
+.studio-mini {
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--oc-studio-white-14);
+  color: var(--oc-studio-text);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease-out, scale 0.15s ease-out;
+}
+.studio-mini:hover {
+  background: var(--oc-studio-white-24);
+}
+.studio-mini:active {
+  scale: 0.96;
+}
+.studio-mini[aria-pressed="true"] {
+  background: var(--oc-studio-text);
+  color: var(--oc-studio-bg);
+}
+.studio-mini:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.studio-mini:focus-visible {
+  outline: 2px solid var(--oc-studio-accent);
+  outline-offset: 2px;
+}
+.studio-li-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 10px;
+  color: var(--oc-studio-danger);
+  font-size: 12px;
+  font-weight: 600;
+}
+.studio-toggle-text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.studio-toggle-text b {
+  font-size: 14px;
+  font-weight: 500;
+}
+.studio-toggle-text small {
+  color: var(--oc-studio-text-2);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.studio-toggle-track {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 22px;
+  border-radius: 11px;
+  background: var(--oc-studio-white-24);
+  transition: background-color 0.18s ease-out;
+}
+.studio-toggle-track::after {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--oc-studio-text);
+  content: "";
+  transition: translate 0.18s var(--oc-studio-ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-toggle-track,
+  .studio-toggle-track::after {
+    transition: none;
+  }
+}
+.studio-draft-form,
+.studio-draft-fields {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.studio-draft-kind {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.studio-draft-refs {
+  display: grid;
+  gap: 8px;
+}
+.studio-draft-refs-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--oc-studio-s5);
+  color: var(--oc-studio-text);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.studio-draft-refs-toggle small {
+  color: var(--oc-studio-text-2);
+}
+.studio-draft-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+.studio-draft-grid > label,
+.studio-draft-wide {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--oc-studio-s5);
+  color: var(--oc-studio-text-2);
+  font-size: 12px;
+}
+.studio-draft-grid input,
+.studio-draft-wide input,
+.studio-draft-wide textarea {
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--oc-studio-text);
+  font-size: 14px;
+  resize: none;
+}
+.studio-draft-grid input:focus-visible,
+.studio-draft-wide input:focus-visible,
+.studio-draft-wide textarea:focus-visible {
+  outline: 2px solid var(--oc-studio-accent);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+.studio-draft-submit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--oc-studio-text-2);
+  font-size: 12px;
+}
+.studio-toggle-bare {
+  display: inline-flex;
+  width: auto;
+  min-height: 0;
+  padding: 2px;
+  gap: 0;
+}
+.studio-toggle-inline {
+  display: inline-flex;
+  width: auto;
+  min-height: 32px;
+  padding: 4px 8px;
+}
+.studio-disclosure {
+  position: relative;
+}
+.studio-disclosure-button {
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--oc-studio-line);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  text-align: center;
+  cursor: pointer;
+}
+.studio-disclosure-button:focus-visible {
+  outline: 2px solid var(--oc-studio-accent);
+  outline-offset: 2px;
+}
+.studio-disclosure-floating .studio-disclosure-body {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  z-index: 10;
+  margin-bottom: 4px;
+}
+.studio-draft-grid .studio-slot {
+  min-height: 0;
+  padding: 8px 12px;
+  background: var(--oc-studio-s5);
+}
+.studio-draft-grid .studio-slot .studio-slot-icon {
+  display: none;
+}
+.studio-fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 -8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  list-style: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease-out;
+}
+.studio-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.studio-fold > summary::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  opacity: 0.6;
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease-out;
+}
+.studio-fold[open] > summary::before {
+  transform: rotate(45deg);
+}
+.studio-fold > summary:hover {
+  background: var(--oc-studio-s10);
+}
+.studio-fold > summary:focus-visible {
+  outline: 2px solid var(--oc-studio-accent);
+  outline-offset: 2px;
+}
+.studio-pub-host {
+  display: grid;
+  gap: 8px;
+}
+.studio-pub-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.studio-pub {
+  display: grid;
+  grid-template-columns: minmax(0, 34fr) minmax(0, 66fr);
+  gap: 4px;
+  align-items: start;
+}
+.studio-pub-cover {
+  position: relative;
+  display: grid;
+  aspect-ratio: 3 / 4;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--oc-studio-s5);
+  color: var(--oc-studio-text-3);
+  font: 700 64px var(--oc-font-ui);
+}
+.studio-pub-cover > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.studio-pub-cover > small {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 16px;
+  background: var(--oc-studio-black-40);
+  backdrop-filter: var(--oc-studio-backdrop);
+  -webkit-backdrop-filter: var(--oc-studio-backdrop);
+  box-shadow: inset 0 0 0 1px var(--oc-studio-s10);
+  color: var(--oc-studio-text);
+  font: 500 12px var(--oc-font-ui);
+}
+.studio-pub-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 340px);
+  gap: 4px;
+  align-items: stretch;
+  min-width: 0;
+}
+.studio-pub-body > section,
+.studio-pub-body > aside {
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--oc-studio-s5);
+}
+.studio-pub-body .bg-surface-2,
+.studio-pub-body .bg-surface {
+  background: var(--oc-studio-s5);
+}
+.studio-pub-body .border-line {
+  border-color: var(--oc-studio-line);
+}
+.studio-pub-body :is(input:not([type="checkbox"], [type="radio"]), select) {
+  border: 0;
+  border-radius: 8px;
+  background: var(--oc-studio-s10);
+  color: var(--oc-studio-text);
+}
+.studio-pub-body h1 {
+  font: 700 18px var(--oc-font-ui);
+}
+@media (max-width: 1100px) {
+  .studio-pub {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 1100px) {
+  .studio-pub-cover {
+    display: none;
+  }
+}
+@media (max-width: 1100px) {
+  .studio-pub-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.studio-slot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  min-width: 0;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--oc-studio-s5);
+  color: var(--oc-studio-text);
+  text-align: left;
+}
+.studio-slot:hover {
+  background: var(--oc-studio-s10);
+}
+.studio-slot-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--oc-studio-icon-surface);
+  box-shadow: inset 0 1px 0 var(--oc-studio-white-16);
+  color: var(--oc-studio-white-80);
+  font-style: normal;
+}
+.studio-slot > span:last-child {
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+}
+.studio-slot small {
+  overflow: hidden;
+  color: var(--oc-studio-text-2);
+  font:
+    500 10px/1.4 var(--oc-font-mono);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.studio-slot b {
+  overflow: hidden;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+:is(:lang(en), :lang(ja)).studio-slot {
+  height: auto;
+  min-height: 48px;
+  padding-block: 5px;
+}
+.studio-slot:is(:lang(en), :lang(ja)) :is(small, b) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.studio-popover-anchor {
+  position: relative;
+  min-width: 0;
+}
+.studio-button {
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--oc-studio-line);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+}
+.studio-button-white {
+  border-color: var(--oc-studio-white-88);
+  background: var(--oc-studio-white-88);
+  color: var(--oc-studio-bg);
+  box-shadow: inset 0 -2px 0 var(--oc-studio-black-16);
+  font-weight: 600;
+}
+.studio-popover-above {
+  top: auto;
+  bottom: calc(100% + 6px);
+  min-width: 100%;
+}
+
+/* StudioPopover·StudioSelect 메뉴와 트리거. 옛 studio-v3.css·studio-v3-grid.css·studio-v3-polish.css 에서 그대로 옮겼다. */
+.studio-bar-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--oc-studio-line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--oc-studio-text);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease-out, scale 0.15s ease-out;
+}
+.studio-bar-trigger small {
+  color: var(--oc-studio-text-2);
+  font-size: 12px;
+  font-weight: 400;
+}
+.studio-bar-trigger b {
+  font-weight: 500;
+}
+.studio-bar-trigger b:empty {
+  display: none;
+}
+.studio-bar-trigger:hover {
+  background: var(--oc-studio-s5);
+}
+.studio-bar-trigger:active {
+  scale: 0.96;
+}
+.studio-bar-trigger:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.studio-bar-trigger {
+  min-width: 120px;
+  max-width: 100%;
+}
+.studio-bar-trigger small {
+  flex: none;
+  white-space: nowrap;
+}
+.studio-bar-trigger b {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.studio-popover-trigger {
+  width: 100%;
+}
+.studio-popover {
+  position: absolute;
+  z-index: 30;
+  left: 0;
+  top: calc(100% + 6px);
+  display: grid;
+  min-width: 200px;
+  padding: 4px;
+  border: 1px solid var(--oc-studio-line);
+  border-radius: 12px;
+  background: var(--oc-studio-glass);
+  backdrop-filter: var(--oc-studio-blur);
+  -webkit-backdrop-filter: var(--oc-studio-blur);
+  box-shadow: 0 18px 48px var(--oc-studio-black-45);
+}
+.studio-popover button {
+  display: grid;
+  gap: 2px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--oc-studio-text);
+  text-align: left;
+}
+.studio-popover button:hover,
+.studio-popover button[aria-checked="true"],
+.studio-popover button[aria-current="true"] {
+  background: var(--oc-studio-s10);
+}
+.studio-popover button small {
+  color: var(--oc-studio-text-2);
+}

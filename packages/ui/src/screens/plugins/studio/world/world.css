@@ -1,0 +1,28 @@
+/* Studio v5 세계관 tab layout: graph on the left, lists on the right; one pane at a time below 600px. Tokens only. */
+.oc-wv { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; border-top: 1px solid var(--oc-studio-line); }
+.oc-wv__note { margin: 0; padding: 6px 16px; background: var(--oc-studio-s10); font-size: var(--oc-studio-type-body); flex: none; }
+.oc-wv__split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 440px; }
+.oc-wv__people { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.oc-wv__split > .oc-wl { border-left: 1px solid var(--oc-studio-line); }
+.oc-wv__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-height: 48px; box-sizing: border-box; padding: 10px 12px; flex: none; }
+.oc-wv__search { display: inline-flex; align-items: center; gap: 8px; width: 200px; height: 28px; box-sizing: border-box; padding: 0 10px; border-radius: var(--oc-studio-radius-control); background: var(--oc-studio-s5); box-shadow: var(--oc-studio-ring-08); color: var(--oc-studio-text-3); flex: none; }
+.oc-wv__search input { min-width: 0; flex: 1; border: 0; background: none; color: var(--oc-studio-text); font: inherit; font-size: var(--oc-studio-type-body); outline: none; }
+.oc-wv__tags { display: inline-flex; flex: none; gap: 2px; padding: 2px; border-radius: var(--oc-studio-radius-control); background: var(--oc-studio-s5); }
+.oc-wv__tags button { white-space: nowrap; height: 24px; padding: 0 10px; border-radius: var(--oc-studio-radius-control); font-size: var(--oc-studio-type-body); color: var(--oc-studio-text-2); }
+.oc-wv__tags button[data-on] { background: var(--oc-studio-s15); color: var(--oc-studio-text); }
+.oc-wv__bar-end { margin-left: auto; display: inline-flex; flex: none; align-items: center; gap: 12px; }
+.oc-wv__count { font-size: var(--oc-type-sm); color: var(--oc-studio-text-3); white-space: nowrap; }
+.oc-wv__empty { margin: auto; display: grid; justify-items: center; gap: 8px; max-width: 300px; text-align: center; color: var(--oc-studio-text-3); }
+.oc-wv__empty b { font-size: var(--oc-type-base); font-weight: var(--oc-weight-semibold); color: var(--oc-studio-text); }
+.oc-wv__empty span { font-size: var(--oc-studio-type-body); line-height: 1.5; }
+
+/* Compact: pane tabs on top, one pane, the person card as a bottom sheet. */
+.oc-wv__panes { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; margin: 8px 12px; padding: 2px; border-radius: var(--oc-studio-radius-control); background: var(--oc-studio-s5); flex: none; }
+.oc-wv__panes button { height: 28px; border-radius: var(--oc-studio-radius-control); font-size: var(--oc-studio-type-body); color: var(--oc-studio-text-2); }
+.oc-wv__panes button[data-on] { background: var(--oc-studio-s15); color: var(--oc-studio-text); }
+.oc-wv[data-compact] .oc-wv__split { grid-template-columns: minmax(0, 1fr); }
+.oc-wv[data-compact] .oc-wv__split > .oc-wl { border-left: 0; }
+.oc-wv[data-compact] .oc-wl__tabs { display: none; }
+.oc-wv[data-compact] .oc-wv__bar { flex-wrap: wrap; height: auto; padding: 4px 12px 8px; }
+.oc-wv[data-compact] .oc-wv__search { flex: 1; width: auto; }
+.oc-wv[data-compact] .oc-wv-card { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 60%; padding: 16px; border-radius: var(--oc-studio-radius-card) var(--oc-studio-radius-card) 0 0; }

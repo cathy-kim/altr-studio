@@ -1,0 +1,13 @@
+node_modules/
+dist/
+out/
+coverage/
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+*.pem
+*.p8
+*.key
+.npmrc

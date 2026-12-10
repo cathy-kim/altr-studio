@@ -1,0 +1,49 @@
+/*
+ * 왼쪽 위 앱 이름 자리와 계정 칸. Studio 화면(홈 사이드바·작업 화면 접힌 레일)이 쓰고, 이 자리에 다른 버튼을 끼우는 빌드도 같은 틀을 쓴다.
+ * 색은 --oc 토큰을 따르고, Studio 의 어두운 면은 studio.css 가 덮는다.
+ */
+
+/* 왼쪽 위 자리: 데스크톱 모든 틀에서 창 안쪽 x 8 · y 8. 펼친 사이드바는 폭 204, 접힌 레일(폭 56)은 폭 44. 이 자리에 +·뒤로·닫기 같은 다른 동작을 두지 않는다. */
+.oc-switch-slot { display: flex; flex: none; width: 204px; margin: 8px 0 0 8px; }
+.oc-switch-slot[data-compact] { width: 44px; }
+.oc-switch__app { flex: 1; min-width: 0; overflow: hidden; font-size: 13.5px; font-weight: var(--oc-weight-semibold); white-space: nowrap; text-overflow: ellipsis; }
+
+/* 끼운 버튼이 없는 빌드: 앱 이름만. 버튼 글자와 같은 높이·안쪽 여백(34 · 10), 접힌 레일에서는 가운데 작은 글자로 줄이지 않고 다 보인다. */
+.oc-switch__app[data-app-solo] { display: flex; align-items: center; height: 34px; padding: 0 10px; box-sizing: border-box; }
+.oc-switch-slot[data-compact] > .oc-switch__app[data-app-solo] { justify-content: center; padding: 0; overflow: visible; font-size: var(--oc-type-2xs); text-overflow: clip; }
+
+/* 계정 칸: 사이드바 왼쪽 아래 하나. 요약 줄(AI 연결 · 크레딧)을 누르면 위로 메뉴가 열리고 AI 연결 · 크레딧 · 설정으로 간다. */
+.oc-account { position: relative; display: flex; min-width: 0; }
+.oc-account__button {
+  display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; gap: 9px; width: 100%; min-height: 46px; padding: 6px 8px;
+  border: 0; border-radius: var(--oc-studio-radius-control); background: transparent; color: var(--oc-text); font: inherit; text-align: left; cursor: pointer;
+  transition: background-color 160ms var(--oc-studio-ease);
+}
+.oc-account__button:hover, .oc-account[data-open] .oc-account__button { background: var(--oc-surface-2); }
+.oc-account__avatar { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--oc-surface-2); color: var(--oc-text); font-size: var(--oc-type-sm); font-weight: var(--oc-weight-semibold); }
+.oc-account__text { display: grid; gap: 2px; min-width: 0; }
+.oc-account__text b { overflow: hidden; font-size: var(--oc-type-md); font-weight: var(--oc-weight-semibold); line-height: 1.3; white-space: nowrap; text-overflow: ellipsis; }
+.oc-account__text small { overflow: hidden; font-size: var(--oc-studio-type-caption); line-height: 1.3; color: var(--oc-text-2); white-space: nowrap; text-overflow: ellipsis; }
+.oc-account__text small[data-warn] { color: var(--oc-accent-text); }
+.oc-account[data-compact] { justify-content: center; }
+.oc-account[data-compact] .oc-account__button { display: grid; grid-template-columns: 28px; justify-content: center; width: 40px; min-height: 40px; padding: 6px; }
+.oc-account__device { margin: 0; padding: 6px 10px 4px; font-size: var(--oc-studio-type-caption); color: var(--oc-text-3); }
+.oc-account__menu {
+  position: absolute; bottom: calc(100% + 6px); left: 0; z-index: var(--oc-studio-z-pop); display: grid; gap: 2px; width: 240px; padding: 6px;
+  border-radius: var(--radius-md); background: var(--oc-surface); color: var(--oc-text);
+  box-shadow: var(--oc-studio-pop-md);
+}
+.oc-account[data-compact] .oc-account__menu { bottom: 0; left: calc(100% + 8px); }
+.oc-account__row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; height: 36px; padding: 0 10px;
+  border: 0; border-radius: var(--oc-studio-radius-control); background: transparent; color: inherit; font: inherit; font-size: var(--oc-type-md); text-align: left; cursor: pointer;
+  transition: background-color 120ms var(--oc-studio-ease);
+}
+.oc-account__row:hover, .oc-account__row:focus-visible { background: color-mix(in srgb, var(--oc-text) 8%, transparent); outline: none; }
+.oc-account__row small, .oc-account__row kbd { min-width: 0; overflow: hidden; font-size: var(--oc-studio-type-caption); color: var(--oc-text-3); white-space: nowrap; text-overflow: ellipsis; }
+.oc-account__row kbd { font-family: var(--oc-font-mono); }
+.oc-account__row small[data-warn] { color: var(--oc-accent-text); }
+
+@media (prefers-reduced-motion: reduce) {
+  .oc-account__button, .oc-account__row { transition: none; }
+}

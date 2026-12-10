@@ -1,0 +1,40 @@
+.oc-sv5-docs { position: relative; flex: 1; min-height: 0; overflow-y: auto; padding: 28px 48px; border-top: 1px solid var(--oc-studio-line); display: grid; align-content: start; gap: 22px; }
+.oc-sv5-docs__status { position: sticky; top: 0; justify-self: end; font-size: var(--oc-type-sm); color: var(--oc-studio-text-3); }
+.oc-sv5-docs__section h4 { margin: 0 0 6px; font-size: var(--oc-studio-type-title); font-weight: var(--oc-weight-semibold); }
+.oc-sv5-docs__text { width: 100%; resize: vertical; border: 0; border-radius: var(--radius-sm); padding: 4px 6px; margin: 0 -6px; background: none; color: var(--oc-studio-text-2); font: inherit; font-size: var(--oc-type-base); line-height: 1.7; }
+.oc-sv5-docs__text:hover { background: var(--oc-studio-s5); }
+.oc-sv5-docs__text:focus-visible { outline: 2px solid var(--oc-studio-accent); outline-offset: 1px; }
+.oc-sv5-items__head { display: flex; align-items: baseline; gap: 12px; }
+.oc-sv5-items__head .oc-sv5-docs__status { position: static; margin-left: auto; }
+.oc-sv5-items__list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.oc-sv5-items__row { position: relative; display: grid; gap: 2px; padding: 8px 36px 8px 12px; border-radius: var(--radius-sm); background: var(--oc-studio-s5); }
+.oc-sv5-items__name, .oc-sv5-items__field { width: 100%; border: 0; border-radius: var(--radius-sm); padding: 2px 6px; margin: 0 -6px; background: none; color: var(--oc-studio-text-2); font: inherit; font-size: var(--oc-type-base); }
+.oc-sv5-items__name { font-weight: var(--oc-weight-semibold); color: var(--oc-studio-text); }
+.oc-sv5-items__field { font-size: var(--oc-type-sm); color: var(--oc-studio-text-3); }
+.oc-sv5-items__name:focus-visible, .oc-sv5-items__field:focus-visible { outline: 2px solid var(--oc-studio-accent); outline-offset: 1px; }
+.oc-sv5-items__remove { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--oc-studio-text-3); font: inherit; cursor: pointer; }
+.oc-sv5-items__remove:hover { background: var(--oc-studio-s15); color: var(--oc-studio-text); }
+.oc-sv5-items__empty { margin: 0; font-size: var(--oc-type-sm); color: var(--oc-studio-text-3); }
+.oc-sv5-items__add { justify-self: start; margin-top: 8px; padding: 4px 8px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--oc-studio-text-2); font: inherit; font-size: var(--oc-type-sm); cursor: pointer; }
+.oc-sv5-items__add:hover { background: var(--oc-studio-s5); color: var(--oc-studio-text); }
+/* 인물 문서의 ALTR 칸: 값 있는 칸은 섹션, 빈 칸은 접힌 '칸 추가' 줄 하나 */
+.oc-sv5-person { display: grid; gap: 14px; margin-top: 10px; }
+.oc-sv5-person__status { position: static; justify-self: end; }
+.oc-sv5-person__field { display: grid; gap: 4px; }
+.oc-sv5-person__field h5 { margin: 0; font-size: var(--oc-type-sm); font-weight: var(--oc-weight-semibold); color: var(--oc-studio-text-2); }
+.oc-sv5-person__field[data-invalid] h5 { color: var(--oc-studio-text); text-decoration: underline; }
+.oc-sv5-person__drop { margin: 0 0 0 auto; padding: 0 6px; }
+.oc-sv5-person__line { max-width: 480px; }
+.oc-sv5-person__num { max-width: 96px; }
+.oc-sv5-person__ends { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+.oc-sv5-person__ends > .oc-sv5-items__field, .oc-sv5-person__ends > .oc-sv5-items__name { flex: 1 1 120px; margin: 0; }
+.oc-sv5-person__ends > .oc-sv5-person__num { flex: 0 0 72px; }
+.oc-sv5-person__group { display: grid; gap: 10px; }
+.oc-sv5-person__sub { display: grid; gap: 2px; font-size: var(--oc-type-sm); color: var(--oc-studio-text-3); }
+.oc-sv5-person__sub select { max-width: 240px; margin: 0; }
+.oc-sv5-person__add summary { cursor: pointer; font-size: var(--oc-type-sm); color: var(--oc-studio-text-3); padding: 4px 0; }
+.oc-sv5-person__add summary:hover { color: var(--oc-studio-text); }
+.oc-sv5-person__chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.oc-sv5-person__chips .oc-sv5-items__add { margin-top: 0; }
+.oc-sv5-person__who { font-size: var(--oc-type-base); font-weight: var(--oc-weight-semibold); color: var(--oc-studio-text); }
+.oc-sv5-person__who--id { font-weight: var(--oc-weight-regular, 400); color: var(--oc-studio-text-3); }

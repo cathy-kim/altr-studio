@@ -1,0 +1,10 @@
+export { createNodeMcpNetwork, resolveHostAddresses } from './mcp-network.ts';
+export { openPluginBridge } from './bridge.ts';
+export { createClaudeBridgeExecutor } from './claude-runner.ts';
+export { PluginStore } from './store.ts';
+export { createPluginManager } from './install.ts';
+export { createStdioTransport } from './stdio-transport.ts';
+export type { Entitlements } from './entitlement-port.ts';
+export { createBuiltin, loadBuiltins, localizeBuiltin, type Builtin, type BuiltinBundle, type BuiltinPorts } from './builtin.ts';
+export type { CoverCreditPort } from './cover-credit-port.ts';
+export { saveWebnovelDraft } from './webnovel.ts';

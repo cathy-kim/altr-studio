@@ -1,0 +1,54 @@
+{
+  "manifestVersion": 1,
+  "demo": {
+    "before": "내일의 분실물을 돌려주는 야간 역무원",
+    "after": "1화 ‘빈 승강장’. 주운 표의 주인을 찾으려는 순간, 표 뒷면에서 자기 이름을 발견한다."
+  },
+  "releaseNote": "회차 원고와 인물, 세계 설정을 새 이야기 팩 초안으로 저장합니다.",
+  "locales": {
+    "en": {
+      "name": "Write a web novel",
+      "demo": {
+        "before": "A station clerk returns tomorrow’s lost property.",
+        "after": "Chapter 1, Lost and Found. A ticket turns up for a train that stopped running years ago. The clerk recognizes her own signature on the back."
+      },
+      "releaseNote": "Save complete chapters and their story bible together in a draft pack."
+    },
+    "ja": {
+      "name": "連載小説を書く",
+      "demo": {
+        "before": "明日の落とし物が届く駅の夜勤係",
+        "after": "第1話「始発前の忘れ物」。廃線になった路線の切符を拾うと、裏に自分の署名があった。"
+      },
+      "releaseNote": "各話の原稿、主人公の設定、用語集をまとめて下書きに保存できます。"
+    },
+    "zh-CN": {
+      "name": "连载小说创作",
+      "demo": {
+        "before": "车站的夜班值守员，总会收到来自明天的失物。",
+        "after": "第1话《首班车前的失物》。他捡到一张已停运线路的车票，翻过来，背面竟是自己的签名。"
+      },
+      "releaseNote": "将分话稿件、主角设定和术语表一起保存为草稿。"
+    },
+    "zh-TW": {
+      "name": "撰寫連載小說",
+      "demo": {
+        "before": "車站的夜班站務員，會收到來自明天的失物。",
+        "after": "第1話〈首班車前的失物〉。他撿到一張廢線的車票，翻到背面，竟看見自己的簽名。"
+      },
+      "releaseNote": "將各話稿件、主角設定與用語表整合儲存為草稿。"
+    }
+  },
+  "id": "builtin_webnovel",
+  "version": "1.0.0",
+  "name": "웹소설 쓰기",
+  "command": "/webnovel",
+  "contains": {"skills": ["skills/webnovel/SKILL.md"], "mcp": []},
+  "chat": false,
+  "runs_on": ["desktop"],
+  "permissions": {"fs": {"read": [], "write": ["pack:**"]}, "net": [], "accounts": ["chatgpt", "claude", "grok", "gemini", "openai-compatible"], "cost": "subscription", "adult": false},
+  "tools": [{"name": "save_webnovel_draft", "cost": "subscription", "effect": "write"}],
+  "price": {"mode": "free"},
+  "license": "derivative-attribution",
+  "author": {"id": "opencharacter", "name": "ALTR Studio"}
+}

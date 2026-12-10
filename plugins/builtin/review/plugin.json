@@ -1,0 +1,54 @@
+{
+  "manifestVersion": 1,
+  "demo": {
+    "before": "열쇠는 집에 두었다. 다음 장에서 그 열쇠로 문을 열었다.",
+    "after": "‘그 열쇠로 문을 열었다’ 앞에 열쇠를 되찾는 장면이 필요합니다."
+  },
+  "releaseNote": "근거가 있는 연속성 문제에 원문과 최소 수정안을 붙입니다.",
+  "locales": {
+    "en": {
+      "name": "Manuscript review",
+      "demo": {
+        "before": "Mara left the key in the drawer. Outside, she unlocked the shed with it.",
+        "after": "“Unlocked the shed” requires the key. Have Mara pocket it before she leaves."
+      },
+      "releaseNote": "Review continuity alongside any available pack checks."
+    },
+    "ja": {
+      "name": "原稿チェック",
+      "demo": {
+        "before": "鍵は机にしまった。外に出て、その鍵で物置を開けた。",
+        "after": "「その鍵で物置を開けた」時点では鍵は机の中です。出る前に鍵をポケットに入れる一文を足せます。"
+      },
+      "releaseNote": "指摘ごとに該当箇所と最小限の修正案を確認できます。"
+    },
+    "zh-CN": {
+      "name": "稿件审校",
+      "demo": {
+        "before": "我把钥匙收进了书桌，随后出了门，用那把钥匙打开了储物间。",
+        "after": "“用那把钥匙打开了储物间”时，钥匙还在书桌里。可以在出门前补一句把钥匙放进口袋的动作。"
+      },
+      "releaseNote": "每条审校意见都标明对应原文，并提供尽量少改动的修改建议。"
+    },
+    "zh-TW": {
+      "name": "稿件檢查",
+      "demo": {
+        "before": "我把鑰匙收進書桌，接著出門，用那把鑰匙打開儲藏室。",
+        "after": "寫到「用那把鑰匙打開儲藏室」時，鑰匙還在書桌裡。可在出門前加上一句將鑰匙放入口袋的動作。"
+      },
+      "releaseNote": "每項建議都會指出對應段落，並附上最小幅度的修改方式。"
+    }
+  },
+  "id": "review",
+  "version": "1.0.0",
+  "name": "원고 검수",
+  "command": "/검수",
+  "contains": {"skills": ["skills/review/SKILL.md"], "mcp": []},
+  "chat": false,
+  "runs_on": ["desktop"],
+  "permissions": {"fs": {"read": [], "write": []}, "net": [], "accounts": ["chatgpt", "claude", "grok", "gemini", "openai-compatible"], "cost": "subscription", "adult": false},
+  "tools": [],
+  "price": {"mode": "free"},
+  "license": "personal",
+  "author": {"id": "opencharacter", "name": "ALTR Studio"}
+}

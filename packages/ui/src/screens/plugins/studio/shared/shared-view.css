@@ -1,0 +1,17 @@
+/* Read-only shared work view. Colors come from the --oc-studio-* tokens; radius stays at 10px or below. */
+.oc-svw { display: grid; gap: 12px; color: var(--oc-studio-text); font-family: var(--oc-font-ui); font-size: var(--oc-type-md); }
+.oc-svw__head h2 { margin: 0; font-size: var(--oc-type-lg); font-weight: var(--oc-weight-semibold); }
+.oc-svw__head p { margin: 4px 0 0; color: var(--oc-studio-text-2); }
+.oc-svw__head small { display: block; margin-top: 6px; font-size: var(--oc-type-sm); color: var(--oc-studio-text-3); }
+.oc-svw__tabs { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: var(--radius-md); background: var(--oc-studio-frame); }
+.oc-svw__tabs button { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px; border: 0; border-radius: var(--oc-studio-radius-control); background: none; color: var(--oc-studio-text-2); font: inherit; font-size: var(--oc-type-sm); cursor: pointer; }
+.oc-svw__tabs button[aria-selected="true"] { background: var(--oc-studio-s15); color: var(--oc-studio-text); }
+.oc-svw__tabs button:focus-visible { outline: 2px solid var(--oc-studio-accent); outline-offset: 1px; }
+.oc-svw__tabs small { color: var(--oc-studio-text-3); }
+.oc-svw__body ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.oc-svw__body > ul > li { padding: 10px 12px; border-radius: var(--radius-md); background: var(--oc-studio-s5); }
+.oc-svw__body li p { margin: 4px 0 0; line-height: 1.55; color: var(--oc-studio-text-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.oc-svw__body li small { margin-right: 8px; color: var(--oc-studio-text-3); }
+.oc-svw__sub { margin-top: 6px !important; padding-left: 16px !important; list-style: disc !important; color: var(--oc-studio-text-2); }
+.oc-svw__empty { margin: 0; color: var(--oc-studio-text-3); }
+.oc-svw__world { height: min(70vh, 720px); min-height: 420px; border-radius: var(--oc-studio-radius-card); background: var(--oc-studio-panel); overflow: hidden; }

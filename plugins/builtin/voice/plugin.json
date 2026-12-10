@@ -1,0 +1,54 @@
+{
+  "manifestVersion": 1,
+  "demo": {
+    "before": "(작게) 아직 여기 있어.",
+    "after": "‘아직 여기 있어.’를 선택한 목소리로 낮게 읽은 음성"
+  },
+  "releaseNote": "대사 순서와 원문의 언어를 유지해 음성을 합성합니다.",
+  "locales": {
+    "en": {
+      "name": "Character voice",
+      "demo": {
+        "before": "[quietly] I kept your seat.",
+        "after": "The selected voice reads “I kept your seat” softly."
+      },
+      "releaseNote": "Synthesize dialogue in its original language and line order."
+    },
+    "ja": {
+      "name": "台詞の読み上げ",
+      "demo": {
+        "before": "（小声で）席、取っておいたよ。",
+        "after": "選んだ声で「席、取っておいたよ」と小さく話す音声。"
+      },
+      "releaseNote": "原文の言語と台詞の順番を保って音声を合成します。"
+    },
+    "zh-CN": {
+      "name": "台词配音",
+      "demo": {
+        "before": "（小声）我给你留了座位。",
+        "after": "用选定的声音轻声说出“我给你留了座位”。"
+      },
+      "releaseNote": "合成语音时保留原文语言和台词顺序。"
+    },
+    "zh-TW": {
+      "name": "台詞配音",
+      "demo": {
+        "before": "（小聲）我幫你留位子了。",
+        "after": "以選好的聲音，輕聲說出「我幫你留位子了」。"
+      },
+      "releaseNote": "依照原文的語言與台詞順序合成語音。"
+    }
+  },
+  "id": "voice",
+  "version": "1.0.0",
+  "name": "인물 음성",
+  "command": "/목소리",
+  "contains": {"skills": ["skills/voice/SKILL.md"], "mcp": [{"id": "elevenlabs", "transport": "http", "url": "https://api.elevenlabs.io/v1/mcp"}]},
+  "chat": true,
+  "runs_on": ["desktop"],
+  "permissions": {"fs": {"read": [], "write": []}, "net": ["api.elevenlabs.io"], "accounts": [], "cost": "credit", "adult": false},
+  "tools": [{"name": "voice_mcp", "cost": "external", "effect": "write"},{"name": "voice_rest", "cost": "external", "effect": "write"},{"name": "voice_credit", "cost": "credit", "effect": "write"}],
+  "price": {"mode": "free"},
+  "license": "personal",
+  "author": {"id": "opencharacter", "name": "ALTR Studio"}
+}

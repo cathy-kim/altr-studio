@@ -1,0 +1,60 @@
+/* Studio 2단 화면(작품 · 모든 에셋 · 판매·정산 · 스킬·도구). 색·반경·글자는 --oc-studio-* 와 앱 토큰만 쓴다. pill 금지. */
+.oc-sv5s { display: flex; flex-direction: column; }
+/* Studio 자기 단추만 맨 글자로: 안에 끼운 앱 공통 화면(.oc-sv5s-app)의 Button·칩은 제 모양을 지킨다. */
+.oc-sv5s button:where(:not(.oc-sv5s-app *)) { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.oc-sv5s button:focus-visible { outline: 2px solid var(--oc-studio-accent); outline-offset: 2px; }
+.oc-sv5s-head { display: grid; gap: 14px; padding: 22px 28px 0; flex: none; }
+.oc-sv5s-title { margin: 0; font-size: var(--oc-studio-type-heading); font-weight: var(--oc-weight-bold); line-height: 1.3; }
+/* 3단 탭: 굵게 + 밑줄 글자 탭(버전 기록 탭과 같은 모양). */
+.oc-sv5s-tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--oc-studio-line); overflow-x: auto; scrollbar-width: none; }
+.oc-sv5s .oc-sv5s-tab { padding: 0 0 10px; font-size: var(--oc-studio-type-ui); color: var(--oc-studio-text-3); white-space: nowrap; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color 160ms var(--oc-studio-ease); }
+.oc-sv5s .oc-sv5s-tab:hover { color: var(--oc-studio-text); }
+.oc-sv5s .oc-sv5s-tab[aria-selected=true] { color: var(--oc-studio-text); font-weight: var(--oc-weight-semibold); border-bottom-color: var(--oc-studio-accent); }
+.oc-sv5s-body { flex: 1; min-height: 0; padding: 20px 28px 28px; overflow-y: auto; scrollbar-width: thin; }
+.oc-sv5s-stack { display: grid; gap: 16px; align-content: start; }
+.oc-sv5s-muted { margin: 0; font-size: var(--oc-studio-type-body); line-height: 1.5; color: var(--oc-studio-text-3); }
+.oc-sv5s-note { display: grid; gap: 12px; justify-items: start; max-width: 560px; font-size: var(--oc-studio-type-ui); line-height: 1.5; }
+.oc-sv5s-note p { margin: 0; }
+.oc-sv5s-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.oc-sv5s .oc-sv5s-btn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: var(--radius-md); font-size: var(--oc-studio-type-body); box-shadow: var(--oc-studio-inset-line); transition: background-color 160ms var(--oc-studio-ease); }
+.oc-sv5s .oc-sv5s-btn:hover { background: var(--oc-studio-s5); }
+.oc-sv5s .oc-sv5s-btn--primary { margin-left: auto; background: var(--oc-studio-accent); color: var(--oc-studio-on-accent); box-shadow: none; }
+.oc-sv5s .oc-sv5s-btn--primary:hover { background: var(--oc-studio-accent-edge); }
+.oc-sv5s-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.oc-sv5s .oc-sv5s-filter__item { padding-bottom: 3px; font-size: var(--oc-studio-type-body); color: var(--oc-studio-text-3); border-bottom: 2px solid transparent; }
+.oc-sv5s .oc-sv5s-filter__item[aria-checked=true] { color: var(--oc-studio-text); font-weight: var(--oc-weight-semibold); border-bottom-color: var(--oc-studio-text); }
+
+/* 작품 격자: 표지 3:4(원본 비율). */
+.oc-sv5s-works { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 20px 16px; margin: 0; padding: 0; list-style: none; }
+.oc-sv5s .oc-sv5s-work { display: grid; gap: 4px; width: 100%; }
+.oc-sv5s-work__cover { display: grid; place-items: center; aspect-ratio: 3 / 4; overflow: hidden; margin-bottom: 6px; border-radius: var(--oc-studio-radius-card); background: var(--oc-studio-s5); box-shadow: var(--oc-studio-ring-faint); transition: box-shadow 160ms var(--oc-studio-ease); }
+.oc-sv5s-work:hover .oc-sv5s-work__cover { box-shadow: var(--oc-studio-ring-accent); }
+.oc-sv5s-work__cover img { width: 100%; height: 100%; object-fit: cover; }
+.oc-sv5s-work__cover i { font-style: normal; font-size: var(--oc-studio-type-hero); color: var(--oc-studio-text-3); }
+.oc-sv5s-work b { overflow: hidden; font-size: var(--oc-studio-type-ui); font-weight: var(--oc-weight-medium); white-space: nowrap; text-overflow: ellipsis; }
+.oc-sv5s-work small { font-size: var(--oc-studio-type-caption); color: var(--oc-studio-text-3); }
+
+/* 모든 에셋: 그림마다 원본 비율 그대로(세로 단 나눔). */
+.oc-sv5s-assets { columns: 180px; column-gap: 12px; margin: 0; padding: 0; list-style: none; }
+.oc-sv5s-assets li { break-inside: avoid; margin-bottom: 12px; }
+.oc-sv5s .oc-sv5s-asset { display: block; width: 100%; overflow: hidden; border-radius: var(--oc-studio-radius-card); background: var(--oc-studio-s5); box-shadow: var(--oc-studio-ring-faint); }
+.oc-sv5s .oc-sv5s-asset:hover { box-shadow: var(--oc-studio-ring-accent); }
+.oc-sv5s-asset img { display: block; width: 100%; height: auto; }
+
+/* 판매·정산 */
+.oc-sv5s-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 0; }
+.oc-sv5s-metrics div { display: grid; gap: 6px; padding: 16px; border-radius: var(--oc-studio-radius-card); background: var(--oc-studio-bg); box-shadow: var(--oc-studio-ring-faint); }
+.oc-sv5s-metrics dt { font-size: var(--oc-studio-type-body); color: var(--oc-studio-text-3); }
+.oc-sv5s-metrics dd { margin: 0; font-size: var(--oc-studio-type-title); font-weight: var(--oc-weight-semibold); font-variant-numeric: tabular-nums; }
+.oc-sv5s-table { width: 100%; border-collapse: collapse; font-size: var(--oc-studio-type-body); }
+.oc-sv5s-table caption { padding-bottom: 8px; text-align: left; font-size: var(--oc-studio-type-ui); font-weight: var(--oc-weight-semibold); }
+.oc-sv5s-table th, .oc-sv5s-table td { padding: 10px 8px 10px 0; text-align: left; border-bottom: 1px solid var(--oc-studio-line); font-weight: var(--oc-weight-regular, 400); }
+.oc-sv5s-table thead th { color: var(--oc-studio-text-3); }
+.oc-sv5s-table tbody th { font-weight: var(--oc-weight-medium); }
+
+/* 앱 공통 화면(도구·판매 등록)을 Studio 면 위에: 바깥 여백·바탕은 Studio 카드가 맡는다. */
+.oc-sv5s-app { color: var(--oc-text); background: transparent; }
+.oc-sv5s-app > section { padding: 0; }
+
+/* 끼운 화면의 제 제목은 2단 제목(heading) 아래 단계로: 계위가 뒤집히지 않게 한다. */
+.oc-sv5s-app h1 { font-size: var(--oc-studio-type-ui); line-height: 1.4; }

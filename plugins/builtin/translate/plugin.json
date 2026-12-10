@@ -1,0 +1,54 @@
+{
+  "manifestVersion": 1,
+  "demo": {
+    "before": "The last ferry had already left.",
+    "after": "마지막 배는 이미 떠난 뒤였다."
+  },
+  "releaseNote": "목표 언어를 생략하면 사용자 언어로 번역합니다.",
+  "locales": {
+    "en": {
+      "name": "Translate",
+      "demo": {
+        "before": "もう終電はないよ。",
+        "after": "The last train’s gone."
+      },
+      "releaseNote": "Translations default to English when your app language is English."
+    },
+    "ja": {
+      "name": "翻訳",
+      "demo": {
+        "before": "You missed the last train.",
+        "after": "もう終電、行っちゃったよ。"
+      },
+      "releaseNote": "訳す言語を指定しない場合は、アプリの表示言語に訳します。"
+    },
+    "zh-CN": {
+      "name": "翻译",
+      "demo": {
+        "before": "You missed the last train.",
+        "after": "末班车已经开走了。"
+      },
+      "releaseNote": "未指定目标语言时，默认翻译成应用当前使用的语言。"
+    },
+    "zh-TW": {
+      "name": "翻譯",
+      "demo": {
+        "before": "You missed the last train.",
+        "after": "末班車已經走了。"
+      },
+      "releaseNote": "未指定翻譯語言時，會翻成目前的應用程式顯示語言。"
+    }
+  },
+  "id": "translate",
+  "version": "1.0.0",
+  "name": "번역",
+  "command": "/번역",
+  "contains": {"skills": ["skills/translate/SKILL.md"], "mcp": []},
+  "chat": false,
+  "runs_on": ["desktop"],
+  "permissions": {"fs": {"read": [], "write": []}, "net": [], "accounts": ["chatgpt", "claude", "grok", "gemini", "openai-compatible"], "cost": "subscription", "adult": false},
+  "tools": [],
+  "price": {"mode": "free"},
+  "license": "personal",
+  "author": {"id": "opencharacter", "name": "ALTR Studio"}
+}

@@ -1,0 +1,54 @@
+{
+  "manifestVersion": 1,
+  "demo": {
+    "before": "비가 한 달에 한 번 온다.",
+    "after": "지붕의 물받이는 공동 창고로 이어진다. 누가 열쇠를 맡느냐가 마을 선거의 쟁점이다."
+  },
+  "releaseNote": "참고 자료에서 확인한 설정과 새로 제안한 규칙을 구분합니다.",
+  "locales": {
+    "en": {
+      "name": "Worldbuilder",
+      "demo": {
+        "before": "The tide uncovers a road for one hour each day.",
+        "after": "The ferryman owns the dry road’s only gate. A courier can pay his toll or risk the rising tide."
+      },
+      "releaseNote": "Use attached references to distinguish established lore from proposed world rules."
+    },
+    "ja": {
+      "name": "世界設定づくり",
+      "demo": {
+        "before": "町の井戸は夜しか水が出ない。",
+        "after": "夜警が井戸の鍵を預かる。町を見回るか、病人のために井戸を開けるか、夜警は選ばなくてはならない。"
+      },
+      "releaseNote": "資料にある設定と新しい提案を分けて確認できます。"
+    },
+    "zh-CN": {
+      "name": "世界观构建",
+      "demo": {
+        "before": "小镇的井只有晚上才出水。",
+        "after": "守夜人保管着井口的钥匙。他必须选择：继续巡街，还是为病人打开井盖。"
+      },
+      "releaseNote": "区分参考资料中已有的设定和新提出的世界规则。"
+    },
+    "zh-TW": {
+      "name": "建構世界觀",
+      "demo": {
+        "before": "鎮上的井只有夜裡才有水。",
+        "after": "守夜人保管水井的鑰匙。他得做個選擇：繼續巡邏，還是為病人開井取水。"
+      },
+      "releaseNote": "將參考資料中已確認的設定，與新提出的世界規則分開檢視。"
+    }
+  },
+  "id": "worldbuilder",
+  "version": "1.0.0",
+  "name": "세계관 빌더",
+  "command": "/세계관빌더",
+  "contains": {"skills": ["skills/worldbuilder/SKILL.md"], "mcp": []},
+  "chat": false,
+  "runs_on": ["desktop"],
+  "permissions": {"fs": {"read": ["refs:**"], "write": []}, "net": [], "accounts": ["chatgpt", "claude", "grok", "gemini", "openai-compatible"], "cost": "subscription", "adult": false},
+  "tools": [{"name": "read_reference", "cost": "subscription", "effect": "read"}],
+  "price": {"mode": "free"},
+  "license": "personal",
+  "author": {"id": "opencharacter", "name": "ALTR Studio"}
+}

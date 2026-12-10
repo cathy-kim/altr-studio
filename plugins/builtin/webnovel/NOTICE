@@ -1,0 +1,7 @@
+This skill derives from awesome-novel-studio (https://github.com/MJbae/awesome-novel-studio),
+Copyright MJbae, licensed under the Apache License 2.0.
+Files derived: SKILL.md (routing logic, prompts, navigator table), references/genre-dna-framework.md (verbatim copy).
+
+ALTR Studio adapts the novel-design workflow and genre DNA framework
+in skills/webnovel/SKILL.md for a story pack draft. The original framework
+and router are not bundled.

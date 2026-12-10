@@ -1,0 +1,51 @@
+{
+  "manifestVersion": 1,
+  "locales": {
+    "en": {
+      "name": "Line edit",
+      "demo": {
+        "before": "I spread our old letters across the table to delve into the tapestry of our past. I missed her so deeply that my thumb lingered on her handwriting. It was a testament to my longing.",
+        "after": "I spread our old letters across the table. I missed her. My thumb lingered on her handwriting."
+      },
+      "releaseNote": "Edit a selected pack, save a suggested revision, or check the prose before publication."
+    },
+    "ja": {
+      "name": "文章を推敲",
+      "demo": {
+        "before": "僕は時計の針ばかり見ていた。胸の奥がきゅっと縮むような、不安な気持ちだったと言えるでしょう。「もう帰りますか」と僕は聞いた。",
+        "after": "僕は時計の針ばかり見ていた。胸の奥がきゅっと縮んだ。「もう帰りますか」と僕は聞いた。"
+      },
+      "releaseNote": "選んだパックの原稿を推敲できます。修正案の保存と公開前の文体チェックは個別に選べます。"
+    },
+    "zh-CN": {
+      "name": "文字润色",
+      "demo": {
+        "before": "我一直盯着钟表的指针。可以说，心里像被什么揪住了一样，充满了不安。“现在回去吗？”我问。",
+        "after": "我一直盯着钟表的指针，心里猛地一紧。“现在回去吗？”我问。"
+      },
+      "releaseNote": "润色所选内容包中的稿件。保存修改建议和发布前的文风检查可分别选择。"
+    },
+    "zh-TW": {
+      "name": "文字潤飾",
+      "demo": {
+        "before": "我一直盯著時鐘的指針。可以說，心頭像被揪住似的，湧上一股不安。「現在要回去了嗎？」我問。",
+        "after": "我一直盯著時鐘的指針，心頭一緊。「現在要回去了嗎？」我問。"
+      },
+      "releaseNote": "潤飾所選作品包的稿件；是否儲存修改建議、是否在公開前檢查文風，都可個別選擇。"
+    }
+  },
+  "id": "humanize",
+  "version": "1.1.0",
+  "name": "문장 다듬기",
+  "command": "/humanize",
+  "demo": {"before": "그는 당신에 대해 깊은 관심을 가지고 있는 것처럼 보였다. 그의 눈빛은 마치 오래된 비밀을 간직한 듯한 신비로움으로 가득 차 있었다.", "after": "그가 자꾸 이쪽을 본다. 뭔가 말하려다 그만두는 눈이다."},
+  "releaseNote": "선택한 팩의 글을 읽고 고친 안 저장과 게시 전 문체 검사를 각각 선택할 수 있습니다.",
+  "contains": {"skills": ["skills/humanize/SKILL.md"], "mcp": []},
+  "chat": true,
+  "runs_on": ["desktop"],
+  "permissions": {"fs": {"read": ["pack:**"], "write": ["plugin:proposals/**"]}, "net": [], "accounts": ["chatgpt", "claude", "grok", "gemini", "openai-compatible"], "cost": "subscription", "adult": false},
+  "tools": [],
+  "price": {"mode": "free"},
+  "license": "personal",
+  "author": {"id": "opencharacter", "name": "ALTR Studio"}
+}
