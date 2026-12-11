@@ -1,6 +1,6 @@
 {
   "name": "@opencharacter/desktop",
-  "version": "0.6.73",
+  "version": "0.6.74",
   "private": true,
   "type": "module",
   "description": "ALTR Studio desktop app",
@@ -12,6 +12,7 @@
     "build": "electron-vite build"
   },
   "devDependencies": {
+    "@altr/world-format": "workspace:*",
     "@opencharacter/core": "workspace:*",
     "@opencharacter/node": "workspace:*",
     "@opencharacter/ui": "workspace:*",

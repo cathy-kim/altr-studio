@@ -1,0 +1,42 @@
+{
+  "name": "@altr/world-format",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ALTR World document format (segye.world/1): types, limits, validator, normalization hash and a story pack converter.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cathy-kim/altr-studio.git",
+    "directory": "packages/world-format"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "NOTICE",
+    "README.md"
+  ],
+  "scripts": {
+    "typecheck": "tsc -b",
+    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json && node -e \"const fs=require('node:fs'),path=require('node:path');for(const f of fs.readdirSync('dist',{recursive:true})){if(!String(f).endsWith('.d.ts'))continue;const file=path.join('dist',String(f));fs.writeFileSync(file,fs.readFileSync(file,'utf8').replace(/(from |import\\()'(\\.\\.?\\/[^']+)\\.ts'/g,(m)=>m.slice(0,-4)+'.js'+m.slice(-1)))}\"",
+    "prepack": "pnpm run build",
+    "prepublishOnly": "node -e \"const p=require('./package.json');if(p.private)throw new Error('This package is private here: publish from the public repository export.');if(!(process.env.npm_config_user_agent||'').startsWith('pnpm/'))throw new Error('Publish with pnpm publish: it swaps exports for publishConfig.exports and workspace: ranges for versions.')\""
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js",
+        "default": "./dist/index.js"
+      },
+      "./package.json": "./package.json"
+    }
+  }
+}

@@ -29,4 +29,6 @@ export default {
   accountName: "我的账号",
   accountButton: "账号：{name}，{summary}",
   accountMenu: "账号",
+  dialogMoveHint: "拖动标题栏或用方向键移动，拖动边缘或用 Shift+方向键调整大小。",
+  dialogHandle: "可移动的标题栏",
 };

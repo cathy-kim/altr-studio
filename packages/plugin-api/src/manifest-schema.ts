@@ -16,7 +16,7 @@ export function coverRefMimeType(bytes: Uint8Array) {
 type MarketPrices = Partial<Record<'KRW' | 'USD' | 'JPY', number>>;
 
 export const MANIFEST_VERSION = 1 as const;
-export const BUILTIN_PLUGIN_IDS: readonly string[] = ['humanize', 'worldbuilder', 'character-sheet', 'first-scene', 'translate', 'review', 'scene-image', 'cover', 'bgm', 'voice', 'builtin_webnovel', 'builtin_webtoon-cover'];
+export const BUILTIN_PLUGIN_IDS: readonly string[] = ['humanize', 'worldbuilder', 'world-game', 'character-sheet', 'first-scene', 'translate', 'review', 'scene-image', 'cover', 'bgm', 'voice', 'builtin_webnovel', 'builtin_webtoon-cover'];
 export type CostClass = 'subscription' | 'external' | 'credit';
 export type ToolEffect = 'read' | 'write' | 'delete';
 export type RunsOn = 'desktop' | 'web' | 'mobile';
@@ -92,7 +92,7 @@ const NetHostSchema = z.string().refine((value) => {
   if (host.length === 0 || host.length > 253 || host.includes('..') || !host.includes('.')) return false;
   return host.split('.').every((label) => /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/u.test(label));
 }, '호스트 이름 형식');
-export const FS_SCOPES = ['pack:**', 'pack:audio/**', 'pack:assets/**', 'refs:**', 'plugin:**', 'plugin:proposals/**'] as const;
+export const FS_SCOPES = ['pack:**', 'pack:audio/**', 'pack:assets/**', 'pack:world/**', 'refs:**', 'plugin:**', 'plugin:proposals/**'] as const;
 export type FsScope = typeof FS_SCOPES[number];
 const FsScopeSchema = z.enum(FS_SCOPES);
 const SemverSchema = z.string().regex(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/, 'semver 형식');

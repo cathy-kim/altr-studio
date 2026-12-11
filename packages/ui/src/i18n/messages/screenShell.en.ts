@@ -29,4 +29,6 @@ export default {
   accountName: "My account",
   accountButton: "Account: {name}, {summary}",
   accountMenu: "Account",
+  dialogMoveHint: "Drag the title bar or use the arrow keys to move. Drag an edge or use Shift+arrow keys to resize.",
+  dialogHandle: "movable title bar",
 };

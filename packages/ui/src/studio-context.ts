@@ -23,6 +23,39 @@ export interface StudioRemote {
   resolveAsset?(src: string): string | undefined | Promise<string | undefined>;
 }
 
+/** World 올리기 실패 코드(메인이 돌려준다). 문구는 올리기 줄(WorldPublishBar)이 고른다. */
+export type WorldPublishCode =
+  | 'not_configured' | 'login_required' | 'invite_required' | 'creator_required' | 'rate_limited'
+  | 'sign_in_canceled' | 'sign_in_timeout' | 'invalid_world' | 'tier_required' | 'unconfirmed' | 'conflict'
+  | 'not_found' | 'busy' | 'unavailable';
+/** World 검사가 거절한 칸 하나(segye.world/1 검사기의 WorldError 와 같은 모양). */
+export interface WorldPublishError { readonly path: string; readonly code: string; readonly message: string }
+export interface WorldPublishFailure { readonly ok: false; readonly code: WorldPublishCode; readonly errors?: readonly WorldPublishError[] }
+export interface WorldPublishSubmission {
+  readonly id: number;
+  readonly name: string;
+  readonly status: 'pending' | 'approved' | 'rejected';
+  readonly reviewReason?: string;
+  readonly at?: string;
+}
+type WorldPublishDone = { readonly ok: true };
+type WorldPublishReply = { readonly ok: true; readonly submission: WorldPublishSubmission } | WorldPublishFailure;
+
+/**
+ * 메인 프로세스의 World 연결(로그인·시험 플레이·공개 신청). 토큰은 메인에만 있고 Studio 화면은 결과 코드만 받는다.
+ * 데스크톱은 프리로드의 app:studio-world 채널 위에 만든다(plugin-wire createStudioWorldClient). World 주소는 여기에도 화면에도 없다.
+ */
+export interface WorldPublishApi {
+  status(): Promise<{ readonly configured: boolean; readonly signedIn: boolean }>;
+  signIn(): Promise<WorldPublishDone | WorldPublishFailure>;
+  cancelSignIn(): Promise<unknown>;
+  signOut(): Promise<unknown>;
+  preview(workId: string, world: unknown, overwrite: boolean): Promise<WorldPublishDone | WorldPublishFailure>;
+  submit(world: unknown, resend: boolean): Promise<WorldPublishReply>;
+  submissions(): Promise<{ readonly ok: true; readonly submissions: readonly WorldPublishSubmission[] } | WorldPublishFailure>;
+  unpublish(id: number): Promise<WorldPublishReply>;
+}
+
 export interface StudioContextValue {
   /** 앱 호스트: 연결 상태·팩 읽기·이벤트. 앱은 이 모양을 확장한 호스트를 넣어도 된다. */
   engine: StudioHostApi;
@@ -35,6 +68,11 @@ export interface StudioContextValue {
   pickImport?: PickImport;
   packAsset?: (packId: string, relativePath: string) => string;
   remote?: StudioRemote;
+  /**
+   * ALTR World 올리기(세계 게임 로그인·시험 플레이·공개 신청). 데스크톱 렌더러가 프리로드 window.studioWorld 위에 만들어 넣는다.
+   * 없으면(웹·원격·테스트) 세계 게임 편집기에 올리기 줄을 그리지 않는다.
+   */
+  worldPublish?: WorldPublishApi;
 }
 
 export const StudioContext = createContext<StudioContextValue | null>(null);

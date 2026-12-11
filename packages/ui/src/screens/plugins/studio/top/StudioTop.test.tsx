@@ -47,6 +47,35 @@ test('the export menu writes .ocpack, .docx and .zip and tells the file name', a
   expect(await screen.findByRole('status')).toHaveTextContent('work.pack');
 });
 
+test('ALTR World 게임(world.json) 줄은 World 게임 편집기를 열고 파일을 바로 쓰지 않는다', async () => {
+  const onExport = vi.fn(async () => 'x');
+  const onWorldGame = vi.fn();
+  const { container } = render(<StudioTop {...base} published={false} onExport={onExport} onWorldGame={onWorldGame} />);
+  await userEvent.click(sel(container, 'export')!);
+  const row = sel(container, 'export-world')!;
+  expect(row).toHaveAttribute('role', 'menuitem');
+  expect(row).toHaveTextContent('ALTR World 게임');
+  expect(row).toHaveTextContent('world.json');
+  await userEvent.click(row);
+  expect(onWorldGame).toHaveBeenCalledOnce();
+  expect(onExport).not.toHaveBeenCalled();
+  expect(screen.queryByRole('menu')).toBeNull();
+});
+
+test('World 게임을 열 수 없는 화면(보기 전용 등)에는 world.json 줄이 없다', async () => {
+  const { container } = render(<StudioTop {...base} published={false} />);
+  await userEvent.click(sel(container, 'export')!);
+  expect(sel(container, 'export-world')).toBeNull();
+});
+
+test('world.json 줄은 다른 언어에서도 한글 없이 보인다', async () => {
+  setLocale('en');
+  const { container } = render(<StudioTop {...base} published={false} onWorldGame={vi.fn()} />);
+  await userEvent.click(sel(container, 'export')!);
+  expect(sel(container, 'export-world')).toHaveTextContent('ALTR World game');
+  assertNoHangul(container, 'en');
+});
+
 test('a cancelled save shows no toast, and Escape closes the menu', async () => {
   const onExport = vi.fn(async () => undefined);
   const { container } = render(<StudioTop {...base} published={false} onExport={onExport} />);

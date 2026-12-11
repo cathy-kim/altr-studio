@@ -10,7 +10,9 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc -b",
-    "desktop:dev": "cd apps/desktop && ./node_modules/.bin/electron-vite dev"
+    "desktop:dev": "cd apps/desktop && ./node_modules/.bin/electron-vite dev",
+    "packages:build": "pnpm --filter @altr/pack --filter @altr/plugin-api --filter @altr/world-format run build",
+    "packages:check": "node scripts/check-npm-packages.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

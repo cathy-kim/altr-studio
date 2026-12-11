@@ -9,7 +9,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { rendererMessages } from '../locale/messages/rendererMessages.ts';
 import { createIpcStudioHost } from '../studio-wire.ts';
-import { createPluginClient, type PluginWire } from '../plugin-wire.ts';
+import { createPluginClient, createStudioWorldClient, isStudioWorldWire, type PluginWire } from '../plugin-wire.ts';
 import './style.css';
 
 /** Studio 가 쓰는 프리로드 몫: 엔진 호출·이벤트, 언어 설정, 가져오기 고르기, 팩 목록 바뀜. */
@@ -73,8 +73,13 @@ if (!isStudioBridge(bridge) || !isPluginWire(pluginWire)) {
   };
   const packAsset = (id: string, path: string) => 'oc-asset://pack/' + [id, ...path.split('/')].map(encodeURIComponent).join('/');
   const authorTools = { packCommand, packMarketLicense, parseManifest: checkManifest, hasDeclaredFsAccess, scanDanger };
+  // ALTR World 올리기: 프리로드가 연 중계가 있을 때만 넘긴다. 주소(ALTR_WORLD_ORIGIN)가 없는 빌드는 메인이 '설정 안 됨'으로 답해
+  // 세계 게임 검사 칸에 '연결 꺼짐' 안내가 보인다(world.json 내보내기는 그대로).
+  const studioWorld: unknown = Reflect.get(window, 'studioWorld');
+  const worldPublish = isStudioWorldWire(studioWorld) ? createStudioWorldClient(studioWorld) : undefined;
   void changeLocale(getLocale()).catch(() => undefined).then(() => {
     createRoot(root).render(<StrictMode><StudioApp engine={engine} pluginApi={pluginApi} authorTools={authorTools} localeSettings={bridge.localeSettings}
-      packAsset={packAsset} pickImport={pickImport} hostedImages={hostedImages} {...(bridge.onPacksChanged ? { onPacksChanged: bridge.onPacksChanged } : {})} /></StrictMode>);
+      packAsset={packAsset} pickImport={pickImport} hostedImages={hostedImages} {...(bridge.onPacksChanged ? { onPacksChanged: bridge.onPacksChanged } : {})}
+      {...(worldPublish ? { worldPublish } : {})} /></StrictMode>);
   });
 }

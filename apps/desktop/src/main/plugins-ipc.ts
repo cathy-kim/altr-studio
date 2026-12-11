@@ -215,10 +215,10 @@ export function registerPluginIpc(ipc: Ipc, api: PluginApi, services: ReturnType
         return api.editor.draw(cmd.input);
       case 'studio-draw-cancel': return api.editor?.cancelDraw?.(cmd.runId);
       case 'studio-export': {
-        if (api.editor?.exportFile) return api.editor.exportFile(cmd.id, cmd.format);
+        if (api.editor?.exportFile) return api.editor.exportFile(cmd.id, cmd.format, cmd.world);
         if (!api.editor) throw new Error(desktopMessages('connectTheStudioEditor'));
         const editor = api.editor;
-        return services.studio.exporter(id => editor.bundle(id)).exportFile(cmd.id, cmd.format);
+        return services.studio.exporter(id => editor.bundle(id)).exportFile(cmd.id, cmd.format, cmd.world);
       }
       case 'studio-examples': return api.editor?.examples ? api.editor.examples() : [];
       case 'check-writing': return api.author.checkWriting?.(cmd.work) ?? null;

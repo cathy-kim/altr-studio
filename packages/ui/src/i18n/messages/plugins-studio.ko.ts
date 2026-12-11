@@ -642,6 +642,7 @@ export default {
   "v5ExportPack": "팩 파일",
   "v5ExportDocx": "원고 문서",
   "v5ExportImages": "이미지 묶음",
+  "v5ExportWorld": "ALTR World 게임",
   "v5ExportedAs": "{file} 파일로 내보냈어요",
   "v5CopyPreviewLink": "미리보기 링크 복사",
   "v5PreviewLinkCopied": "미리보기 링크를 복사했어요",

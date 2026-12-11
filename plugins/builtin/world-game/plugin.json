@@ -1,0 +1,58 @@
+{
+  "manifestVersion": 1,
+  "demo": {
+    "before": "비 오는 날 문을 여는 찻집에서 주인과 대화하는 게임",
+    "after": "segye.world/1 문서: 찻집 주인 연(27세), 에피소드 '첫 잔'. 검사 통과 뒤 world/world.json 에 저장했습니다."
+  },
+  "releaseNote": "연결한 모델이 ALTR World 게임 문서(world.json)를 쓰고, 검사를 통과한 문서만 작품에 저장합니다.",
+  "locales": {
+    "en": {
+      "name": "World Game",
+      "demo": {
+        "before": "A game where you talk to the owner of a tea house that opens only on rainy days",
+        "after": "segye.world/1 document: Maru (27), the owner, and the episode 'First Cup'. It passed the check and was saved to world/world.json."
+      },
+      "releaseNote": "Your connected model writes an ALTR World game document (world.json). Only documents that pass the check are saved to the work."
+    },
+    "ja": {
+      "name": "ワールドゲーム",
+      "demo": {
+        "before": "雨の日だけ開く喫茶店で店主と話すゲーム",
+        "after": "segye.world/1 文書：店主ヨン（27歳）、エピソード「最初の一杯」。検査を通ったので world/world.json に保存しました。"
+      },
+      "releaseNote": "接続したモデルが ALTR World のゲーム文書（world.json）を書きます。検査を通った文書だけを作品に保存します。"
+    },
+    "zh-CN": {
+      "name": "世界游戏",
+      "demo": {
+        "before": "在只在雨天营业的茶馆里与店主对话的游戏",
+        "after": "segye.world/1 文档：店主小妍（27岁），剧集《第一杯》。已通过检查并保存到 world/world.json。"
+      },
+      "releaseNote": "由你连接的模型编写 ALTR World 游戏文档（world.json），只有通过检查的文档才会保存到作品中。"
+    },
+    "zh-TW": {
+      "name": "世界遊戲",
+      "demo": {
+        "before": "在只在雨天營業的茶館裡與店主對話的遊戲",
+        "after": "segye.world/1 文件：店主小妍（27歲），劇集《第一杯》。已通過檢查並儲存到 world/world.json。"
+      },
+      "releaseNote": "由你連接的模型撰寫 ALTR World 遊戲文件（world.json），只有通過檢查的文件才會儲存到作品中。"
+    }
+  },
+  "id": "world-game",
+  "version": "1.0.0",
+  "name": "월드 게임",
+  "command": "/월드게임",
+  "contains": {"skills": ["skills/world-game/SKILL.md"], "mcp": []},
+  "chat": false,
+  "runs_on": ["desktop"],
+  "permissions": {"fs": {"read": [], "write": ["pack:world/**"]}, "net": [], "accounts": ["chatgpt", "claude", "grok", "gemini", "openai-compatible"], "cost": "subscription", "adult": false},
+  "tools": [
+    {"name": "get_world_schema", "cost": "subscription", "effect": "read"},
+    {"name": "check_world", "cost": "subscription", "effect": "read"},
+    {"name": "write_world", "cost": "subscription", "effect": "write"}
+  ],
+  "price": {"mode": "free"},
+  "license": "personal",
+  "author": {"id": "opencharacter", "name": "ALTR Studio"}
+}

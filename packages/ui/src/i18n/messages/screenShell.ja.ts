@@ -29,4 +29,6 @@ export default {
   accountName: "マイアカウント",
   accountButton: "アカウント: {name}、{summary}",
   accountMenu: "アカウント",
+  dialogMoveHint: "タイトル行をドラッグするか矢印キーで移動し、端をドラッグするか Shift+矢印キーでサイズを変えます。",
+  dialogHandle: "移動できるタイトル行",
 };

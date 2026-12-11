@@ -30,8 +30,9 @@ function parameters(message: string): string[] {
 }
 
 // 앱 틀·돈 문구는 공개 Studio 몫과 본 앱 몫(screenShellPrivate·moneyPrivate)으로 나뉘어 둘 다 센다.
-test('covers all 29 consumer UI areas and eight core areas', () => {
-  expect(areas.filter(item => item.scope === 'ui')).toHaveLength(29);
+// World 게임 올리기 줄(studio-world-publish)이 31번째 UI 영역이다.
+test('covers all 31 consumer UI areas and eight core areas', () => {
+  expect(areas.filter(item => item.scope === 'ui')).toHaveLength(31);
   expect(areas.filter(item => item.scope === 'core')).toHaveLength(8);
 });
 

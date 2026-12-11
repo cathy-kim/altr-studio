@@ -53,7 +53,8 @@ import { AppSwitcherSlot, type AppId, type AppSet } from '../../../layout/app-sl
 import { AccountCell } from '../../../layout/AccountCell.tsx';
 import { useMobileViewport } from '../../../layout/mobile-viewport.ts';
 import { DEFAULT_TABS as DEFAULT_SHELL_TABS, showPanel, type Panel } from './work/tabs.ts';
-import { WorldPanel, hasWorld } from './world/WorldPanel.tsx';
+import type { WorldGameState } from './world/game/game-model.ts';
+import { WorldPanel, hasWorld, type WorldGameLink } from './world/WorldPanel.tsx';
 
 interface StudioWorkProps {
   readonly packId: string;
@@ -328,7 +329,7 @@ function StudioRail({ packId, works, onNav, onOpenWork, onReplay, onAcceptInvite
 
 function WorkScreen(props: WorkScreenProps) {
   const { packId, panel, firstTurn, accountName, tour: tourOn = false, onboarding, providers, providersKnown = true, provider, onProvider, pack, onPack, layout, onLayoutState } = props;
-  const { pluginApi, packAsset, engine, store } = useStudio();
+  const { pluginApi, packAsset, engine, store, remote: remoteDevice, worldPublish } = useStudio();
   // 900 미만은 상세 페이지의 독자 화면이 Story 작품 상세로 나간다(예전 그대로). 넓은 폭은 같은 탭 폰 폭 보기.
   const narrow = useMobileViewport();
   const editor = pluginApi?.editor;
@@ -373,6 +374,11 @@ function WorkScreen(props: WorkScreenProps) {
     return created?.askFirst ? { id: 'ask-first:' + packId, text: created.text, plan: true } : null;
   });
   const [focus, setFocus] = useState<{ readonly panel: Panel; readonly at: number } | null>(null);
+  // 세계관 탭의 World 게임 보기와 그 편집 상태(탭을 옮겨도 남고, 다른 작품으로 바꾸면 새로 시작한다).
+  const [worldGameOf, setWorldGameOf] = useState<{ readonly id: string; readonly open: boolean; readonly state?: WorldGameState }>({ id: packId, open: false });
+  const worldGame = worldGameOf.id === packId ? worldGameOf : { id: packId, open: false };
+  const setWorldGame = (next: { readonly open?: boolean; readonly state?: WorldGameState }) => setWorldGameOf(current =>
+    ({ ...(current.id === packId ? current : { id: packId, open: false }), ...next }));
   // Pictures being drawn and why the last one failed, by node or canvas tile id.
   const [drawing, setDrawing] = useState<ReadonlySet<string>>(() => new Set());
   const [drawErrors, setDrawErrors] = useState<Readonly<Record<string, string>>>({});
@@ -869,6 +875,21 @@ function WorkScreen(props: WorkScreenProps) {
     return file.name;
   };
   const copy = async (link: string) => { await navigator.clipboard?.writeText(link); };
+  // ALTR World 게임(world.json): 고친 문서를 main 이 다시 검사하고(등급 필수) 바이트를 돌려준다.
+  // 원격(웹·휴대폰)으로 연 화면은 world.json 을 내보내지 않으므로 내보내기 줄과 편집기를 아예 숨긴다(PC 에서만).
+  const worldLink: WorldGameLink | undefined = frozen || remoteDevice || !editor?.exportFile ? undefined : {
+    open: worldGame.open, state: worldGame.state,
+    onOpen: open => setWorldGame({ open }),
+    onState: state => setWorldGame({ state }),
+    onExport: async state => {
+      const file = await editor.exportFile!(packId, 'world', state.doc);
+      download(file.name, file.bytes);
+      return file.name;
+    },
+    // World 올리기 줄은 앱이 연결(window.studioWorld 위 클라이언트)을 넣었을 때만 검사 칸의 내보내기 아래에 둔다.
+    publish: worldPublish ? { api: worldPublish, workId: packId } : undefined,
+  };
+  const openWorldGame = () => { setWorldGame({ open: true }); setFocus({ panel: 'world', at: Date.now() }); };
   // 위 막대의 종류는 독자 상세 배지와 같은 판정: format: vn 스토리는 비주얼 노벨.
   const kindLabel = graph.kind === 'chat' ? t('plugins-studio.v5KindCharChat') : isVnPack(pack) ? t('plugins-studio.v5KindVn') : t('plugins-studio.v5KindStory');
   const me = { id: 'me', name: accountName || t('plugins-studio.v5Me') };
@@ -905,7 +926,7 @@ function WorkScreen(props: WorkScreenProps) {
     <StudioTop title={pack.manifest.name} kind={kindLabel} published={publish.live} people={people} {...(shared ? { publishLocked: t('plugins-studio.v5PublishOwnerOnly') } : {})} {...(publish.link ? { previewLink: publish.link } : {})}
       onInvite={() => { setModal('invite'); void share?.state(packId).then(setShareState).catch(() => undefined); void linkApi?.state(packId).then(setLinkState).catch(() => undefined); }} onPublish={() => setModal('publish')} onExport={exportFile} onCopyLink={copy} saveFailed={saveIssue !== null}
       {...(narrow ? {} : { works: { current: packId, recent: props.works ?? [], onOpen: id => props.onOpenWork?.(id), onAll: () => props.onNav('works') } })}
-      {...(!narrow && history ? { history } : {})} />
+      {...(!narrow && history ? { history } : {})} {...(worldLink ? { onWorldGame: openWorldGame } : {})} />
     {readOnly ? <p className="oc-sv5__ro-note" role="note" data-studio="view-only">{t('plugins-studio.v5ViewOnlyBanner')}</p> : null}
     {!readOnly && creation.making ? <p className="oc-sv5__ro-note" role="note" data-studio="making-lock">{t('plugins-studio.v5MakeHold')}</p> : null}
     {behind ? <div className="oc-sv5__ro-note oc-sv5__pull-note" role="status" data-studio="share-behind">
@@ -929,7 +950,7 @@ function WorkScreen(props: WorkScreenProps) {
       panels={{
         flow: <FlowBoard graph={graph} layout={layout} onLayout={saveLayout} selected={selected} onSelect={select} {...(frozen ? {} : { onAppend: append })}
           tour={tour?.id ?? null} form={frozen ? null : form} look={look} onFit={fitFlow} />,
-        world: <WorldPanel pack={pack} assetUrl={url} {...(frozen ? {} : { onSave: savePack })} />,
+        world: <WorldPanel pack={pack} assetUrl={url} {...(frozen ? {} : { onSave: savePack })} {...(worldLink ? { game: worldLink } : {})} />,
         canvas: <CanvasBoard items={canvasItems} layout={layout} onLayout={saveLayout} {...(frozen ? {} : { form: canvasForm })} {...(pickFile && !frozen ? { onAddAsset: pickFile } : {})} />,
         preview: <PreviewPanel preview={preview} assetUrl={url} />,
         assets: <AssetsPanel {...(expressions ? { expressions } : {})} images={assets.map(path => ({ id: path, src: url(path) }))} />,

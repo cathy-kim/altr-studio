@@ -1,9 +1,15 @@
 import { nodeMessages } from '@opencharacter/core/locale/node-messages';
 // 경계 규칙 문구(agentPrompt.boundary). 단일 진입점의 부수효과에 기대지 않게 등록을 직접 가져온다.
 import { agentPromptText } from '@opencharacter/core/locale/agent-prompt';
-import { readdir, readFile } from 'node:fs/promises';
+import { lstat, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { basename, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
+import {
+  ACT_KINDS, byteLength, describeError, EPISODE_KINDS, FLOW_LIMITS, ID_PATTERN, PLAY_LIMITS, SKY_SEASON_RULES, SKY_SEASONS, SKY_TIMES, SKY_WEATHERS,
+  TEMPERS, TIER_ADULT_AGE, validateWorld, withEngineKeys, WORLD_BASES, WORLD_FORMAT, WORLD_LANGS, WORLD_LIMITS, WORLD_MAX_BYTES, WORLD_TIERS,
+  type ValidateResult,
+} from '@altr/world-format';
 import {
   BUILTIN_PLUGIN_IDS, coverTool, createHttpTransport, createLoopExecutor, createMcpClient, lintPack, localizedSkillPath, parseManifest, parseSkillMd, t, untrusted,
   type AssetInfo, type CallContext, type ChatMessage, type CheckedResource,
@@ -100,6 +106,101 @@ export interface BuiltinPorts extends CoverPorts {
   rest?: VoiceRest;
   creditVoice?: (text: string, signal: AbortSignal) => Promise<{ content: string; costMilliwon: number }>;
   estimateMilliwon?: (tool: string, text: string) => number;
+  /**
+   * 호스트가 이 실행의 pack 루트(checkFs roots.pack)를 작업 중인 팩 하나로 정했을 때만 true.
+   * 서재 전체가 root 면 켜지 않는다. write_world 도 root 에 pack.json 이 없으면 쓰지 않는다.
+   */
+  worldPack?: boolean;
+}
+
+const WORLD_TOOLS: Record<string, { key?: string; description: string }> = {
+  get_world_schema: { description: 'segye.world/1 format name, size limit, field limits, allowed values and a minimal valid example.' },
+  check_world: { key: 'world', description: 'Check a segye.world/1 document (JSON text). Returns ok and bytes, or errors with path, code and message.' },
+  write_world: { key: 'world', description: 'Check a segye.world/1 document and, only if it passes, save it to the work as world/world.json.' },
+};
+
+/** get_world_schema 의 답. 값은 모두 @altr/world-format 상수에서 온다. example 은 검사를 통과하는 가장 작은 문서다. */
+function worldSchema() {
+  return {
+    format: WORLD_FORMAT, maxBytes: WORLD_MAX_BYTES, langs: WORLD_LANGS, bases: WORLD_BASES, tiers: WORLD_TIERS, adultTierMinAge: TIER_ADULT_AGE,
+    idPattern: ID_PATTERN.source, episodeKinds: EPISODE_KINDS, actKinds: ACT_KINDS, tempers: TEMPERS,
+    sky: { times: SKY_TIMES, seasonRules: SKY_SEASON_RULES, seasons: SKY_SEASONS, weathers: SKY_WEATHERS },
+    limits: WORLD_LIMITS, flowLimits: FLOW_LIMITS, playLimits: PLAY_LIMITS,
+    example: {
+      format: WORLD_FORMAT, name: 'Rain Tea House', lang: 'en',
+      npcs: [{ id: 'maru', name: 'Maru', age: 27, persona: 'Owner of a tea house that opens only on rainy days.', speech: 'Slow and plain.' }],
+      episodes: [{ id: 'first_cup', name: 'First Cup', cast: ['maru'], premise: 'A guest comes in just before closing.',
+        opening: '21:40, a rainy night in late March. Steam rises from the kettle and the bell on the door rings once.' }],
+    },
+  };
+}
+
+/** 검사 결과를 모델이 읽을 답으로. 실패면 오류 목록(path·code·message)을 그대로 준다. */
+function worldReply(result: ValidateResult, saved?: string) {
+  if (!result.ok) return { content: JSON.stringify({ ok: false, errors: result.errors }), isError: true };
+  return { content: JSON.stringify({ ok: true, bytes: result.bytes, ...(saved && { saved }) }) };
+}
+
+/** 도구 입력의 world 칸. JSON 글이면 읽어 객체로, 읽을 수 없는 글은 그대로 두어 검사기가 bad_json·too_large 로 거절하게 한다. */
+function worldInput(input: unknown): unknown {
+  const value: unknown = input && typeof input === 'object' && Object.hasOwn(input, 'world') ? Reflect.get(input, 'world') : undefined;
+  if (typeof value === 'string') {
+    if (!value.trim()) throw new Error(nodeMessages('invalidToolInput') + 'world');
+    if (byteLength(value) > WORLD_MAX_BYTES * 4) return value;
+    try { return JSON.parse(value); } catch { return value; }
+  }
+  if (!value || typeof value !== 'object') throw new Error(nodeMessages('invalidToolInput') + 'world');
+  return value;
+}
+
+const STALE_TEMP = /^\.world-[0-9a-f-]{36}\.json$/;
+const notFound = (error: NodeJS.ErrnoException) => {
+  if (error.code === 'ENOENT') return undefined;
+  throw error;
+};
+
+/** 검사기 오류와 같은 모양의 저장본 오류. 덮어쓰면 엔진 키를 잃으므로 사용자가 파일을 손보게 한다. */
+const storedError = (): ValidateResult => ({ ok: false, errors: [{ path: 'world/world.json', code: 'stored_unreadable', message: describeError('stored_unreadable', {
+  note: '작품에 저장된 world/world.json 을 JSON 으로 읽을 수 없어 덮어쓰지 않았습니다. 엔진 키를 잃지 않도록, 그 파일을 고치거나 작품 밖으로 옮긴 뒤 다시 저장하세요.',
+}) }] });
+
+/**
+ * 팩의 world 폴더(게이트웨이가 확인한 실제 경로) 안 world.json 을 고친다. 저장본을 prev 로 넣어 엔진 키를 고정하고,
+ * 통과한 문서만 임시 파일을 거쳐 바꿔 넣는다. 새 팩이면 world 폴더는 검사를 통과한 뒤에 만든다.
+ */
+async function writeWorld(dir: string, input: unknown) {
+  // pack 루트가 서재 전체가 아니라 작품 하나(pack.json 이 있는 폴더)일 때만 쓴다.
+  const manifest = await lstat(join(dirname(dir), 'pack.json')).catch(notFound);
+  if (!manifest?.isFile()) throw new Error(nodeMessages('invalidPackLibraryPath'));
+  const folder = await lstat(dir).catch(notFound);
+  if (folder && !folder.isDirectory()) throw new Error(nodeMessages('invalidPackLibraryPath'));
+  const target = join(dir, 'world.json');
+  const file = folder && await lstat(target).catch(notFound);
+  if (file && !file.isFile()) throw new Error(nodeMessages('invalidPackLibraryPath'));
+  let prev: unknown;
+  if (file) {
+    try { prev = JSON.parse(await readFile(target, 'utf8')); } catch { return worldReply(storedError()); }
+  }
+  const doc = worldInput(input);
+  const result = validateWorld(typeof doc === 'string' ? doc : withEngineKeys(doc, prev), { prev });
+  if (!result.ok) return worldReply(result);
+  const pretty = JSON.stringify(result.world, null, 2) + '\n';
+  const text = byteLength(pretty) <= WORLD_MAX_BYTES ? pretty : JSON.stringify(result.world);
+  if (!folder) {
+    await mkdir(dir, { mode: 0o700 });
+    if (!(await lstat(dir)).isDirectory()) throw new Error(nodeMessages('invalidPackLibraryPath'));
+  }
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    if (entry.isFile() && STALE_TEMP.test(entry.name)) await rm(join(dir, entry.name), { force: true });
+  }
+  const temp = join(dir, '.world-' + randomUUID() + '.json');
+  try {
+    await writeFile(temp, text, { flag: 'wx', mode: 0o600 });
+    await rename(temp, target);
+  } finally {
+    await rm(temp, { force: true });
+  }
+  return worldReply(result, 'world/world.json');
 }
 
 function field(input: unknown, key: string) {
@@ -141,6 +242,28 @@ export function createBuiltin(b: Builtin, ports: BuiltinPorts) {
   const handlers = new Map<string, ToolHandler>();
   for (const tool of b.manifest.tools) {
     const { name, cost } = tool;
+    const world = WORLD_TOOLS[name];
+    if (b.manifest.id === 'world-game' && world) {
+      if (name === 'write_world' && !ports.worldPack) continue;
+      handlers.set(name, {
+        spec: { ...tool, pluginId: b.manifest.id, description: world.description,
+          inputSchema: { type: 'object', properties: world.key ? { [world.key]: { type: 'string' } } : {},
+            required: world.key ? [world.key] : [], additionalProperties: false } },
+        resources: () => name === 'write_world' ? [{ kind: 'fs', scope: 'write', path: 'pack/world' }] : [],
+        estimateMilliwon: () => 0,
+        run: async (input, _signal, targets) => {
+          if (name === 'get_world_schema') return { content: JSON.stringify(worldSchema()) };
+          if (name === 'check_world') {
+            const doc = worldInput(input);
+            return worldReply(validateWorld(typeof doc === 'string' ? doc : withEngineKeys(doc)));
+          }
+          const target = targets?.[0];
+          if (target?.kind !== 'fs' || basename(target.path) !== 'world') throw new Error(nodeMessages('anApprovedPackLibraryIsRequired'));
+          return writeWorld(target.path, input);
+        },
+      });
+      continue;
+    }
     if (b.manifest.id === 'builtin_webtoon-cover') {
       const handler = createCoverHandler(b.manifest.id, b.skill, tool, ports, b.locale);
       if (handler) handlers.set(name, handler);
@@ -233,7 +356,8 @@ async function runBuiltin(b: Builtin, ports: BuiltinPorts, gateway: ToolGateway,
     return call(name, input);
   }
   const novel = b.manifest.id === 'builtin_webnovel';
-  if (!novel && b.manifest.tools.some(t => t.name !== 'read_reference')) {
+  const agentTools = novel || b.manifest.id === 'world-game';
+  if (!agentTools && b.manifest.tools.some(t => t.name !== 'read_reference')) {
     const available = gateway.tools(ctx);
     const requested = b.manifest.id === 'voice' && input.voiceRoute ? 'voice_' + input.voiceRoute : undefined;
     const tool = b.manifest.tools.find(t => (!requested || t.name === requested) && available.some(a => a.name === t.name));

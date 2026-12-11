@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { crc32, deflateRawSync } from 'node:zlib';
 import { loadPack, PackManifestSchema, type Pack, type StudioExport, type StudioExportFormat } from '@opencharacter/core/studio';
 import { nodePackFs } from '@opencharacter/node/studio';
+import { exportWorld } from './studio-world-export.ts';
 
 interface ZipEntry { name: string; data: Uint8Array }
 const MAX_EXPORT_BYTES = 512 * 1024 * 1024;
@@ -72,7 +73,8 @@ function manuscript(pack: Pack): Uint8Array {
 }
 
 /**
- * 내보내기. ocpack 은 편집기 bundle(형식 검사·서명 확인을 거친 바이트) 그대로, docx 는 원고 문서, zip 은 팩 assets 묶음.
+ * 내보내기. ocpack 은 편집기 bundle(형식 검사·서명 확인을 거친 바이트) 그대로, docx 는 원고 문서, zip 은 팩 assets 묶음,
+ * world 는 ALTR World 게임 world.json(studio-world-export: 검사·등급 필수).
  * 저장 위치는 화면이 고른다(바이트만 돌려준다).
  */
 export function createStudioExport(home: string, bundle: (id: string) => Promise<Uint8Array>) {
@@ -91,8 +93,16 @@ export function createStudioExport(home: string, bundle: (id: string) => Promise
     return Promise.all(files.map(async name => ({ name: 'assets/' + name, data: new Uint8Array(await readFile(join(assets, name))) })));
   }
   return {
-    async exportFile(id: string, format: StudioExportFormat): Promise<StudioExport> {
+    async exportFile(id: string, format: StudioExportFormat, world?: unknown): Promise<StudioExport> {
       if (format === 'ocpack') { PackManifestSchema.shape.id.parse(id); return { format, name: id + '.ocpack', bytes: await bundle(id) }; }
+      if (format === 'world') {
+        const dir = await directory(id);
+        return exportWorld(dir, id, world, async () => {
+          const loaded = await loadPack(nodePackFs(), dir);
+          if (!loaded.ok || loaded.pack.manifest.id !== id) throw new Error(desktopMessages('reopenTheWork'));
+          return loaded.pack;
+        });
+      }
       if (format !== 'docx' && format !== 'zip') throw new Error(desktopMessages('unknownPluginRequest'));
       const dir = await directory(id);
       if (format === 'zip') return { format, name: id + '-images.zip', bytes: zip(await images(dir)) };

@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { t } from '../../../../i18n/index.ts';
 import { AssetImg } from '../../../../parts/AssetImg.tsx';
+import { useFloatingPanel } from '../../../../parts/useFloatingPanel.tsx';
+import { useModalFocus } from '../../../../parts/useModalFocus.ts';
 import { HomeIcon } from './HomeIcons.tsx';
 import { STUDIO_KINDS, kindAbout, kindHas, kindIcon, kindLabel, welcomeRows, type KindChoice, type StudioKind } from './home-model.ts';
 import { WelcomeDemo, type WelcomeDemoData } from './WelcomeDemo.tsx';
@@ -42,8 +44,17 @@ export function Welcome(props: WelcomeProps) {
   </div>;
   const art = props.art.slice(0, 3);
   const titleKeys = welcomeTitleKeys(anyConnected);
+  const hintId = useId();
+  // 안내 창도 모달 기본 동작을 따른다: 오른쪽 위 X·Esc 는 '안내 없이 시작'과 같고, 위 띠를 끌어 옮기고 가장자리로 크기를 바꾼다.
+  const floating = useFloatingPanel({ open: true });
+  useModalFocus(true, floating.panelRef, props.onSkip);
   return <div className="oc-sv5h-scrim">
-    <div className="oc-sv5h-welcome" data-studio="welcome" data-step={step + 1} role="dialog" aria-modal="true" aria-labelledby="oc-sv5h-welcome-title" data-wide={step === 0 && props.demo ? true : undefined}>
+    <div ref={floating.panelRef} style={floating.style} tabIndex={-1} className="oc-sv5h-welcome" data-studio="welcome" data-step={step + 1} role="dialog" aria-modal="true" aria-labelledby="oc-sv5h-welcome-title" data-wide={step === 0 && props.demo ? true : undefined}>
+      <div className="oc-sv5h-welcome__grip" {...floating.handleProps} aria-labelledby="oc-sv5h-welcome-title" aria-describedby={hintId}><span id={hintId} className="oc-sv5h-welcome__sr">{t('screenShell.dialogMoveHint')}</span></div>
+      <button type="button" className="oc-sv5h-welcome__x" data-studio="welcome-close" data-dialog-close="" aria-label={t('plugins-studio.close')} title={t('plugins-studio.close')} onClick={props.onSkip}>
+        <HomeIcon name="x" size={16} strokeWidth={1.75} />
+      </button>
+      <div className="oc-sv5h-welcome__body">
       {step === 1 && art.length ? <div className="oc-sv5h-welcome__art" data-studio="welcome-art" aria-hidden="true">
         {art.map(src => <AssetImg key={src} src={src} alt="" />)}
       </div> : null}
@@ -82,6 +93,8 @@ export function Welcome(props: WelcomeProps) {
             onClick={props.onWrite}>{t('plugins-studio.v5StartWithThis')}</button>
         </>}
       </div>
+      </div>
+      {floating.resizeHandles}
     </div>
   </div>;
 }

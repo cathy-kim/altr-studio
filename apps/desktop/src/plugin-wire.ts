@@ -2,6 +2,7 @@ import type { HostedImages, ImageRequest } from '@opencharacter/ui/studio-app';
 import { createPluginActions, type ManifestParseContext, type parseManifest, type AudioKind, type AudioPlacement, type PluginApi, type PluginIpcCommand, type PluginIpcEvent, type SignupConsent, type ClaudeModel } from '@opencharacter/core/studio';
 
 import { managementClient, type ManagementCommand } from './management-wire.ts';
+import type { StudioWorldCommand, StudioWorldStatus, WorldListResult, WorldResult, WorldSubmitResult } from './main/studio-world-publish.ts';
 export { PLUGINS, PLUGIN_EVENTS } from './plugin-channel.ts';
 export type Command = PluginIpcCommand
   | { type: 'project-disabled'; projectId: string; legacyDisabled?: string[] }
@@ -24,7 +25,8 @@ export type Command = PluginIpcCommand
   | { type: 'studio-chat-cancel'; runId: string }
   | { type: 'studio-draw'; input: import('@opencharacter/core/studio').StudioDrawInput }
   | { type: 'studio-draw-cancel'; runId: string }
-  | { type: 'studio-export'; id: string; format: import('@opencharacter/core/studio').StudioExportFormat }
+  /** world 는 format 이 'world' 일 때 화면이 고친 세계 문서(main 이 다시 검사한다). */
+  | { type: 'studio-export'; id: string; format: import('@opencharacter/core/studio').StudioExportFormat; world?: unknown }
   | { type: 'studio-examples' }
   | { type: 'studio-snapshots'; id: string }
   | { type: 'studio-snapshot-restore'; id: string; snapshotId: string }
@@ -66,6 +68,27 @@ export type Command = PluginIpcCommand
   | { type: 'auth-google-available' }
   | { type: 'auth-google'; consent?: SignupConsent }
   | { type: 'auth-google-cancel' };
+
+/** 프리로드가 window.studioWorld 로 여는 ALTR World 연결 중계(app:studio-world). 토큰은 메인에만 있고 결과 코드만 돌아온다. */
+export interface StudioWorldWire { invoke(cmd: StudioWorldCommand): Promise<unknown> }
+/** 프리로드가 window.studioWorld 를 열었는지. 없으면(옛 프리로드·웹) 렌더러는 올리기 줄을 넘기지 않는다. */
+export function isStudioWorldWire(value: unknown): value is StudioWorldWire {
+  return !!value && typeof value === 'object' && 'invoke' in value && typeof value.invoke === 'function';
+}
+/** World 게임 올리기 줄(WorldPublishBar)이 쓰는 클라이언트. 메인이 돌려준 결과를 그대로 넘긴다. */
+export function createStudioWorldClient(wire: StudioWorldWire) {
+  const call = <T,>(cmd: StudioWorldCommand) => wire.invoke(cmd) as Promise<T>;
+  return {
+    status: () => call<StudioWorldStatus>({ type: 'status' }),
+    signIn: () => call<WorldResult>({ type: 'sign-in' }),
+    cancelSignIn: () => call<WorldResult>({ type: 'sign-in-cancel' }),
+    signOut: () => call<WorldResult>({ type: 'sign-out' }),
+    preview: (workId: string, world: unknown, overwrite: boolean) => call<WorldResult>({ type: 'preview', workId, world, overwrite }),
+    submit: (world: unknown, resend: boolean) => call<WorldSubmitResult>({ type: 'submit', world, resend }),
+    submissions: () => call<WorldListResult>({ type: 'submissions' }),
+    unpublish: (id: number) => call<WorldSubmitResult>({ type: 'unpublish', id }),
+  };
+}
 
 type Subscribe = (listener: (event: PluginIpcEvent) => void) => () => void;
 /** 프리로드가 window.pluginWire 로 여는 중계. 렌더러가 이 위에 createPluginClient 를 만든다. */
@@ -116,7 +139,7 @@ export function createPluginClient(invoke: (cmd: Command) => Promise<unknown>, s
       onChatStep: listener => subscribe(e => { if (e.type === 'studio-chat-step') listener(e.event); }),
       draw: input => call({ type: 'studio-draw', input }),
       cancelDraw: runId => call({ type: 'studio-draw-cancel', runId }),
-      exportFile: (id, format) => call({ type: 'studio-export', id, format }),
+      exportFile: (id, format, world) => call({ type: 'studio-export', id, format, ...(world === undefined ? {} : { world }) }),
       examples: () => call({ type: 'studio-examples' }),
       snapshots: id => call({ type: 'studio-snapshots', id }),
       restoreSnapshot: (id, snapshotId) => call({ type: 'studio-snapshot-restore', id, snapshotId }),

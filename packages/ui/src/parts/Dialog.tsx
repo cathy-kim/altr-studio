@@ -1,6 +1,8 @@
 import { t } from '../i18n/index.ts';
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { IconButton } from './IconButton.tsx';
+import { useFloatingPanel } from './useFloatingPanel.tsx';
+import { useModalFocus } from './useModalFocus.ts';
 
 export interface DialogProps {
   open: boolean;
@@ -12,52 +14,39 @@ export interface DialogProps {
   children?: ReactNode;
 }
 
-const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
-/** 화면 가운데 뜨는 모달. Esc·바깥 누르기로 닫고, 열리면 첫 입력 요소에 초점을 두고 닫히면 연 자리로 돌려준다. */
+/**
+ * 화면 가운데 뜨는 모달. 오른쪽 위 X·Esc·바깥 누르기로 닫는다. 제목 줄을 끌거나(초점 뒤 화살표) 옮기고,
+ * 가장자리·모서리(또는 제목 줄에서 Shift+화살표)로 크기를 바꾼다. 화면 밖으로는 나가지 않고 본문은 안에서 스크롤한다.
+ * 열리면 첫 입력 요소에 초점을 두고 닫히면 연 자리로 돌려준다.
+ */
 export function Dialog({ open, title, onClose, description, actions, children }: DialogProps) {
   const titleId = useId();
-  const panel = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return undefined;
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const first = panel.current?.querySelector<HTMLElement>(FOCUSABLE);
-    (first ?? panel.current)?.focus();
-    const onKey = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') { onClose(); return; }
-      // 초점 가두기: Tab 이 창 밖으로 나가지 않고 처음과 끝을 돈다.
-      if (event.key !== 'Tab' || !panel.current) return;
-      const items = [...panel.current.querySelectorAll<HTMLElement>(FOCUSABLE)];
-      const head = items[0];
-      const tail = items.at(-1);
-      if (!head || !tail) { event.preventDefault(); panel.current.focus(); return; }
-      const now = document.activeElement;
-      const inside = now instanceof Node && panel.current.contains(now);
-      if (event.shiftKey && (!inside || now === head || now === panel.current)) { event.preventDefault(); tail.focus(); }
-      else if (!event.shiftKey && (!inside || now === tail)) { event.preventDefault(); head.focus(); }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      opener?.focus();
-    };
-  }, [open, onClose]);
+  const hintId = useId();
+  const floating = useFloatingPanel({ open });
+  useModalFocus(open, floating.panelRef, onClose);
 
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-(--oc-z-modal) grid place-items-center p-4">
       <button type="button" aria-label={t('screenShell.close')} tabIndex={-1} className="absolute inset-0 h-full w-full bg-scrim/40" onClick={onClose} />
-      <div ref={panel} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}
-        className="relative grid max-h-[85vh] w-full max-w-[420px] gap-4 overflow-y-auto rounded-lg border border-line bg-bg p-5 text-text">
-        <div className="flex items-start justify-between gap-3">
-          <div className="grid gap-1">
+      <div ref={floating.panelRef} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} data-floating=""
+        style={floating.style}
+        className="relative flex max-h-[min(85vh,calc(100vh-2rem))] w-full max-w-[420px] flex-col rounded-lg border border-line bg-bg text-text">
+        <div {...floating.handleProps} aria-labelledby={titleId} aria-describedby={hintId} data-dialog-title=""
+          className="flex shrink-0 items-start justify-between gap-3 rounded-t-lg px-5 pt-5 pb-1 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent">
+          <div className="grid min-w-0 gap-1">
             <h2 id={titleId} className="text-base font-semibold">{title}</h2>
             {description ? <div className="text-sm text-text-2">{description}</div> : null}
           </div>
-          <IconButton label={t('screenShell.close')} icon="x" size="sm" onClick={onClose} />
+          <span id={hintId} className="sr-only">{t('screenShell.dialogMoveHint')}</span>
+          <IconButton label={t('screenShell.close')} icon="x" size="sm" onClick={onClose} data-dialog-close="" />
         </div>
-        {children}
-        {actions ? <div className="flex flex-wrap justify-end gap-2">{actions}</div> : null}
+        {/* 본문을 오른쪽 6px·아래 12px 띄워(여백 합은 그대로 20px) 스크롤바를 크기 조정 손잡이가 덮지 않게 한다. */}
+        <div data-dialog-body="" className="mr-1.5 mb-3 grid min-h-0 flex-1 content-start gap-4 overflow-y-auto pt-3 pr-3.5 pb-2 pl-5">
+          {children}
+          {actions ? <div className="flex flex-wrap justify-end gap-2">{actions}</div> : null}
+        </div>
+        {floating.resizeHandles}
       </div>
     </div>
   );

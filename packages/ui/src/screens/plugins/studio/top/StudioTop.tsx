@@ -46,6 +46,11 @@ interface StudioTopProps {
   readonly works?: WorkSwitch;
   /** 저장 상태 옆 "기록"(버전 기록). 스냅샷 기능이 있을 때만 넘긴다. */
   readonly history?: ReactNode;
+  /**
+   * 내보내기 메뉴의 "ALTR World 게임(world.json)". 파일을 바로 쓰지 않고 World 게임 편집기를 연다:
+   * 등급 고르기와 검사가 거기 있어 그 칸의 내보내기 버튼이 world.json 을 쓴다. 없으면(고칠 수 없는 작품) 줄을 그리지 않는다.
+   */
+  readonly onWorldGame?: () => void;
 }
 
 /** 위쪽 줄 작품 경로의 최근 작품 메뉴. 지금 작품은 고를 수 없게 표시만 한다. */
@@ -60,7 +65,7 @@ export interface WorkSwitch {
 const RECENT_LIMIT = 5;
 
 /** The work screen top bar: title and save state, participants, invite, export menu and publish (no play button). */
-export function StudioTop({ title, kind, published, people = [], previewLink, onInvite, onPublish, onExport, onCopyLink, saveFailed = false, publishLocked, works, history }: StudioTopProps) {
+export function StudioTop({ title, kind, published, people = [], previewLink, onInvite, onPublish, onExport, onCopyLink, saveFailed = false, publishLocked, works, history, onWorldGame }: StudioTopProps) {
   useI18n();
   const [menu, setMenu] = useState(false);
   const [toast, setToast] = useState<string>();
@@ -119,6 +124,10 @@ export function StudioTop({ title, kind, published, people = [], previewLink, on
             onClick={() => { void exportAs(item); }}>
             <span>{t(item.label)}</span><small>{item.ext}</small>
           </button>)}
+          {onWorldGame ? <button type="button" role="menuitem" className="oc-sv5t__row" data-studio="export-world"
+            onClick={() => { setMenu(false); onWorldGame(); }}>
+            <span>{t('plugins-studio.v5ExportWorld')}</span><small>world.json</small>
+          </button> : null}
           <span className="oc-sv5t__rule" role="separator" />
           <button type="button" role="menuitem" className="oc-sv5t__row" data-studio="export-link" data-off={previewLink ? undefined : true}
             onClick={() => { void copyPreview(); }}>

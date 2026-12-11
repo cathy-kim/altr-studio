@@ -79,9 +79,9 @@ export function withStudioWorkspace(editor: StudioEditor, options: StudioWorkspa
       const versions = [...(saved.images?.[key]?.versions ?? []).filter(item => item !== path), path].slice(-MAX_STUDIO_IMAGE_VERSIONS);
       await store.set(id, { ...saved, images: { ...saved.images, [key]: { versions, chosen: path } } });
     }),
-    async exportFile(id, format) {
+    async exportFile(id, format, world) {
       await options.check(id, 'edit');
-      return exporter.exportFile(id, format);
+      return exporter.exportFile(id, format, world);
     },
     async snapshots(id) {
       await options.check(id, 'edit');

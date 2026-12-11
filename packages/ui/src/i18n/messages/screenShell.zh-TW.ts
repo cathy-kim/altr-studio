@@ -29,4 +29,6 @@ export default {
   accountName: "我的帳號",
   accountButton: "帳號：{name}，{summary}",
   accountMenu: "帳號",
+  dialogMoveHint: "拖曳標題列或用方向鍵移動，拖曳邊緣或用 Shift+方向鍵調整大小。",
+  dialogHandle: "可移動的標題列",
 };
