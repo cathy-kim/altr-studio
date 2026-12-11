@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { createHash } from 'node:crypto';
