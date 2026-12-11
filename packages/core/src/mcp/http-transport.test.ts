@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import { createServer, type ServerResponse } from 'node:http';
 import { once } from 'node:events';
 import { afterEach, describe, expect, test, vi } from 'vitest';

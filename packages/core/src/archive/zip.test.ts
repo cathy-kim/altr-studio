@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import { describe, expect, test } from 'vitest';
 import { Zip, ZipPassThrough } from 'fflate';
 import { buildOcpack } from '../pack/ocpack.ts';

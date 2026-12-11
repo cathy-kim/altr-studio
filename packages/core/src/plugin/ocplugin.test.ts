@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import { createHash, createPublicKey, generateKeyPairSync, sign, verify } from 'node:crypto';
 import { describe, expect, test, vi } from 'vitest';
 import { deterministicZip, readZip, signingPayload } from '../archive/zip.ts';
