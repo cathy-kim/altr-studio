@@ -1,5 +1,18 @@
 # Contributor License Agreement check. Contributors sign once by commenting on their pull request.
 # Signatures are stored on the `cla-signatures` branch of this repository.
+#
+# Repository setting this workflow needs: GitHub blocks `pull_request_target` on public repositories
+# by default (enforced since 2026-12-02). Without an Actions event policy that allows it, every run
+# ends in `startup_failure` with no jobs. A maintainer with admin rights creates the policy once:
+#
+#   gh api -X POST repos/cathy-kim/altr-studio/actions/policies --input - <<'JSON'
+#   {"name":"Allow CLA workflow events","enforcement":"active",
+#    "conditions":{"workflow_path":{"include":[".github/workflows/cla.yml"],"exclude":[]}},
+#    "rules":[{"type":"restrict_action_events","parameters":{"allowed_events":["issue_comment","pull_request_target"]}}]}
+#   JSON
+#
+# The policy only covers this file. This workflow never checks out or runs pull request code, which is
+# what keeps `pull_request_target` safe: https://gh.io/securely-using-pull_request_target
 name: CLA
 
 on:
@@ -8,15 +21,17 @@ on:
   pull_request_target:
     types: [opened, closed, synchronize]
 
-permissions:
-  actions: write
-  contents: write
-  pull-requests: write
-  statuses: write
+# Nothing at the workflow level: the one job below asks only for what the CLA Assistant needs.
+permissions: {}
 
 jobs:
   cla:
     runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+      statuses: write
     steps:
       - name: CLA Assistant
         if: (github.event.comment.body == 'recheck' || github.event.comment.body == 'I have read the CLA Document and I hereby sign the CLA') || github.event_name == 'pull_request_target'
