@@ -1,0 +1,60 @@
+/* Studio 세계 게임 편집기. 토큰만 쓴다(세계관 탭 lists.css 와 같은 표면·테두리). */
+.wg-editor { display: grid; gap: 12px; min-width: 0; }
+.wg-group, .wg-repeat { display: grid; gap: 8px; min-width: 0; padding: 12px; border-radius: var(--oc-studio-radius-control); background: var(--oc-studio-s5); box-shadow: var(--oc-studio-ring-08); }
+/* 둘째 단계부터는 불투명 면으로 고정한다(반투명 면이 겹치면 글자 대비가 떨어진다). */
+.wg-group .wg-group, .wg-group .wg-repeat, .wg-repeat .wg-group, .wg-repeat .wg-repeat { background: var(--oc-studio-frame); }
+.wg-group:focus-visible, .wg-repeat:focus-visible, .wg-focus:focus-visible { outline: none; box-shadow: var(--oc-studio-ring-accent-strong); }
+.wg-group[data-invalid], .wg-repeat[data-invalid] { box-shadow: var(--oc-studio-ring-danger); }
+.wg-group__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; font-size: var(--oc-type-md); }
+.wg-group__head b { font-weight: var(--oc-weight-semibold); color: var(--oc-studio-text); }
+.wg-group__body { display: grid; gap: 8px; }
+.wg-field { display: grid; gap: 4px; min-width: 0; }
+.wg-field > label, .wg-field__label { font-size: var(--oc-type-sm); color: var(--oc-studio-text-3); }
+.wg-input { box-sizing: border-box; width: 100%; min-width: 0; height: 30px; padding: 0 8px; border: 0; border-radius: var(--oc-studio-radius-control); background: var(--oc-studio-frame); box-shadow: var(--oc-studio-ring-08); color: var(--oc-studio-text); font: inherit; font-size: var(--oc-studio-type-body); }
+.wg-input--multi { height: auto; padding: 8px; line-height: 1.5; resize: vertical; }
+.wg-input--num { max-width: 140px; }
+.wg-input[aria-invalid="true"] { box-shadow: var(--oc-studio-ring-danger); }
+/* 오류가 있는 칸도 초점이 오면 강조 링으로 바뀌어 지금 어디에 있는지 보인다. */
+.wg-input:focus, .wg-input[aria-invalid="true"]:focus { outline: none; box-shadow: var(--oc-studio-ring-accent-strong); }
+.wg-field__error { font-size: var(--oc-type-sm); line-height: 1.4; color: var(--oc-studio-danger); }
+.wg-empty { margin: 0; font-size: var(--oc-studio-type-body); color: var(--oc-studio-text-3); }
+.wg-keys { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 0; list-style: none; font-family: var(--oc-font-mono, monospace); font-size: var(--oc-type-sm); color: var(--oc-studio-text-muted); }
+.wg-root { display: grid; gap: 12px; min-width: 0; }
+.wg-root__head { font-size: var(--oc-type-base); font-weight: var(--oc-weight-semibold); color: var(--oc-studio-text); }
+.wg-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 2px; border-radius: var(--oc-studio-radius-control); background: var(--oc-studio-s5); }
+.wg-tabs button { height: 28px; padding: 0 6px; border: 0; border-radius: var(--oc-studio-radius-control); background: transparent; font: inherit; font-size: var(--oc-studio-type-body); color: var(--oc-studio-text-muted); cursor: pointer; }
+.wg-tabs button[data-on] { background: var(--oc-studio-s15); color: var(--oc-studio-text); }
+.wg-tabs button:focus-visible { outline: none; box-shadow: var(--oc-studio-ring-accent-strong); }
+.wg-count { font-size: var(--oc-studio-type-caption); color: var(--oc-studio-danger); }
+.wg-tiers { display: grid; gap: 6px; }
+.wg-tiers[aria-invalid="true"] { border-radius: var(--oc-studio-radius-control); box-shadow: var(--oc-studio-ring-danger); }
+.wg-tier { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-radius: var(--oc-studio-radius-control); cursor: pointer; }
+.wg-tier[data-on] { background: var(--oc-studio-s15); }
+/* 기본 라디오는 13px 라 누를 자리가 좁다. 24px 원으로 그리고 고르면 굵은 강조색 테두리로 채운다(길이 값 그림자 대신 테두리). */
+.wg-tier input { flex: none; box-sizing: border-box; appearance: none; width: 24px; height: 24px; margin: 0; border: 2px solid var(--oc-studio-text-3); border-radius: 50%; background: var(--oc-studio-frame); cursor: pointer; }
+.wg-tier input:checked { border: 7px solid var(--oc-studio-accent); }
+.wg-tier input:focus-visible { outline: none; box-shadow: var(--oc-studio-ring-accent-strong); }
+.wg-tier span { display: grid; gap: 2px; }
+.wg-tier b { font-size: var(--oc-type-md); font-weight: var(--oc-weight-semibold); color: var(--oc-studio-text); }
+.wg-tier small { font-size: var(--oc-type-sm); color: var(--oc-studio-text-muted); }
+.wg-errors { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.wg-error { display: grid; grid-template-columns: auto auto 1fr; align-items: baseline; gap: 8px; width: 100%; min-height: 32px; padding: 6px 8px; border: 0; border-radius: var(--oc-studio-radius-control); background: transparent; font: inherit; text-align: left; font-size: var(--oc-studio-type-body); color: var(--oc-studio-text); cursor: pointer; }
+.wg-error:hover { background: var(--oc-studio-s5); }
+.wg-error:focus-visible { outline: none; box-shadow: var(--oc-studio-ring-accent-strong); }
+.wg-error code { font-family: var(--oc-font-mono, monospace); font-size: var(--oc-type-sm); color: var(--oc-studio-text-muted); }
+.wg-error__code { font-size: var(--oc-type-sm); color: var(--oc-studio-danger); }
+/* 버튼(28px 한 줄)이 줄어 글자가 꺾이지 않게, 자리가 모자라면 줄 전체가 다음 줄로 넘어간다(좁은 폭·일본어·중국어). */
+.wg-export { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.wg-export small { font-size: var(--oc-type-sm); color: var(--oc-studio-text-3); }
+.wg-error-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.wg-error-row > .wg-error { flex: 1; min-width: 0; }
+div.wg-error { cursor: default; }
+.wg-start { justify-self: start; }
+
+/* Studio 작업 화면의 버튼 초기화(studio.css 의 .oc-sv5 button, 특정도 0,1,1)가 이 편집기 버튼 클래스(.studio-mini·.wg-error, 0,1,0)의
+   배경·글자 크기·색을 지워 맨 글자로 보였다. 편집기 안에서만 특정도를 올려 되살린다(초기화 자체를 낮추면 Studio 의 다른 버튼까지 바뀐다). */
+.wg-root .studio-mini { flex: none; white-space: nowrap; background: var(--oc-studio-white-14); color: var(--oc-studio-text); font-size: var(--oc-type-sm); font-weight: var(--oc-weight-medium); }
+.wg-root .studio-mini:hover { background: var(--oc-studio-white-24); }
+.wg-root .studio-mini[aria-pressed="true"] { background: var(--oc-studio-text); color: var(--oc-studio-bg); }
+.wg-root .wg-error { background: transparent; color: var(--oc-studio-text); font-size: var(--oc-studio-type-body); }
+.wg-root .wg-error:hover { background: var(--oc-studio-s5); }

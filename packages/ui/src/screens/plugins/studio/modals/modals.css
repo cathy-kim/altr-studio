@@ -1,12 +1,16 @@
 /* Studio v5 dialogs (invite, publish). Colors come from the --oc-studio-* tokens; radius stays at 10px or below. */
 /* The single column is bounded by the scrim (minmax(0, 1fr)) so the box's max-width: 100% holds on a phone-width screen too. */
 .oc-sv5m-scrim { position: fixed; inset: 0; z-index: var(--oc-studio-z-modal); display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 16px; background: var(--oc-studio-scrim); }
-.oc-sv5m { width: 440px; max-width: 100%; max-height: calc(100vh - 32px); overflow: auto; box-sizing: border-box; padding: 20px 22px; border-radius: var(--oc-studio-radius-card); background: var(--oc-studio-panel); box-shadow: var(--oc-studio-pop-xl); color: var(--oc-studio-text); font-family: var(--oc-font-ui); font-size: var(--oc-type-md); outline: none; }
+.oc-sv5m { position: relative; display: flex; flex-direction: column; width: 440px; max-width: 100%; max-height: calc(100vh - 32px); box-sizing: border-box; padding: 20px 22px; border-radius: var(--oc-studio-radius-card); background: var(--oc-studio-panel); box-shadow: var(--oc-studio-pop-xl); color: var(--oc-studio-text); font-family: var(--oc-font-ui); font-size: var(--oc-type-md); outline: none; }
 .oc-sv5m[data-wide] { width: 500px; }
 .oc-sv5m button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 .oc-sv5m button:disabled { cursor: default; opacity: 0.45; }
 .oc-sv5m button:focus-visible, .oc-sv5m input:focus-visible { outline: 2px solid var(--oc-studio-accent); outline-offset: 1px; }
-.oc-sv5m__head { display: flex; align-items: center; margin: -4px -6px 14px 0; }
+.oc-sv5m__head { display: flex; flex: none; align-items: center; margin: -4px -6px 14px 0; border-radius: var(--oc-studio-radius-control); outline: none; }
+.oc-sv5m__head:focus-visible { outline: 2px solid var(--oc-studio-accent); outline-offset: 2px; }
+/* 본문은 창 안에서 스크롤한다. 입력 칸 초점 테두리가 잘리지 않게 3px 여유를 둔다. */
+.oc-sv5m__body { flex: 1 1 auto; min-height: 0; overflow: auto; margin: -3px; padding: 3px; }
+.oc-sv5m__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .oc-sv5m__head h2 { flex: 1; margin: 0; font-size: var(--oc-type-lg); font-weight: var(--oc-weight-semibold); }
 .oc-sv5m__x { display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--oc-studio-radius-control); color: var(--oc-studio-text-2); }
 .oc-sv5m__x:hover { background: var(--oc-studio-s10); }

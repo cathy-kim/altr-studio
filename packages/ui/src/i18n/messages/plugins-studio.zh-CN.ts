@@ -642,6 +642,7 @@ export default {
   "v5ExportPack": "包文件",
   "v5ExportDocx": "稿件文档",
   "v5ExportImages": "图片合集",
+  "v5ExportWorld": "ALTR World 游戏",
   "v5ExportedAs": "已导出为 {file}",
   "v5CopyPreviewLink": "复制预览链接",
   "v5PreviewLinkCopied": "已复制预览链接",

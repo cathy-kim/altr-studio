@@ -135,8 +135,8 @@ export interface StudioPlayTurn {
   /** 이 턴이 바꾼 상태값 */
   variables?: Record<string, number>;
 }
-/** 내보내기: 팩 파일 .ocpack, 원고 .docx, 이미지 묶음 .zip */
-export type StudioExportFormat = 'ocpack' | 'docx' | 'zip';
+/** 내보내기: 팩 파일 .ocpack, 원고 .docx, 이미지 묶음 .zip, ALTR World 게임 .world.json(segye.world/1) */
+export type StudioExportFormat = 'ocpack' | 'docx' | 'zip' | 'world';
 export interface StudioExport { format: StudioExportFormat; name: string; bytes: Uint8Array }
 /** Studio 채팅 한 턴의 입력. input 은 대기열에서 붙은 글이 먼저, 보낸 글이 끝이다. */
 export interface StudioChatInput {
@@ -230,8 +230,12 @@ export interface StudioEditor {
   /** AI 플레이. 멈추거나 maxTurns 에 닿으면 지나간 턴을 돌려준다. */
   play?(input: StudioPlayInput): Promise<StudioPlayTurn[]>;
   cancelPlay?(runId: string): Promise<void>;
-  /** 내보내기. ocpack 은 bundle 과 같은 바이트다. */
-  exportFile?(id: string, format: StudioExportFormat): Promise<StudioExport>;
+  /**
+   * 내보내기. ocpack 은 bundle 과 같은 바이트다.
+   * world 는 화면이 고친 세계 문서를 함께 받는다(없으면 팩의 world/world.json 초안·변환 결과). 받은 문서는 main 이 다시 검사하고,
+   * 등급을 고르지 않았거나 오류가 있으면 바이트 없이 거절한다.
+   */
+  exportFile?(id: string, format: StudioExportFormat, world?: unknown): Promise<StudioExport>;
   /** Studio 채팅 한 턴. 연결한 모델로 작품을 고치고, 바꾼 값은 changes 로 돌려준다(팩에 쓰는 일은 화면이 한다). */
   chat?(input: StudioChatInput): Promise<StudioChatReply>;
   cancelChat?(runId: string): Promise<void>;

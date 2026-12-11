@@ -28,3 +28,5 @@ jobs:
         run: if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile; else pnpm install; fi
       - run: pnpm typecheck
       - run: pnpm test
+      # The npm packages must build on every OS (pnpm pack runs the same build).
+      - run: pnpm packages:build

@@ -1,5 +1,7 @@
 /* Studio v5 세계관 tab layout: graph on the left, lists on the right; one pane at a time below 600px. Tokens only. */
 .oc-wv { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; border-top: 1px solid var(--oc-studio-line); }
+/* World 게임 보기: 편집기(game.css)가 칸 안에서 스크롤한다. */
+.oc-wv__game { flex: 1; min-height: 0; overflow: auto; padding: 12px 16px; }
 .oc-wv__note { margin: 0; padding: 6px 16px; background: var(--oc-studio-s10); font-size: var(--oc-studio-type-body); flex: none; }
 .oc-wv__split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 440px; }
 .oc-wv__people { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; }

@@ -642,6 +642,7 @@ export default {
   "v5ExportPack": "Pack file",
   "v5ExportDocx": "Script document",
   "v5ExportImages": "Image bundle",
+  "v5ExportWorld": "ALTR World game",
   "v5ExportedAs": "Exported as {file}",
   "v5CopyPreviewLink": "Copy preview link",
   "v5PreviewLinkCopied": "Preview link copied",

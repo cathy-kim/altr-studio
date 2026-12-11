@@ -1,0 +1,95 @@
+/**
+ * ALTR World 게임(world.json, segye.world/1) 내보내기. 문서는 화면이 보낸 것, 없으면 팩의 world/world.json 초안,
+ * 그것도 없으면 팩을 변환한 것을 쓴다. 어느 쪽이든 @altr/world-format 검사를 다시 거치고, 등급(tier)을 고른 문서만
+ * 바이트로 낸다. 검사기는 형식 패키지가 정본이라 여기서는 부르기만 한다.
+ *
+ * 공개판에 들어가는 파일이다: World 창·계정 연결(main/world-*)·Story 엔진을 가져오지 않는다(studio-world-boundary.test.ts).
+ */
+import { open } from 'node:fs/promises';
+import { join } from 'node:path';
+import { WORLD_MAX_BYTES, storyPackToWorld, validateWorld, withEngineKeys, type StoryPackInput, type WorldError } from '@altr/world-format';
+import type { Pack, StudioExport } from '@opencharacter/core/studio';
+
+/** 등급을 고르지 않은 문서의 오류 코드. 편집기(game-model TIER_REQUIRED)와 같은 값이다. */
+export const TIER_REQUIRED = 'tier_required';
+/** 팩 폴더 안 초안 자리(에이전트가 쓴 world.json). */
+export const WORLD_DRAFT_PATH = join('world', 'world.json');
+/** 초안 파일을 읽는 상한. 검사기의 32KB 는 정규화한 문서 기준이라 들여쓰기 몫을 넉넉히 두되 큰 파일은 읽지 않는다. */
+export const WORLD_DRAFT_MAX_BYTES = WORLD_MAX_BYTES * 4;
+
+/**
+ * 내보낼 수 없는 문서. code 가 tier_required 면 등급만 고르면 되고, invalid 면 errors 의 칸을 고쳐야 한다.
+ * 문구는 언어와 상관없는 코드만 담고 끝에 ' [world_tier_required]'·' [world_invalid]' 를 붙인다. IPC 를 지나면 오류 종류가
+ * 사라지므로 화면은 이 꼬리(errorCode)로 번역 문구를 고른다.
+ */
+export class WorldExportError extends Error {
+  constructor(readonly code: typeof TIER_REQUIRED | 'invalid', readonly errors: readonly WorldError[]) {
+    const detail = errors.slice(0, 3).map(error => error.path ? `${error.path}: ${error.code}` : error.code).join(', ') || code;
+    super(`${detail} [world_${code}]`);
+    this.name = 'WorldExportError';
+  }
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/**
+ * 문서를 검사해 world.json 바이트를 만든다. prev 는 지난번 저장한 문서로, 엔진 키 표를 이어받는다.
+ * 바이트는 검사기가 정규화한 문서의 JSON 이라 길이가 검사기가 잰 바이트 수와 같다(32KB 상한을 그대로 지킨다).
+ */
+export function worldJsonBytes(doc: unknown, prev?: unknown): Uint8Array {
+  const result = validateWorld(withEngineKeys(doc, prev), prev === undefined ? {} : { prev });
+  if (!result.ok) throw new WorldExportError('invalid', result.errors);
+  // 형식 검사기는 등급이 없으면 teen 으로 본다. 내보내기는 작가가 고른 등급만 받는다.
+  if (!isRecord(doc) || doc.tier === undefined) throw new WorldExportError(TIER_REQUIRED, [{ path: 'tier', code: TIER_REQUIRED, message: '' }]);
+  return new TextEncoder().encode(JSON.stringify(result.world));
+}
+
+/** 팩의 초안을 읽는다. 없으면 undefined, 상한보다 크면 too_large, JSON 이 아니면 bad_json 으로 거절한다. */
+async function readDraft(dir: string): Promise<unknown> {
+  let raw: string;
+  let file;
+  try {
+    file = await open(join(dir, WORLD_DRAFT_PATH), 'r');
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return undefined;
+    throw error;
+  }
+  try {
+    // 크기를 먼저 보고, 그 사이 파일이 커져도 상한 + 1 바이트까지만 읽는다.
+    if ((await file.stat()).size > WORLD_DRAFT_MAX_BYTES) throw new WorldExportError('invalid', [{ path: '', code: 'too_large', message: '' }]);
+    const buffer = Buffer.alloc(WORLD_DRAFT_MAX_BYTES + 1);
+    const { bytesRead } = await file.read(buffer, 0, buffer.length, 0);
+    if (bytesRead > WORLD_DRAFT_MAX_BYTES) throw new WorldExportError('invalid', [{ path: '', code: 'too_large', message: '' }]);
+    raw = buffer.subarray(0, bytesRead).toString('utf8');
+  } finally {
+    await file.close();
+  }
+  try {
+    return JSON.parse(raw) as unknown;
+  } catch {
+    throw new WorldExportError('invalid', [{ path: '', code: 'bad_json', message: '' }]);
+  }
+}
+
+/** 팩을 변환한다. 변환기가 팩 등급으로 채운 tier 는 작가가 고른 것이 아니라 지운다. */
+async function converted(readPack: () => Promise<Pack>): Promise<unknown> {
+  const { world } = storyPackToWorld(await readPack() as unknown as StoryPackInput);
+  const { tier: _filled, ...rest } = world;
+  return rest;
+}
+
+/**
+ * dir 은 작품 권한과 경로 검사를 마친 팩 폴더다(studio-export 가 넘긴다). world 는 화면이 고친 문서이고 없을 수 있다.
+ * 초안이 있으면 화면 문서의 엔진 키를 그 초안에서 이어받는다. readPack 은 초안도 없을 때만 부른다:
+ * 팩 읽기(node 패키지)는 studio-export 가 넘겨 이 파일이 공개판 밖 모듈로 이어지지 않게 한다(studio-world-boundary).
+ */
+export async function exportWorld(dir: string, id: string, world: unknown, readPack: () => Promise<Pack>): Promise<StudioExport> {
+  // 화면 문서가 있으면 초안은 엔진 키를 잇는 데만 쓴다. 그때 깨진 초안은 내보내기를 막지 않는다.
+  const draft = await readDraft(dir).catch((error: unknown) => {
+    if (world !== undefined && error instanceof WorldExportError) return undefined;
+    throw error;
+  });
+  const doc = world !== undefined ? world : draft !== undefined ? draft : await converted(readPack);
+  const bytes = worldJsonBytes(doc, world !== undefined ? draft : undefined);
+  return { format: 'world', name: id + '.world.json', bytes };
+}

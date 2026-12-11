@@ -130,10 +130,10 @@ export function ConsentSheet({ source, onClose, onInstalled, external, inspected
             <input type="checkbox" checked={net.includes(value)} onChange={e => setNet(e.target.checked ? [...net,value] : net.filter(v => v !== value))}/>{t('plugins-market.networkOptional', { value })}</label>)}
         </section>
         <div className="grid gap-3 text-sm sm:grid-cols-2">
-          <label className="grid gap-1">{t('plugins-market.executionModel')}<select value={provider ?? ''} onChange={e => setProvider(providers.find(p => p === e.target.value))}
-            className="rounded-md border border-line bg-bg p-2">{!detail.permissions.accounts.length && !detail.permissions.adult && <option value="">{t('plugins-market.chooseWhenRunning')}</option>}
+          <label className="flex min-w-0 flex-col gap-1">{t('plugins-market.executionModel')}<select value={provider ?? ''} onChange={e => setProvider(providers.find(p => p === e.target.value))}
+            className="min-w-0 rounded-md border border-line bg-bg p-2">{!detail.permissions.accounts.length && !detail.permissions.adult && <option value="">{t('plugins-market.chooseWhenRunning')}</option>}
             {providers.map(p => <option key={p} value={p}>{names[p]}</option>)}</select></label>
-          <label className="grid gap-1">{t('plugins-market.enableFor')}<select value={packId} onChange={e => setPackId(e.target.value)} className="rounded-md border border-line bg-bg p-2">
+          <label className="flex min-w-0 flex-col gap-1">{t('plugins-market.enableFor')}<select value={packId} onChange={e => setPackId(e.target.value)} className="min-w-0 rounded-md border border-line bg-bg p-2">
             <option value="">{t('plugins-market.allPacks')}</option>{packs.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
         </div>
         <dl className="grid gap-2 text-sm">

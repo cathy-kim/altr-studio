@@ -8,9 +8,9 @@ import { pathToFileURL } from 'node:url';
 import { getLocale, setLocale, type Gender, type Locale } from '@opencharacter/core/locale';
 import type { LoginEvent, PluginIpcEvent } from '@opencharacter/core/studio';
 import {
-  createClaudeBridgeExecutor, createConnectionRegistry, createStudioHost, defaultHome, localeSettings, loginChatGPT, spawnCli, useSecretCipher,
+  createClaudeBridgeExecutor, createConnectionRegistry, createNodeMcpNetwork, createStudioHost, defaultHome, localeSettings, loginChatGPT, spawnCli, useSecretCipher,
 } from '@opencharacter/node/studio';
-import { app, dialog, ipcMain, safeStorage } from 'electron';
+import { app, dialog, ipcMain, safeStorage, shell } from 'electron';
 import { PLUGIN_EVENTS } from '../plugin-channel.ts';
 import { EVENT_CHANNEL } from '../studio-wire.ts';
 import { devRepoRoot } from './app-mode.ts';
@@ -28,6 +28,8 @@ import { assembleStudio, createAppWindow, handleAssetProtocol, openExternal, pic
 import { registerStudioHostIpc } from './studio-ipc.ts';
 import { studioAccessCheck } from './studio-pack-access.ts';
 import { studioTestConnections, testUserDataDir } from './studio-test-mode.ts';
+import { worldPublishOrigin } from './studio-world-auth.ts';
+import { createStudioWorld, registerStudioWorldIpc } from './studio-world-publish.ts';
 
 // 저장소 위치는 앱이 준비되기 전에 정해야 한다. 배포 빌드는 환경변수로 검사 모드(가짜 연결·격리 저장소)가 켜지지 않는다.
 const e2eUserData = app.isPackaged ? undefined : testUserDataDir(process.env);
@@ -128,10 +130,18 @@ async function main(): Promise<void> {
     event => !!event && typeof event === 'object' && 'senderFrame' in event && event.senderFrame === window.webContents.mainFrame,
     sendPlugin, plugins.images);
   plugins.addSignedOutListener?.(() => sendPlugin({ type: 'signed-out' }));
+  // ALTR World 올리기(세계 게임 로그인·시험 플레이·공개 신청). 주소는 설정(ALTR_WORLD_ORIGIN)으로만 받는다: 공개 빌드에는 기본 주소가 없어
+  // 설정하지 않으면 꺼져 있다. World 토큰은 이 프로세스의 world-auth.bin(safeStorage)에만 있다.
+  const studioWorld = createStudioWorld({ origin: worldPublishOrigin(process.env.ALTR_WORLD_ORIGIN), home, storage: safeStorage,
+    pinned: createNodeMcpNetwork, openUrl: url => shell.openExternal(url) });
+  const offWorld = registerStudioWorldIpc(ipcMain, studioWorld,
+    event => !!event && typeof event === 'object' && 'senderFrame' in event && event.senderFrame === window.webContents.mainFrame);
   plugins.addMarketLockedListener?.(lock => sendPlugin({ type: 'market-locked', ...lock }));
 
   window.on('close', () => {
     offPlugins();
+    offWorld();
+    studioWorld.close();
     plugins.close();
     offHost();
     offPackChanges();

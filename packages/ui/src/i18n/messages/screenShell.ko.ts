@@ -29,4 +29,6 @@ export default {
   accountName: "내 계정",
   accountButton: "계정: {name}, {summary}",
   accountMenu: "계정",
+  dialogMoveHint: "제목 줄을 끌거나 화살표 키로 옮기고, 가장자리를 끌거나 Shift+화살표로 크기를 바꿉니다.",
+  dialogHandle: "옮길 수 있는 제목 줄",
 };

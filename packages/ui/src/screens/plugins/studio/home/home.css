@@ -107,9 +107,17 @@
 
 /* Welcome popup */
 .oc-sv5h-scrim { position: absolute; inset: 0; z-index: var(--oc-studio-z-scrim); display: grid; place-items: center; padding: 18px; background: var(--oc-studio-scrim); }
-.oc-sv5h-welcome { width: 460px; max-width: 100%; max-height: 100%; overflow: auto; padding: 20px; box-sizing: border-box; border-radius: var(--radius-lg); background: var(--oc-studio-panel); box-shadow: var(--oc-studio-dialog-shadow); scrollbar-width: none; }
+.oc-sv5h-welcome { position: relative; display: flex; flex-direction: column; width: 460px; max-width: 100%; max-height: 100%; padding: 20px; box-sizing: border-box; outline: none; border-radius: var(--radius-lg); background: var(--oc-studio-panel); box-shadow: var(--oc-studio-dialog-shadow); scrollbar-width: none; }
 .oc-sv5h-welcome[data-wide] { width: 680px; padding: 26px; }
-.oc-sv5h-welcome__title { font-size: var(--oc-studio-type-heading); font-weight: var(--oc-weight-bold); letter-spacing: -0.01em; line-height: 1.3; text-wrap: balance; }
+/* 모달 기본 동작: 위 띠를 끌어 옮기고, 오른쪽 위 X 로 닫고, 본문은 창 안에서 스크롤한다. */
+.oc-sv5h-welcome__grip { position: absolute; top: 0; left: 0; right: 44px; height: 18px; border-radius: var(--radius-lg) 0 0 0; outline: none; }
+.oc-sv5h-welcome__grip:focus-visible { outline: 2px solid var(--oc-studio-accent); outline-offset: -2px; }
+.oc-sv5h-welcome__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.oc-sv5h-welcome__x { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--oc-studio-radius-control); background: none; color: var(--oc-studio-text-2); cursor: pointer; }
+.oc-sv5h-welcome__x:hover { background: var(--oc-studio-s10); }
+.oc-sv5h-welcome__x:focus-visible { outline: 2px solid var(--oc-studio-accent); outline-offset: 1px; }
+.oc-sv5h-welcome__body { flex: 1 1 auto; min-height: 0; overflow: auto; scrollbar-width: none; margin: -3px; padding: 3px; }
+.oc-sv5h-welcome__title { font-size: var(--oc-studio-type-heading); font-weight: var(--oc-weight-bold); letter-spacing: -0.01em; line-height: 1.3; text-wrap: balance; padding-right: 24px; }
 .oc-sv5h-welcome[data-wide] .oc-sv5h-welcome__title { font-size: var(--oc-studio-type-hero); line-height: 1.45; letter-spacing: -0.02em; }
 .oc-sv5h-welcome__sub { margin-top: 6px; font-size: var(--oc-type-md); line-height: 1.55; color: var(--oc-studio-text-muted); }
 .oc-sv5h-welcome[data-wide] .oc-sv5h-welcome__sub { margin: 9px 0 0; font-size: var(--oc-type-sm); color: var(--oc-studio-text-3); }
@@ -183,6 +191,9 @@
 .oc-sv5h-coach { position: absolute; inset: 0; z-index: var(--oc-studio-z-overlay); pointer-events: none; color: var(--oc-studio-text); font-family: var(--oc-font-ui); }
 .oc-sv5h-coach__ring { position: absolute; border-radius: var(--radius-lg); box-shadow: var(--oc-studio-ring-accent-strong), var(--oc-studio-spotlight); transition: left 240ms var(--oc-studio-ease), top 240ms var(--oc-studio-ease), width 240ms var(--oc-studio-ease), height 240ms var(--oc-studio-ease); }
 .oc-sv5h-coach__tip { position: absolute; left: 50%; top: 50%; width: 280px; padding: 16px; box-sizing: border-box; border-radius: var(--radius-lg); background: var(--oc-studio-panel); box-shadow: var(--oc-studio-pop-lg); pointer-events: auto; transform: translate(-50%, -50%); }
+.oc-sv5h-coach__x { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--oc-studio-radius-control); background: none; color: var(--oc-studio-text-2); cursor: pointer; }
+.oc-sv5h-coach__x:hover { background: var(--oc-studio-s10); }
+.oc-sv5h-coach__x:focus-visible { outline: 2px solid var(--oc-studio-accent); outline-offset: 1px; }
 .oc-sv5h-coach__n { display: block; font-size: var(--oc-studio-type-caption); line-height: 1.3; color: var(--oc-studio-text-3); font-variant-numeric: tabular-nums; }
 .oc-sv5h-coach__tip b { display: block; margin-top: 6px; font-size: var(--oc-type-base); font-weight: var(--oc-weight-semibold); line-height: 1.3; }
 .oc-sv5h-coach__tip p { margin: 6px 0 0; font-size: var(--oc-studio-type-body); line-height: 1.55; color: var(--oc-studio-text-muted); }

@@ -1,6 +1,6 @@
 import type { LocaleSettingsApi, PluginApi, StudioHostApi } from '@opencharacter/core/studio';
 import { useEffect, useState } from 'react';
-import { StudioContext, useStudioState, type PickImport, type StudioContextValue } from '../studio-context.ts';
+import { StudioContext, useStudioState, type PickImport, type StudioContextValue, type WorldPublishApi } from '../studio-context.ts';
 import { LocaleGate, MessagesReady, useLocalePreferences } from '../i18n/LocaleGate.tsx';
 import type { HostedImages } from '../hosted-images.ts';
 import type { AuthorTools } from '../screens/plugins/AuthorRegister.tsx';
@@ -8,6 +8,7 @@ import { FirstUseConsent } from '../screens/plugins/FirstUseConsent.tsx';
 import { Studio } from '../screens/plugins/studio/Studio.tsx';
 import { studioRouteFor } from '../screens/plugins/studio/section/studio-route.ts';
 import { createStudioStore, pluginsRoute, type StudioRoute } from '../studio-store.ts';
+import { usePopupGuard } from '../parts/popupGuard.ts';
 
 /** Studio 단독 앱이 여는 첫 경로: 본 앱에서 Studio 로 들어갈 때와 같다(작품이 있으면 최근 작품 작업 화면, 없으면 Studio 홈). */
 export const STUDIO_START: StudioRoute = { name: 'plugins', view: 'studio' };
@@ -34,6 +35,8 @@ export interface StudioAppProps {
   pickImport?: PickImport;
   /** 팩 목록이 바뀌면 부른다(가져오기·삭제·설치·Studio 편집). Studio 가 다시 읽도록 revision 을 올린다. */
   onPacksChanged?: (listener: () => void) => () => void;
+  /** ALTR World 올리기(세계 게임 편집기의 올리기 줄). 없으면 그 줄을 그리지 않는다. 주소가 설정되지 않은 빌드는 '연결 꺼짐' 안내를 보인다. */
+  worldPublish?: WorldPublishApi;
 }
 
 /**
@@ -41,17 +44,20 @@ export interface StudioAppProps {
  * 전환기 자리(AppSlotContext)를 끼우지 않으므로 Studio 는 자기 이름만 보이고 다른 앱으로 옮기지 않는다.
  */
 export function StudioApp(props: StudioAppProps) {
+  // 화면마다 만든 메뉴·팝오버가 화면 밖으로 나가면 안쪽으로 다시 놓는다(모달·팝업 기본 동작).
+  usePopupGuard();
   const content = <StudioRoot {...props} />;
   return <MessagesReady>{props.localeSettings ? <LocaleGate api={props.localeSettings}>{content}</LocaleGate> : content}</MessagesReady>;
 }
 
-function StudioRoot({ engine, pluginApi, authorTools, packAsset, hostedImages, pickImport, onPacksChanged }: StudioAppProps) {
+function StudioRoot({ engine, pluginApi, authorTools, packAsset, hostedImages, pickImport, onPacksChanged, worldPublish }: StudioAppProps) {
   const market = useLocalePreferences()?.state.market ?? 'KR';
   const [store] = useState(() => createStudioStore(STUDIO_START, studioOnlyRoute));
   useEffect(() => onPacksChanged?.(() => { store.getState().bump(); }), [onPacksChanged, store]);
   const value: StudioContextValue = {
     engine, market, store, pluginApi,
     ...(authorTools ? { authorTools } : {}), ...(packAsset ? { packAsset } : {}), ...(hostedImages ? { hostedImages } : {}), ...(pickImport ? { pickImport } : {}),
+    ...(worldPublish ? { worldPublish } : {}),
   };
   return (
     <StudioContext.Provider value={value}>

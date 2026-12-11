@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@altr/plugin-api": "workspace:*",
+    "@altr/world-format": "workspace:*",
     "@fontsource-variable/geist": "5.3.0",
     "@fontsource-variable/geist-mono": "5.3.0",
     "@opencharacter/core": "workspace:*",

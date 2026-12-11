@@ -2,5 +2,5 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": { "outDir": "dist", "rootDir": "src", "jsx": "react-jsx" },
   "include": ["src", "src/**/*.json"],
-  "references": [{ "path": "../core" }, { "path": "../plugin-api" }]
+  "references": [{ "path": "../core" }, { "path": "../plugin-api" }, { "path": "../world-format" }]
 }

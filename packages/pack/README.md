@@ -28,4 +28,12 @@ const read = await readOcpack(bytes, async (b) => `sha256-${base64(await crypto.
 ## 경계
 
 원본 리포의 아키텍처 테스트가 이 패키지 소스가 `@opencharacter/*` 나 패키지 밖 파일, 허용하지 않은 의존(`zod`·`fflate` 밖)을 import 하면 실패시킨다.
-npm 에는 아직 내지 않았다(`private: true`). 낼 때 `private` 을 false 로 바꾼다.
+
+## 설치
+
+```bash
+npm install @altr/pack
+```
+
+ESM 전용이고 Node 22 이상이다. 꾸러미에는 `dist`(빌드한 `.js`·`.d.ts`)와 `LICENSE`·`README.md` 만 들어 있다.
+원본 리포에서는 `private: true` 로 실수 배포를 막고, 공개 리포로 내보낼 때만 그 표식을 지운다. 배포는 `pnpm publish` 로만 한다.
