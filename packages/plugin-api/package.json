@@ -1,5 +1,5 @@
 {
-  "name": "@altr/plugin-api",
+  "name": "@brnd-corp/altr-plugin-api",
   "version": "0.1.0",
   "description": "ALTR Studio plugin contract: plugin.json schema and types, trust and install policy, plugin page tokens.",
   "license": "Apache-2.0",
@@ -38,7 +38,7 @@
     }
   },
   "dependencies": {
-    "@altr/pack": "workspace:^",
+    "@brnd-corp/altr-pack": "workspace:^",
     "zod": "^4.6.7"
   }
 }

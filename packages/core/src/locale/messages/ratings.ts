@@ -1,6 +1,6 @@
 import { registerMessages, t } from '../runtime.ts';
 import type { Locale } from '../settings.ts';
-import type { Rating } from '@altr/pack';
+import type { Rating } from '@brnd-corp/altr-pack';
 import ko from './ratings.ko.ts';
 import en from './ratings.en.ts';
 import ja from './ratings.ja.ts';

@@ -1,8 +1,8 @@
 import { EngineMessageError } from '../locale/messages/engineMessages.ts';
 import type { ApprovalResponse, ApprovedStepId, BillingAccount, Plan, RunEvent, StopReason } from '../agent/types.ts';
-import type { ChatProviderId, PackGenre, ProviderId, Rating } from '@altr/pack';
-import type { DangerFinding, TrustLevel } from '@altr/plugin-api';
-import type { CostClass, PluginKind, PluginPermissions } from '@altr/plugin-api';
+import type { ChatProviderId, PackGenre, ProviderId, Rating } from '@brnd-corp/altr-pack';
+import type { DangerFinding, TrustLevel } from '@brnd-corp/altr-plugin-api';
+import type { CostClass, PluginKind, PluginPermissions } from '@brnd-corp/altr-plugin-api';
 import type { Listing, LedgerEntry } from '../market/listing.ts';
 import type { PayoutRailKind, PayoutRailReason } from '../market/payout-rail.ts';
 import type { CoverOptions } from './cover.ts';
@@ -19,7 +19,7 @@ import type { WorkShareDetail } from '../sync/work-share.ts';
 import type { PackAudioApi } from '../pack/audio.ts';
 import type { PackListing } from '../market/listing.ts';
 import type { Market } from '../locale/settings.ts';
-import type { Character, LoreEntry, Story } from '@altr/pack';
+import type { Character, LoreEntry, Story } from '@brnd-corp/altr-pack';
 
 /**
  * 팩 채팅을 시작한 결과. 플러그인 계약은 내용을 약속하지 않는다(Studio 는 부르지 않는다).
@@ -385,7 +385,7 @@ export interface InstalledPlugin {
 }
 export interface PluginInstallScope { provider?: ProviderId; packId?: string; publicationCheck?: boolean; useRemoteAccount?: boolean }
 export type InstalledPluginView = Pick<InstalledPlugin, 'id' | 'version' | 'trust' | 'granted' | 'kind'>;
-type PluginManifestDevices = import('@altr/plugin-api').RunsOn[];
+type PluginManifestDevices = import('@brnd-corp/altr-plugin-api').RunsOn[];
 
 export type ChatBilling =
   | { mode: 'credits'; provider: ChatProviderId; capKrw: number; reapprove?: boolean }
@@ -415,7 +415,7 @@ export interface PackPreviewTurn {
   warning?: string;
 }
 export interface PluginPlanInput {
-  testManifest?: import('@altr/plugin-api').PluginManifest;
+  testManifest?: import('@brnd-corp/altr-plugin-api').PluginManifest;
   imageTool?: string;
   projectId?: string;
   sceneId?: string;

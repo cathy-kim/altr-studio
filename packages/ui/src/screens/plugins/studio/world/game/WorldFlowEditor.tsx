@@ -1,4 +1,4 @@
-import { ITEM_SOURCE_FIELDS, ITEM_USE_FIELDS, withEngineKeys } from '@altr/world-format';
+import { ITEM_SOURCE_FIELDS, ITEM_USE_FIELDS, withEngineKeys } from '@brnd-corp/altr-world-format';
 import {
   BranchErrors, ChoiceField, Group, LooseField, NumberField, Repeat, RequiresField, SuggestField, SuggestWordsField, TextField, ToggleField, WordsField, WorldGameScope,
   m, useHasValue, useNpcOptions, useEpisodeOptions, useStateOptions, useWorldEndingOptions, useStateKind, useWorldValue, useEditWorld, type WorldEditorProps,

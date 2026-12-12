@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { worldHash, type World } from '@altr/world-format';
+import { worldHash, type World } from '@brnd-corp/altr-world-format';
 import { beforeEach, describe, expect, test } from 'vitest';
 import type { SafeStorageProvider } from './auth-store.ts';
 import { WORLD_AUTH_FILE } from './studio-world-auth.ts';

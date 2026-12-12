@@ -12,7 +12,7 @@
     "build": "electron-vite build"
   },
   "devDependencies": {
-    "@altr/world-format": "workspace:*",
+    "@brnd-corp/altr-world-format": "workspace:*",
     "@opencharacter/core": "workspace:*",
     "@opencharacter/node": "workspace:*",
     "@opencharacter/ui": "workspace:*",

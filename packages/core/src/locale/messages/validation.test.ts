@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { parseManifest } from '@altr/plugin-api';
+import { parseManifest } from '@brnd-corp/altr-plugin-api';
 import { validationMessage } from '../validation-error.ts';
 import ko from './validation.ko.ts';
 

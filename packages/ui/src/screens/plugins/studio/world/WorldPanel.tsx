@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { storyPackToWorld, type ConvertReport, type StoryPackInput } from '@altr/world-format';
+import { storyPackToWorld, type ConvertReport, type StoryPackInput } from '@brnd-corp/altr-world-format';
 import type { Bond, Character, LoreEntry, Pack } from '@opencharacter/core/studio';
 import { t, useI18n } from '../../../../i18n/index.ts';
 import type { WorldPublishApi } from '../../../../studio-context.ts';

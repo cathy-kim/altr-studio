@@ -1,5 +1,5 @@
 {
-  "name": "@altr/pack",
+  "name": "@brnd-corp/altr-pack",
   "version": "0.1.0",
   "description": "ALTR pack format: read and check pack.json and .ocpack archives, verify manifest signatures.",
   "license": "Apache-2.0",

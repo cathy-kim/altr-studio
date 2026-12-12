@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { checkFs, checkNet } from './permissions.ts';
 import { scanDanger } from './danger.ts';
-import type { PluginPermissions } from '@altr/plugin-api';
+import type { PluginPermissions } from '@brnd-corp/altr-plugin-api';
 
 const granted: PluginPermissions = {
   fs: { read: ['pack:**', 'refs:**'], write: ['plugin:**'] },

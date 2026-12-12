@@ -38,13 +38,13 @@ const { updatePublicKey, releasesRepo, webOrigin } = buildValues(process.env);
 // 렌더러·프리로드는 배포 빌드(electron-vite build)에서만 줄인다(창이 시작할 때 파싱할 JS 를 줄이려고). dev 의 프리로드는 그대로 둬 읽기 쉽게 한다.
 // sourcemap 정책은 바꾸지 않는다(기본값: 만들지 않음).
 
-// core 와, core 에서 떼어 낸 공개 패키지(팩 포맷 @altr/pack·플러그인 계약 @altr/plugin-api)의 소스. 스키마 모듈 규칙을 같이 받는다.
+// core 와, core 에서 떼어 낸 공개 패키지(팩 포맷 @brnd-corp/altr-pack·플러그인 계약 @brnd-corp/altr-plugin-api)의 소스. 스키마 모듈 규칙을 같이 받는다.
 const schemaSrcRoots = ['core', 'pack', 'plugin-api'].map(name => resolve(import.meta.dirname, '../../packages', name, 'src').replaceAll('\\', '/') + '/');
 const SCHEMA_IMPORT = /^\s*import\s+(?!type\b)[^;]*?\bfrom\s+['"](?:zod|yaml)(?:\/[^'"]*)?['"]/m;
 
 /**
  * 렌더러 번들에서 import 만으로 부수효과가 있는 모듈인지(렌더러에 zod·yaml 을 싣지 않으려고).
- * core·@altr/pack·@altr/plugin-api 의 스키마 모듈(zod·yaml 을 값으로 가져오는 모듈)은 맨 위에서 스키마를 만든다(`z.object(...)`). 이 호출은 부수효과로 남아,
+ * core·@brnd-corp/altr-pack·@brnd-corp/altr-plugin-api 의 스키마 모듈(zod·yaml 을 값으로 가져오는 모듈)은 맨 위에서 스키마를 만든다(`z.object(...)`). 이 호출은 부수효과로 남아,
  * 배럴(@opencharacter/core)로 묶인 스키마 모듈 하나가 zod·yaml 을 렌더러로 끌고 온다. 스키마 모듈의 맨 위 효과는 스키마 생성뿐이므로
  * 쓰는 값이 없으면 빼게 한다. 다른 모듈(문구 등록 등)은 그대로 둔다. 메인·웹·CLI 빌드는 그대로 다 검사한다.
  * `read` 는 테스트가 바꿔 끼운다.

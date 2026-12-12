@@ -1,10 +1,10 @@
 import { engineMessages, EngineMessageError } from '../locale/messages/engineMessages.ts';
 import { ARCHIVE_LIMITS, canonicalJson, deterministicZip, readZip, unsafeName, type ArchiveLimits } from '../archive/zip.ts';
 import { validationMessage } from '../locale/validation-error.ts';
-import type { Issue } from '@altr/pack';
-import { parseManifest, type PluginKind, type PluginManifest, type PluginOrigin } from '@altr/plugin-api';
-import { computeTrust, hashPluginFiles, missingSkill } from '@altr/plugin-api';
-import type { ComputeTrustInput, PluginFile, TrustFailureReason, TrustLevel } from '@altr/plugin-api';
+import type { Issue } from '@brnd-corp/altr-pack';
+import { parseManifest, type PluginKind, type PluginManifest, type PluginOrigin } from '@brnd-corp/altr-plugin-api';
+import { computeTrust, hashPluginFiles, missingSkill } from '@brnd-corp/altr-plugin-api';
+import type { ComputeTrustInput, PluginFile, TrustFailureReason, TrustLevel } from '@brnd-corp/altr-plugin-api';
 
 const manifestPath = 'plugin.json';
 const encode = (manifest: PluginManifest) => new TextEncoder().encode(canonicalJson(manifest));

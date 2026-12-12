@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { LOCALES, MAX_PACK_GENRES, PACK_GENRES, PackManifestSchema } from '@altr/pack';
+import { LOCALES, MAX_PACK_GENRES, PACK_GENRES, PackManifestSchema } from '@brnd-corp/altr-pack';
 import { PACK_GENRE_LABELS, packGenreLabel, packGenreOf, packListingMatchesGenre } from './genres.ts';
 
 const valid = {

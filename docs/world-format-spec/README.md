@@ -2,7 +2,7 @@
 
 ALTR World 에 올리는 세계 게임 하나를 JSON 문서 하나(`world.json`)로 적는 형식이다.
 이 문서는 형식의 규칙을 사람이 읽을 수 있게 적은 것이고, 규칙을 그대로 실행하는 검사기는 Apache-2.0 패키지
-`@altr/world-format`(`packages/world-format`)의 `validateWorld` 다. 둘이 어긋나면 검사기가 맞고 이 문서를 고친다.
+`@brnd-corp/altr-world-format`(`packages/world-format`)의 `validateWorld` 다. 둘이 어긋나면 검사기가 맞고 이 문서를 고친다.
 
 이 폴더의 글과 예시는 [CC BY 4.0](LICENSE)(Creative Commons Attribution 4.0 International)으로 공개한다.
 출처를 밝히면 상업적 이용을 포함해 공유하고 고쳐 쓸 수 있다. 저작권자는 BRND Creative Inc. 이고, 출처는

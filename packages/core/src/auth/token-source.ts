@@ -1,6 +1,6 @@
 import { engineMessages } from '../locale/messages/engineMessages.ts';
 import { ConnectorError, type AccessToken, type TokenSource } from '../connectors/types.ts';
-import type { ProviderId } from '@altr/pack';
+import type { ProviderId } from '@brnd-corp/altr-pack';
 
 export interface StoredToken {
   accessToken: string;

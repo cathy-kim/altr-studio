@@ -4,7 +4,7 @@
  * 없을 때만 팩을 변환해 시작한다. 고친 문서는 검사를 통과하면 잠시 뒤 초안으로 저장한다(앱을 다시 켜도 남는다).
  */
 import { useEffect, useRef, useState } from 'react';
-import type { ConvertReport } from '@altr/world-format';
+import type { ConvertReport } from '@brnd-corp/altr-world-format';
 import type { Pack, StudioEditor, StudioShareState } from '@opencharacter/core/studio';
 import type { WorldPublishApi } from '../../../../studio-context.ts';
 import { errorText } from '../../../../labels.ts';

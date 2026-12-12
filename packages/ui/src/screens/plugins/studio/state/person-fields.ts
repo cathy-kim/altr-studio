@@ -159,7 +159,7 @@ export function applyForm(character: Character, base: PersonForm, form: PersonFo
   return out as unknown as Character;
 }
 
-/** 인물 id 모양(@altr/pack PATH_SEGMENT_ID 와 같다). 렌더러에 zod 를 들이지 않으려 스키마 모듈 대신 여기 둔다. */
+/** 인물 id 모양(@brnd-corp/altr-pack PATH_SEGMENT_ID 와 같다). 렌더러에 zod 를 들이지 않으려 스키마 모듈 대신 여기 둔다. */
 const CHARACTER_ID = /^[a-z0-9][a-z0-9-]{0,62}$/;
 const filled = (value: unknown) => typeof value === 'string' && value.length > 0;
 const allFilled = (list: readonly unknown[] | undefined) => (list ?? []).every(filled);

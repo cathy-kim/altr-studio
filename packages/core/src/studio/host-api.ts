@@ -1,4 +1,4 @@
-import type { Issue, Pack, Rating } from '@altr/pack';
+import type { Issue, Pack, Rating } from '@brnd-corp/altr-pack';
 import type { ConnectionId, ConnectionStatus, LoginId } from '../connections/model.ts';
 import type { Market } from '../locale/settings.ts';
 import type { PackSummary } from '../pack/summary.ts';

@@ -1,7 +1,7 @@
 // Studio 작업 공유 링크(보기 전용). 소유자가 작품의 인물·관계·세계관(로어·세력·장소·연표) 요약만 서버에 올리고,
 // 추측 불가한 링크를 아는 로그인 계정이 최신본을 읽기만 한다. 회차 본문·대화 시작 글·그림·소리·가격·등급은 올리지 않는다.
 import { z } from 'zod';
-import type { Pack } from '@altr/pack';
+import type { Pack } from '@brnd-corp/altr-pack';
 
 export const STUDIO_LINK_PATH = '/v1/studio-links';
 /** /v1/account 의 features 에 이 이름이 있을 때만 앱이 '링크 공유' 칸을 켠다. */

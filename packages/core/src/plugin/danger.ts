@@ -1,6 +1,6 @@
 import type { Locale } from '../locale/settings.ts';
 import { engineMessages } from '../locale/messages/engineMessages.ts';
-import type { DangerFinding } from '@altr/plugin-api';
+import type { DangerFinding } from '@brnd-corp/altr-plugin-api';
 
 const RULES: readonly { code: string; severity: DangerFinding['severity']; message: (locale?: Locale) => string; pattern: RegExp }[] = [
   { code: 'recursive-delete', severity: 'high', message: locale => engineMessages('recursivelyDeletesFilesByForce', {}, locale), pattern: /\brm\s+-[^\n]*r[^\n]*f|\brm\s+-[^\n]*f[^\n]*r/i },

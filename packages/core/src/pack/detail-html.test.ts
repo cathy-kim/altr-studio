@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { loadPack, type PackFs } from './load.ts';
 import { DETAIL_HTML_FILE, detailSections, MAX_DETAIL_HTML_BYTES, readPackDetailHtml, replaceDetailSection, sanitizeDetailCss, sanitizeDetailHtml } from './detail-html.ts';
 import { PACK_INCLUDE } from './ocpack.ts';
-import { PackManifestSchema } from '@altr/pack';
+import { PackManifestSchema } from '@brnd-corp/altr-pack';
 
 const asset = (path: string) => 'oc-asset://pack/p/' + path;
 

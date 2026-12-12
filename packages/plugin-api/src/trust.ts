@@ -1,4 +1,4 @@
-import { canonicalJson, hashFiles, verifyManifestSignature } from '@altr/pack';
+import { canonicalJson, hashFiles, verifyManifestSignature } from '@brnd-corp/altr-pack';
 import { parseManifest } from './manifest-schema.ts';
 import type { ComputeTrustInput, InstallPolicy, PluginManifest, TrustFailureReason, TrustLevel } from './types.ts';
 

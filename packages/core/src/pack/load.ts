@@ -6,8 +6,8 @@ import { MAX_DETAIL_HTML_BYTES } from './detail-html.ts';
 import {
   CharacterSchema, ImageBookEntrySchema, LoreEntrySchema, PackManifestSchema, StorySchema,
   type Character, type ImageBookEntry, type LoreEntry, type Pack, type PackManifest, type Story,
-} from '@altr/pack';
-import type { Issue } from '@altr/pack';
+} from '@brnd-corp/altr-pack';
+import type { Issue } from '@brnd-corp/altr-pack';
 
 export interface PackFs {
   readText(path: string): Promise<string | null>;

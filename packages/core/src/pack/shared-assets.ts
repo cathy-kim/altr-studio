@@ -1,6 +1,6 @@
 import { EngineMessageError } from '../locale/messages/engineMessages.ts';
 import { PACK_INCLUDE } from './ocpack.ts';
-import { PackManifestSchema } from '@altr/pack';
+import { PackManifestSchema } from '@brnd-corp/altr-pack';
 
 interface SourceFs {
   realpath(path: string): Promise<string>;

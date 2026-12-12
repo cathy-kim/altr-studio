@@ -3,7 +3,7 @@
 // 등급(rating)·가격(price·currency) 변경, 회차·인물·로어 삭제는 거절하고, 게시는 소유자만 한다(서버 plugins 의 작가 확인).
 // 실시간 동시 편집은 없다. 저장은 base 리비전이 서버 것과 같을 때만 받고, 아니면 share_conflict 로 돌려 기존 충돌 안내를 쓴다.
 import { z } from 'zod';
-import type { Pack } from '@altr/pack';
+import type { Pack } from '@brnd-corp/altr-pack';
 
 export const WORK_SHARE_PATH = '/v1/shares';
 /** /v1/account 의 features 에 이 이름이 있을 때만 앱이 초대·공유 화면을 켠다. */

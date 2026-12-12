@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { evolutionUpdateIssues, lintPack } from './lint.ts';
-import { CharacterSchema, EVOLUTION_LIMITS, EvolutionSchema, PackManifestSchema, type Pack } from '@altr/pack';
+import { CharacterSchema, EVOLUTION_LIMITS, EvolutionSchema, PackManifestSchema, type Pack } from '@brnd-corp/altr-pack';
 
 const axes = [{ id: 'openness', label: '마음의 거리', low: '경계', high: '허물없음', initial: 10, min: 0, max: 100, maxStep: 6 }];
 const stages = [

@@ -1,5 +1,5 @@
 import { engineMessages } from '../locale/messages/engineMessages.ts';
-import type { ProviderId } from '@altr/pack';
+import type { ProviderId } from '@brnd-corp/altr-pack';
 import { createOpenAICompatibleConnector } from './openai-compatible.ts';
 import { parseSse } from './sse.ts';
 import {

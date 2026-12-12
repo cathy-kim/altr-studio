@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { CharacterSchema, StorySchema } from '@altr/pack';
+import { CharacterSchema, StorySchema } from '@brnd-corp/altr-pack';
 
 const character = {
   id: 'seoha', name: '서하', persona: '책방 주인', speech: '존댓말', greeting: '어서 오세요.',

@@ -1,5 +1,5 @@
 import type { ToolDef } from '../connectors/types.ts';
-import type { ProviderId } from '@altr/pack';
+import type { ProviderId } from '@brnd-corp/altr-pack';
 import type { StoredToken } from '../auth/token-source.ts';
 
 export const MCP_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'] as const;

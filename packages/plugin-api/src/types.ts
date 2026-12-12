@@ -2,8 +2,8 @@ import type { PluginManifest } from './manifest-schema.ts';
 
 export type { CostClass, License, ManifestParseContext, McpServerDecl, PluginAvailability, PluginKind, PluginManifest, PluginOrigin, PluginPermissions, PluginPrice, PluginSettings, RunsOn, ToolEffect } from './manifest-schema.ts';
 
-import type { TrustedKey, VerifyEd25519 } from '@altr/pack';
-export type { TrustedKey, VerifyEd25519 } from '@altr/pack';
+import type { TrustedKey, VerifyEd25519 } from '@brnd-corp/altr-pack';
+export type { TrustedKey, VerifyEd25519 } from '@brnd-corp/altr-pack';
 
 export type TrustLevel = 'builtin' | 'verified' | 'local-unsigned';
 

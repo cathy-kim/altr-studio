@@ -1,6 +1,6 @@
-// 팩 장르(manifest.genres)의 화면 이름과 옛 태그 표기 → 장르 id 대응. 목록 자체(PACK_GENRES)는 @altr/pack 이 정본이다.
+// 팩 장르(manifest.genres)의 화면 이름과 옛 태그 표기 → 장르 id 대응. 목록 자체(PACK_GENRES)는 @brnd-corp/altr-pack 이 정본이다.
 // 화면 이름은 앱 Story 장르 칩과 같은 문구다.
-import { PACK_GENRES, isPackGenre, type Locale, type PackGenre } from '@altr/pack';
+import { PACK_GENRES, isPackGenre, type Locale, type PackGenre } from '@brnd-corp/altr-pack';
 
 export const PACK_GENRE_LABELS: Readonly<Record<PackGenre, Readonly<Record<Locale, string>>>> = {
   simulation: { ko: '시뮬레이션', en: 'Simulation', ja: 'シミュレーション', 'zh-CN': '模拟', 'zh-TW': '模擬' },

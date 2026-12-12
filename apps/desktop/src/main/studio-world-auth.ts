@@ -16,7 +16,7 @@ import {
   base64UrlEncode, createPkce, discoverMcpAuth, mcpAuthorizeUrl, mcpExchangeCode, registerClient,
   type FetchInit, type FetchLike, type UrlPolicy,
 } from '@opencharacter/core/studio';
-import type { WorldError } from '@altr/world-format';
+import type { WorldError } from '@brnd-corp/altr-world-format';
 import type { SafeStorageProvider } from './auth-store.ts';
 
 export const WORLD_AUTH_FILE = 'world-auth.bin';

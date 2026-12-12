@@ -1,7 +1,7 @@
 import { engineMessages } from '../locale/messages/engineMessages.ts';
 import { publicAddress } from '../net/public-address.ts';
 import type { FsVerdict, NetVerdict } from '../agent/types.ts';
-import type { PluginPermissions } from '@altr/plugin-api';
+import type { PluginPermissions } from '@brnd-corp/altr-plugin-api';
 
 export interface FsPermissionOptions {
   roots?: Partial<Record<'pack' | 'refs' | 'plugin', string>>;

@@ -1,4 +1,4 @@
-import type { Pack } from '@altr/pack';
+import type { Pack } from '@brnd-corp/altr-pack';
 import type { StudioChatChange } from '../plugin/api.ts';
 
 /** 채팅 변경 하나의 팩 안 자리. 옛 모양(characterId·field 만 있는 것)도 같은 경로로 읽는다. */

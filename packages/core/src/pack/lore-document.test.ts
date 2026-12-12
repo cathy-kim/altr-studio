@@ -1,6 +1,6 @@
 import { parse } from 'yaml';
 import { describe, expect, test } from 'vitest';
-import { CharacterSchema, StorySchema, type Character } from '@altr/pack';
+import { CharacterSchema, StorySchema, type Character } from '@brnd-corp/altr-pack';
 import { DocumentRewriteError, rewriteCharactersDocument, rewriteLoreDocument, rewriteStoryDocument, rewriteYamlDocument, type DocumentRewriteReason } from './lore-document.ts';
 
 /** fn 이 DocumentRewriteError(reason) 를 던지는지. 통째로 새로 쓴 글을 돌려주면 실패한다. */

@@ -61,7 +61,7 @@ describe('world-format 경계', () => {
   test('패키지·node 내장 import 를 잡는다', () => {
     expect(scanSource('a.ts', "import { z } from 'zod';").map(v => v.rule)).toEqual(['bare_import']);
     expect(scanSource('a.ts', "import { createHash } from 'node:crypto';").map(v => v.rule)).toEqual(['bare_import']);
-    expect(scanSource('a.ts', "export * from '@altr/pack';").map(v => v.rule)).toEqual(['bare_import']);
+    expect(scanSource('a.ts', "export * from '@brnd-corp/altr-pack';").map(v => v.rule)).toEqual(['bare_import']);
     expect(scanSource('a.ts', "const m = await import('fs');").map(v => v.rule)).toEqual(['bare_import']);
   });
 

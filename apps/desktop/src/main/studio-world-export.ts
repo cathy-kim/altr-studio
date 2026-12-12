@@ -1,6 +1,6 @@
 /**
  * ALTR World 게임(world.json, segye.world/1) 내보내기. 문서는 화면이 보낸 것, 없으면 팩의 world/world.json 초안,
- * 그것도 없으면 팩을 변환한 것을 쓴다. 어느 쪽이든 @altr/world-format 검사를 다시 거치고, 등급(tier)을 고른 문서만
+ * 그것도 없으면 팩을 변환한 것을 쓴다. 어느 쪽이든 @brnd-corp/altr-world-format 검사를 다시 거치고, 등급(tier)을 고른 문서만
  * 바이트로 낸다. 검사기는 형식 패키지가 정본이라 여기서는 부르기만 한다.
  *
  * 공개판에 들어가는 파일이다: World 창·계정 연결(main/world-*)·Story 엔진을 가져오지 않는다(studio-world-boundary.test.ts).
@@ -8,7 +8,7 @@
 import { randomUUID } from 'node:crypto';
 import { lstat, mkdir, open, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { WORLD_MAX_BYTES, storyPackToWorld, validateWorld, withEngineKeys, type StoryPackInput, type WorldError } from '@altr/world-format';
+import { WORLD_MAX_BYTES, storyPackToWorld, validateWorld, withEngineKeys, type StoryPackInput, type WorldError } from '@brnd-corp/altr-world-format';
 import type { Pack, StudioExport, StudioWorldDraft, StudioWorldDraftSave } from '@opencharacter/core/studio';
 
 /** 등급을 고르지 않은 문서의 오류 코드. 편집기(game-model TIER_REQUIRED)와 같은 값이다. */

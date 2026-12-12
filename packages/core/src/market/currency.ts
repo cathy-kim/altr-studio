@@ -1,7 +1,7 @@
 // 통화·판매가 표시(공개). 크레딧 묶음·정산 최소액·크레딧 환산은 비공개 모듈에 둔다.
 import type { Market } from '../locale/settings.ts';
 import { getLocale } from '../locale/runtime.ts';
-import type { PluginPrice } from '@altr/plugin-api';
+import type { PluginPrice } from '@brnd-corp/altr-plugin-api';
 
 /** 원 단위 금액. */
 export type Krw = number;

@@ -2,7 +2,7 @@
  * 만든 결과를 제작 설정 카드와 대조한다. 카드 숫자는 생성 지시로만 전달되므로, 만든 직후 실제 팩의 수를 세어
  * 다른 곳을 알려 준다(고치는 일은 작가가 채팅으로 한다).
  */
-import type { Pack } from '@altr/pack';
+import type { Pack } from '@brnd-corp/altr-pack';
 import {
   IMAGE_SOURCES, PRODUCTION_FIELDS, PRODUCTION_FORMATS, PRODUCTION_GENRES, type ProductionCountKey, type ProductionSpec,
 } from './production.ts';

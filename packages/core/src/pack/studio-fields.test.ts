@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import type { Pack } from '@altr/pack';
+import type { Pack } from '@brnd-corp/altr-pack';
 import { readStudioText, studioChangePath, studioTextPaths, writeStudioText } from './studio-fields.ts';
 
 const pack: Pack = {

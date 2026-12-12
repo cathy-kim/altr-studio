@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { WORLD_TIERS, type WorldTier } from '@altr/world-format';
+import { WORLD_TIERS, type WorldTier } from '@brnd-corp/altr-world-format';
 import { useI18n } from '../../../../../i18n/index.ts';
 import { errorText, m, type WorldEditorProps } from './fields.tsx';
 import { TIER_REQUIRED, chooseTier, editWorld, fieldId, setAt } from './game-model.ts';

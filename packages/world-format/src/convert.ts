@@ -4,7 +4,7 @@
  * (자리가 없어서, 다른 칸에 가려서, 글을 정리하면서) 반드시 보고서 한 줄로 남기고, 팩에 없어 채운 값도 적는다.
  * 결과는 언제나 validateWorld 를 거친다(통과 여부는 validation 에 있다).
  *
- * 이 폴더 밖을 가져오지 않으려고 팩 모양을 구조로 적었다. @altr/pack 이 읽어 낸 팩(manifest·characters·lore·story)과 맞는다.
+ * 이 폴더 밖을 가져오지 않으려고 팩 모양을 구조로 적었다. @brnd-corp/altr-pack 이 읽어 낸 팩(manifest·characters·lore·story)과 맞는다.
  */
 import { FLOW_LIMITS, ID_PATTERN, NEAREST, WORLD_LIMITS, WORLD_MAX_BYTES } from './limits.ts';
 import { byteLength, codePoints, hasUrl, normalizeText } from './normalize.ts';
