@@ -273,14 +273,14 @@ describe('preview(시험 플레이: studio_create → studio_update → studio_p
     expect(tools.names()).toEqual(['studio_create', 'studio_update', 'studio_preview_url']);
     expect(tools.calls[1]!.args).toEqual({ id: 'p1', version: 0, world: expect.objectContaining({ name: '비 오는 책방' }) });
     expect(opened).toEqual([ORIGIN + '/studio/w/p1']);
-    // 두 번째는 같은 초안에 이어 저장한다(새로 만들지 않는다).
+    // 두 번째는 같은 초안에 이어 저장한다(새로 만들지 않는다). studio_get 으로 서버 world 를 가져와 엔진 키를 재사용한다(결함 4).
     expect(await preview.preview('work-1', world())).toEqual({ ok: true });
-    expect(tools.names().slice(3)).toEqual(['studio_update', 'studio_preview_url']);
-    expect(tools.calls[3]!.args).toMatchObject({ id: 'p1', version: 1 });
-    expect(JSON.parse(await readFile(join(home, WORLD_PREVIEWS_FILE), 'utf8'))).toEqual({ 'work-1': { id: 'p1', version: 2 } });
+    expect(tools.names().slice(3)).toEqual(['studio_get', 'studio_update', 'studio_preview_url']);
+    expect(tools.calls[4]!.args).toMatchObject({ id: 'p1', version: 1 });
+    expect(JSON.parse(await readFile(join(home, WORLD_PREVIEWS_FILE), 'utf8'))).toEqual({ [`${ORIGIN}:work-1`]: { id: 'p1', version: 2 } });
   });
 
-  test('409 conflict 면 studio_get 으로 다시 읽고 묻는다(conflict). overwrite 를 고르면 지금 판 위에 저장한다', async () => {
+  test('409 conflict 면 묻는다(conflict). overwrite 를 고르면 그때 지금 판을 읽어 그 위에 저장한다', async () => {
     const tools = previewServer();
     const opened: string[] = [];
     const preview = createWorldPreview({ call: tools.call, home, origin: ORIGIN, open: async url => { opened.push(url); } });
@@ -288,11 +288,45 @@ describe('preview(시험 플레이: studio_create → studio_update → studio_p
     // 다른 창이 먼저 저장했다.
     await tools.call('studio_update', { id: 'p1', version: 1, world: world() });
     expect(await preview.preview('work-1', world())).toEqual({ ok: false, code: 'conflict' });
-    expect(tools.names().slice(-2)).toEqual(['studio_update', 'studio_get']);
+    // 충돌한 뒤 새 판을 읽어 기억하지 않는다(취소하면 다음에도 다시 묻는다).
+    expect(tools.names().at(-1)).toBe('studio_update');
     expect(opened).toHaveLength(1);
     expect(await preview.preview('work-1', world(), { overwrite: true })).toEqual({ ok: true });
     expect(tools.names().slice(-3)).toEqual(['studio_get', 'studio_update', 'studio_preview_url']);
     expect(opened).toHaveLength(2);
+  });
+
+  test('conflict 뒤 overwrite 없이 재시도하면 여전히 conflict 를 반환한다(remember 없음, 결함 10)', async () => {
+    const tools = previewServer();
+    const preview = createWorldPreview({ call: tools.call, home, origin: ORIGIN, open: async () => undefined });
+    await preview.preview('work-1', world());
+    // 다른 창이 먼저 저장했다.
+    await tools.call('studio_update', { id: 'p1', version: 1, world: world() });
+    expect(await preview.preview('work-1', world())).toEqual({ ok: false, code: 'conflict' });
+    // overwrite 없이 한 번 더 시도해도 같은 conflict(remember 가 없어 로컬 version 그대로)
+    expect(await preview.preview('work-1', world())).toEqual({ ok: false, code: 'conflict' });
+    // 파일에 저장된 version 은 처음 성공한 1 그대로다
+    expect(JSON.parse(await readFile(join(home, WORLD_PREVIEWS_FILE), 'utf8'))).toEqual({ [`${ORIGIN}:work-1`]: { id: 'p1', version: 1 } });
+  });
+
+  test('서버 초안의 엔진 키를 두 번째 시험 플레이에서 재사용한다(결함 4)', async () => {
+    // studio_get 이 돌려주는 world 에 고정 엔진 키를 심어 두 번째 preview 에서 재사용되는지 본다.
+    // 엔진 키는 ENGINE_KEY_PATTERN: ep = /^e\d{1,3}$/, npc = /^n\d{1,3}$/ 형식이어야 한다.
+    const prevEngineWorld = { ...world(), flow: { keys: { ep: { rain: 'e1' }, npc: { seoha: 'n1' } } } };
+    const tools = fakeTools({
+      studio_create: () => ({ data: { id: 'p1', version: 0, world: null } }),
+      studio_update: () => ({ data: { id: 'p1', version: 1 } }),
+      studio_get: () => ({ data: { id: 'p1', version: 1, title: 't', world: prevEngineWorld } }),
+      studio_preview_url: args => ({ data: { url: `${ORIGIN}/studio/w/${String(args.id)}` } }),
+    });
+    const preview = createWorldPreview({ call: tools.call, home, origin: ORIGIN, open: async () => undefined });
+    await preview.preview('work-1', world());
+    await preview.preview('work-1', world());
+    // 두 번째 studio_update 에서 보낸 world 에 서버 초안의 엔진 키가 그대로 들어 있어야 한다.
+    const secondUpdate = tools.calls.filter(c => c.name === 'studio_update')[1];
+    expect((secondUpdate?.args.world as World)?.flow).toMatchObject({
+      keys: { ep: { rain: 'e1' }, npc: { seoha: 'n1' } },
+    });
   });
 
   test('World 출처 밖 주소는 열지 않는다', async () => {

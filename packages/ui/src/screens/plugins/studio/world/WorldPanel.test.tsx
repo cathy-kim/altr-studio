@@ -143,7 +143,9 @@ test('내보내기가 실패하면 그 사유를 같은 자리에 보이고, 취
   fireEvent.click(screen.getByRole('tab', { name: /Rating & check/ }));
   fireEvent.click(screen.getByRole('radio', { name: /Teen/ }));
   await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Export world.json' })); });
-  expect(broken.container.querySelector('[data-studio="world-export-note"]')).toHaveTextContent('Fix the errors to export.');
+  // main 의 검사 거절은 main 이 본 칸을 함께 보인다(편집기 검사와 판정이 갈려도 고칠 칸을 안다). 꼬리 코드는 보이지 않는다.
+  expect(broken.container.querySelector('[data-studio="world-export-note"]')).toHaveTextContent('Could not export. Fields to fix: name: required');
+  expect(broken.container.querySelector('[data-studio="world-export-note"]')).not.toHaveTextContent('world_invalid');
   broken.unmount();
   const cancelled = game({ onExport: vi.fn(async () => undefined) });
   const second = render(<WorldPanel pack={pack} assetUrl={() => undefined} game={cancelled} />);

@@ -19,6 +19,7 @@ import { createStudioLink } from './studio-link.ts';
 import { protectStudioPacks } from './studio-pack-access.ts';
 import { createStudioShare, withWorkShare } from './studio-share.ts';
 import { createStudioSnapshots } from './studio-snapshots.ts';
+import { createStudioWorkspace, withWorkLocks } from './studio-team-workspace.ts';
 import { withStudioWorkspace } from './studio-workspace.ts';
 
 // 데스크톱 메인의 Studio 조립(공개). Studio 단독 메인(studio.ts)과 본 앱 메인(index.ts)이 같이 쓴다.
@@ -210,6 +211,8 @@ export interface StudioAssembly {
   restoreSnapshot: ReturnType<typeof withStudioWorkspace>['restoreSnapshot'];
   /** 저장 직전 값 기록(창·원격 공용). */
   snapshots: ReturnType<typeof createStudioSnapshots>;
+  /** 이 기기가 잡은 노드 잠금을 모두 푼다(창 닫기·앱 종료, releaseLocksOnQuit). */
+  releaseWorkLocks: () => Promise<void>;
 }
 
 /**
@@ -266,10 +269,13 @@ export function assembleStudio(options: {
   const share = createStudioShare({ home, request: plugins.shareRequest, bundle: id => editor.bundle(id),
     importOcpack: path => host.importPack({ kind: 'ocpack', path }), removePack: id => host.removePack(id),
     hasPack: async id => (await host.listPacks()).some(pack => pack.id === id) });
-  studio.editor = withWorkShare(studio.editor!, share);
+  // 워크스페이스(팀): 팀 작품은 공유 묶음 경로로 받고, 공유·팀 작품의 저장은 먼저 노드 잠금을 확인한다.
+  const team = createStudioWorkspace({ home, request: plugins.shareRequest, share });
+  studio.editor = withWorkLocks(withWorkShare(studio.editor!, share), team);
   studio.share = share;
+  studio.workspace = team;
   studio.link = createStudioLink({ home, request: plugins.shareRequest, readPack: id => host.getPack(id) });
-  return { studio, editor: studio.editor, restoreSnapshot: workspace.restoreSnapshot, snapshots };
+  return { studio, editor: studio.editor, restoreSnapshot: workspace.restoreSnapshot, snapshots, releaseWorkLocks: team.releaseAll };
 }
 
 type StudioShareImport = Parameters<typeof createStudioShare>[0]['importOcpack'];

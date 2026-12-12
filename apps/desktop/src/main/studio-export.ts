@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { crc32, deflateRawSync } from 'node:zlib';
 import { loadPack, PackManifestSchema, type Pack, type StudioExport, type StudioExportFormat } from '@opencharacter/core/studio';
 import { nodePackFs } from '@opencharacter/node/studio';
-import { exportWorld } from './studio-world-export.ts';
+import { exportWorld, loadWorldDraft, saveWorldDraft } from './studio-world-export.ts';
 
 interface ZipEntry { name: string; data: Uint8Array }
 const MAX_EXPORT_BYTES = 512 * 1024 * 1024;
@@ -110,5 +110,9 @@ export function createStudioExport(home: string, bundle: (id: string) => Promise
       if (!loaded.ok || loaded.pack.manifest.id !== id) throw new Error(desktopMessages('reopenTheWork'));
       return { format, name: id + '.docx', bytes: manuscript(loaded.pack) };
     },
+    /** 팩의 World 게임 초안(world/world.json)을 읽는다. */
+    async worldDraft(id: string) { return loadWorldDraft(await directory(id)); },
+    /** 편집기 문서를 World 게임 초안으로 저장한다(검사 통과만, 저장본으로 엔진 키를 잇는다). */
+    async saveWorldDraft(id: string, world: unknown) { return saveWorldDraft(await directory(id), world); },
   };
 }

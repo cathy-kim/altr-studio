@@ -143,6 +143,12 @@ test('그래프 위치가 있으면 개수를 보이고 지울 수 있으며 위
   expect(latest.errors.some(e => e.path.startsWith('flow.pos'))).toBe(false);
 });
 
+test('세계 엔딩 when.all 의 마지막 항목을 지워도 when 키는 남는다', async () => {
+  renderFlow({ ...base, endings: [{ id: 'dawn', name: '새벽', t: '끝', when: { all: [{ ep: 'first' }] }, scene: '빛' }] });
+  await userEvent.click(screen.getByRole('button', { name: '삭제: 에피소드 id 1' }));
+  expect('when' in latest.doc.endings![0]!).toBe(true);
+});
+
 test('고르기 값은 번역 라벨로 보인다(한글 형식 값도 영어 화면에서 영어로)', async () => {
   setLocale('en');
   renderFlow();
@@ -150,4 +156,51 @@ test('고르기 값은 번역 라벨로 보인다(한글 형식 값도 영어 �
   await userEvent.click(within(ep).getByRole('button', { name: /Episode kind/ }));
   expect(screen.getByRole('menuitemradio', { name: /Dungeon/ })).toBeInTheDocument();
   expect(screen.queryByRole('menuitemradio', { name: /던전/ })).toBeNull();
+});
+
+test('출연 인물 id 칸(쉼표 목록)은 고를 수 있는 인물 id 를 칸 아래 글로 알린다', () => {
+  renderFlow();
+  const cast = screen.getByLabelText('출연 인물 id');
+  // 쉼표 목록에 datalist 를 붙이면 브라우저가 칸 전체를 바꾸므로 붙이지 않는다.
+  expect(cast).not.toHaveAttribute('list');
+  const hint = document.getElementById(cast.getAttribute('aria-describedby')!);
+  expect(hint).toHaveTextContent('고를 수 있는 id: 미라 (mira)');
+});
+
+test('결말 효과 상태 id 칸은 이미 있는 상태 id 를 제안한다', async () => {
+  renderFlow({ ...base, states: [{ id: 'mood', name: '기분', target: 'player', kind: 'number', init: 0 }] });
+  const ep = screen.getByRole('region', { name: '에피소드 1' });
+  await userEvent.click(within(ep).getByRole('button', { name: '추가: 결말' }));
+  await userEvent.click(screen.getByRole('button', { name: '추가: 효과' }));
+  const effect = screen.getByRole('region', { name: '효과 1' });
+  const stateInput = within(effect).getByLabelText('상태 id');
+  const listId = stateInput.getAttribute('list');
+  expect(listId).toBeTruthy();
+  const datalist = document.getElementById(listId!);
+  expect(datalist?.querySelector('option[value="mood"]')).not.toBeNull();
+});
+
+test('세계 엔딩 조건의 가진 아이템을 비워도 when 키는 남는다', () => {
+  renderFlow({ ...base, items: [{ id: 'key', name: '열쇠', t: '오래된 열쇠', sources: [], uses: [] }], endings: [{ id: 'dawn', name: '새벽', t: '끝', when: { item: ['key'] }, scene: '빛' }] });
+  const ending = screen.getByRole('region', { name: '세계 엔딩 1' });
+  fireEvent.change(within(ending).getByLabelText('가진 아이템 id'), { target: { value: '' } });
+  expect('when' in latest.doc.endings![0]!).toBe(true);
+});
+
+test('선행 조건의 끝낸 결말은 고른 에피소드의 결말만 알린다', () => {
+  const second = { ...episode, id: 'second', name: '두 번째', endings: [{ id: 'late', t: '늦은 결말' }], requires: { all: [{ ep: 'first' }] } };
+  renderFlow({ ...base, episodes: [{ ...episode, endings: [{ id: 'good', t: '좋은 결말' }] }, second] });
+  const ends = screen.getAllByLabelText('도달한 결말 id')[0]!;
+  const hint = document.getElementById(ends.getAttribute('aria-describedby')!);
+  expect(hint).toHaveTextContent('good');
+  expect(hint).not.toHaveTextContent('late');
+});
+
+test('아이템 쓰임의 ending 칸은 세계 엔딩 id 를 제안한다', () => {
+  renderFlow({ ...base, endings: [{ id: 'dawn', name: '새벽', t: '끝', when: {}, scene: '빛' }],
+    items: [{ id: 'key', name: '열쇠', t: '오래된 열쇠', sources: [], uses: [{ kind: 'ending', ending: 'dawn' }] }] });
+  const use = screen.getByRole('region', { name: '쓰임 1' });
+  const field = within(use).getByLabelText('결말 id');
+  const list = document.getElementById(field.getAttribute('list')!);
+  expect(list?.querySelector('option[value="dawn"]')).not.toBeNull();
 });

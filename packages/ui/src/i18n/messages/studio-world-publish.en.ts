@@ -1,6 +1,6 @@
 export default {
   "title": "Publish to World",
-  "notConfigured": "No World address is set, so publishing is off. You can still export world.json.",
+  "notConfigured": "The World connection is off, so publishing is unavailable. You can still export world.json.",
   "signedOut": "Sign in with your World account to play-test and submit for publishing.",
   "signIn": "Sign in to World",
   "signingIn": "Finish signing in in your browser.",
@@ -9,6 +9,7 @@ export default {
   "preview": "Play-test",
   "previewHint": "Opens a draft only you can see in your browser.",
   "previewOpened": "Opened the play-test in your browser.",
+  "previewBlocked": "Fix all validation errors before play-testing.",
   "submit": "Submit to publish",
   "submitConfirm": "Once submitted, a world that passes the automatic checks can go public on World right away. Send it?",
   "send": "Send",
@@ -32,7 +33,7 @@ export default {
   "err_busy": "Still sending. Wait until it finishes.",
   "err_sign_in_canceled": "Sign-in was canceled.",
   "err_sign_in_timeout": "Sign-in timed out. Try again.",
-  "err_not_configured": "No World address is set.",
+  "err_not_configured": "The World connection is off.",
   "err_not_found": "Not found on World.",
   "err_unavailable": "Couldn't reach World. Try again in a moment."
 };

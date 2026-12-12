@@ -111,10 +111,10 @@ test('연결이 없으면 검사 칸에 올리기 줄을 그리지 않는다(내
   expect(screen.queryByRole('button', { name: 'World 에 로그인' })).toBeNull();
 });
 
-test('World 주소가 없는 빌드는 올리기 버튼 대신 연결 꺼짐 안내를 두고, 내보내기는 그대로 쓴다', async () => {
+test('World 연결이 꺼진 빌드(off·잘못된 주소)는 올리기 버튼 대신 연결 꺼짐 안내를 두고, 내보내기는 그대로 쓴다', async () => {
   render(<WorldGameEditor initial={createWorldGame({ ...base, tier: 'teen' })} onExport={vi.fn()} publish={{ api: fakePublish({ configured: false, signedIn: false }), workId: 'work-1' }} />);
   await openCheck();
-  expect(await screen.findByText(/World 주소가 설정되지 않아/)).toBeInTheDocument();
+  expect(await screen.findByText(/World 연결이 꺼져 있어/)).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: '공개 신청' })).toBeNull();
   expect(screen.getByRole('button', { name: 'world.json 내보내기' })).toBeEnabled();
 });
@@ -143,4 +143,19 @@ test('올리기는 내보내기와 같은 규칙으로 막힌다: 등급 미선�
   expect(screen.getByRole('button', { name: 'world.json 내보내기' })).toBeDisabled();
   expect(screen.getByRole('button', { name: '공개 신청' })).toBeDisabled();
   expect(screen.getByRole('button', { name: '시험 플레이' })).toBeDisabled();
+});
+
+test('initialSection 이 check 이면 등급·검사 탭이 처음부터 선택된다', () => {
+  render(<WorldGameEditor initial={createWorldGame(base)} initialSection="check" />);
+  expect(screen.getByRole('tab', { name: /등급·검사/ })).toHaveAttribute('aria-selected', 'true');
+  expect(screen.getByRole('tab', { name: /^세계/ })).toHaveAttribute('aria-selected', 'false');
+});
+
+test('구역 요청(sectionAsk)이 오면 편집기를 새로 그리지 않고 그 구역으로 옮기고 요청을 지운다', () => {
+  const shown = vi.fn();
+  const { rerender } = render(<WorldGameEditor initial={createWorldGame(base)} />);
+  expect(screen.getByRole('tab', { name: /^세계/ })).toHaveAttribute('aria-selected', 'true');
+  rerender(<WorldGameEditor initial={createWorldGame(base)} sectionAsk={{ section: 'check', at: 1 }} onSectionShown={shown} />);
+  expect(screen.getByRole('tab', { name: /등급·검사/ })).toHaveAttribute('aria-selected', 'true');
+  expect(shown).toHaveBeenCalledOnce();
 });

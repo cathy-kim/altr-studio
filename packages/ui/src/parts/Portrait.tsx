@@ -5,7 +5,7 @@ import { useAssetSrc } from './asset-src.ts';
 export interface PortraitProps {
   src?: string;
   name: string;
-  size: 28 | 32 | 36 | 40 | 44 | 56 | 80;
+  size: 28 | 32 | 36 | 40 | 44 | 56 | 80 | 96;
   /** 지금 말하는 인물 같은 강조 테. */
   ring?: boolean;
 }

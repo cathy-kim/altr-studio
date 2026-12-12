@@ -5,7 +5,7 @@ import type { HostedImages } from '@opencharacter/ui/studio-app';
 import { readFile, rename, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { claudeModelOf, dispatchPluginAction, parseManifest, isClaudeModel, isCurrentSignupConsent, type ClaudeModel, type PluginApi, type PluginIpcEvent, type PluginPermissions } from '@opencharacter/core/studio';
+import { claudeModelOf, dispatchPluginAction, isStudioWorkspaceMethod, parseManifest, isClaudeModel, isCurrentSignupConsent, type ClaudeModel, type PluginApi, type PluginIpcEvent, type PluginPermissions } from '@opencharacter/core/studio';
 import { createRefreshLock, geminiAppHome, IMMEDIATE_STOP, geminiCliStatus, loginGemini, logoutGemini, onPath, openReferenceStore, spawnCli, type GeminiCliStatus } from '@opencharacter/node/studio';
 import { PLUGINS, type Command } from '../plugin-wire.ts';
 import { managementAction } from './management-action.ts';
@@ -184,6 +184,12 @@ export function registerPluginIpc(ipc: Ipc, api: PluginApi, services: ReturnType
         if (cmd.type === 'link-revoke') return link.revoke(cmd.id);
         return link.open(cmd.input);
       }
+      case 'workspace': {
+        const workspace = api.workspace;
+        if (!workspace) throw new Error(desktopMessages('setUpTheLocalMarketServerConnection'));
+        if (!isStudioWorkspaceMethod(cmd.method) || !Array.isArray(cmd.args)) throw new Error(desktopMessages('unknownPluginRequest'));
+        return Reflect.apply(workspace[cmd.method], workspace, cmd.args);
+      }
       case 'studio-create':
         if (!api.editor) throw new Error(desktopMessages('connectTheStudioEditor'));
         return studioCreate(api.editor, cmd.input);
@@ -219,6 +225,18 @@ export function registerPluginIpc(ipc: Ipc, api: PluginApi, services: ReturnType
         if (!api.editor) throw new Error(desktopMessages('connectTheStudioEditor'));
         const editor = api.editor;
         return services.studio.exporter(id => editor.bundle(id)).exportFile(cmd.id, cmd.format, cmd.world);
+      }
+      case 'studio-world-draft': {
+        if (api.editor?.worldDraft) return api.editor.worldDraft(cmd.id);
+        if (!api.editor) throw new Error(desktopMessages('connectTheStudioEditor'));
+        const editor = api.editor;
+        return services.studio.exporter(id => editor.bundle(id)).worldDraft(cmd.id);
+      }
+      case 'studio-world-draft-save': {
+        if (api.editor?.saveWorldDraft) return api.editor.saveWorldDraft(cmd.id, cmd.world);
+        if (!api.editor) throw new Error(desktopMessages('connectTheStudioEditor'));
+        const editor = api.editor;
+        return services.studio.exporter(id => editor.bundle(id)).saveWorldDraft(cmd.id, cmd.world);
       }
       case 'studio-examples': return api.editor?.examples ? api.editor.examples() : [];
       case 'check-writing': return api.author.checkWriting?.(cmd.work) ?? null;

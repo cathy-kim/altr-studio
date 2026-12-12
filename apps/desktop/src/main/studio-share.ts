@@ -8,14 +8,15 @@ import { join } from 'node:path';
 import {
   PATH_SEGMENT_ID, WORK_SHARE_FEATURE, WORK_SHARE_PATHS, WORK_SHARE_REVISION_HEADER, WorkShareAcceptResponseSchema, WorkShareDetailSchema,
   WorkShareListSchema, type StudioEditor, type StudioShareApi, type StudioSharePull, type StudioShareState, type WorkShareAccess, type WorkShareDetail,
-  type WorkShareRole,
+  type WorkShareRole, type WorkShareSummary,
 } from '@opencharacter/core/studio';
 import { desktopMessages } from './locale/messages/desktopMessages.ts';
 
 /** 서버 요청. path 는 '/v1/' 뒤(예: 'shares/accept'). 실패 응답은 서버 문구를 담은 오류로 던진다. */
 export type ShareRequest = (path: string, init?: RequestInit) => Promise<Response>;
 
-interface ShareLink { workId: string; access: WorkShareAccess; revision: number }
+/** 이 기기 작품과 서버 공유 작품의 연결. workspaceId 는 팀 작품이면 그 워크스페이스(팀 작품 목록으로 받았거나 팀으로 옮긴 작품). */
+export interface ShareLink { workId: string; access: WorkShareAccess; revision: number; workspaceId?: string }
 
 export interface StudioShareOptions {
   home: string;
@@ -33,6 +34,14 @@ export const MAX_SHARE_BACKUPS = 5;
 export function createStudioShare(options: StudioShareOptions): StudioShareApi & {
   /** 보기 역할로 받은 작품이면 그 사유. */ readOnly(packId: string): Promise<string | undefined>;
   /** 저장 뒤 공유 중인 작품이면 새 리비전을 올린다. */ afterSave(packId: string): Promise<void>;
+  /** 이 기기 작품의 공유 연결(없으면 undefined). */ linkOf(packId: string): Promise<ShareLink | undefined>;
+  /** 이 기기의 공유 연결 전부(작품 id 와 함께). */ links(): Promise<{ packId: string; link: ShareLink }[]>;
+  /** 내 작품을 공유 작품으로 올린다(이미 올렸으면 그 연결). */ upload(packId: string): Promise<ShareLink>;
+  /** 연결에 팀(워크스페이스)을 적거나 지운다. 연결이 없으면 아무것도 하지 않는다. */ tagWorkspace(packId: string, workspaceId: string | undefined): Promise<void>;
+  /** 나가거나 내보내진 팀의 연결을 정리한다: 팀 표시를 지우고, 내가 소유자가 아닌 작품은 보기로 낮춘다(올리기가 계속 실패하지 않게). */
+  forgetWorkspace(workspaceId: string): Promise<void>;
+  /** 목록에서 본 공유 작품을 이 기기에 맞춘다: 없으면 받아 들이고, 서버가 앞서면 최신본을 받는다. */
+  receive(work: WorkShareSummary, workspaceId?: string): Promise<'added' | 'updated' | 'current'>;
 } {
   const dir = join(options.home, 'studio-shares');
   const linkPath = (packId: string) => {
@@ -153,11 +162,62 @@ export function createStudioShare(options: StudioShareOptions): StudioShareApi &
     const { revision, bytes } = await download(current.workId);
     if (revision === current.revision) return { pulled: false, revision };
     const saved = await install(packId, bytes);
-    await saveLink(packId, { workId: current.workId, access: detail.work.access, revision });
+    await saveLink(packId, { ...current, access: detail.work.access, revision });
     return { pulled: true, revision, ...(saved && { backup: saved }) };
   }
 
+  /**
+   * 목록(공유·팀 작품)에서 본 작품을 이 기기에 맞춘다. 연결이 없고 같은 id 의 작품도 없으면 받아 들인다(added).
+   * 같은 작품과 이어져 있으면 팀 표시를 맞추고, 받은 작품이고 서버 리비전이 앞서면 백업한 뒤 최신본을 받는다(updated).
+   * 같은 id 의 다른 작품(내 작품·다른 공유)이 있으면 덮지 않고 sharedWorkIdInUse 로 거절한다.
+   */
+  async function receive(work: WorkShareSummary, workspaceId?: string): Promise<'added' | 'updated' | 'current'> {
+    const current = await link(work.packId);
+    if (current && current.workId === work.workId) {
+      // 팀 표시와(받은 작품이면) 서버가 알려 준 역할을 맞춘다. 내가 소유자인 연결은 역할을 바꾸지 않는다.
+      const access = current.access === 'owner' || work.access === 'owner' ? current.access : work.access;
+      const tagged = workspaceId ?? current.workspaceId;
+      if (tagged !== current.workspaceId || access !== current.access) {
+        await saveLink(work.packId, { workId: current.workId, access, revision: current.revision, ...(tagged ? { workspaceId: tagged } : {}) });
+      }
+      if (current.access === 'owner' || work.revision <= current.revision) return 'current';
+      return (await pull(work.packId)).pulled ? 'updated' : 'current';
+    }
+    if (current || await options.hasPack(work.packId)) throw new Error(desktopMessages('sharedWorkIdInUse'));
+    const { revision, bytes } = await download(work.workId);
+    await install(work.packId, bytes);
+    await saveLink(work.packId, { workId: work.workId, access: work.access, revision, ...(workspaceId ? { workspaceId } : {}) });
+    return 'added';
+  }
+  async function links(): Promise<{ packId: string; link: ShareLink }[]> {
+    let names: string[];
+    try { names = await readdir(dir); } catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') return []; throw error; }
+    const found: { packId: string; link: ShareLink }[] = [];
+    for (const name of names) {
+      const packId = name.slice(0, -'.json'.length);
+      if (!name.endsWith('.json') || !PATH_SEGMENT_ID.test(packId)) continue;
+      const value = await link(packId);
+      if (value) found.push({ packId, link: value });
+    }
+    return found;
+  }
+
   return {
+    linkOf: link,
+    links,
+    upload: ensureOwned,
+    receive,
+    async tagWorkspace(packId, workspaceId) {
+      const current = await link(packId);
+      if (!current || current.workspaceId === workspaceId) return;
+      await saveLink(packId, { workId: current.workId, access: current.access, revision: current.revision, ...(workspaceId ? { workspaceId } : {}) });
+    },
+    async forgetWorkspace(workspaceId) {
+      for (const { packId, link: current } of await links()) {
+        if (current.workspaceId !== workspaceId) continue;
+        await saveLink(packId, { workId: current.workId, access: current.access === 'owner' ? 'owner' : 'view', revision: current.revision });
+      }
+    },
     enabled,
     async state(packId) {
       if (!(await enabled())) return { enabled: false };
@@ -218,5 +278,13 @@ export function withWorkShare<E extends StudioEditor>(editor: E, share: ReturnTy
       await editor.save(id, edit);
       await share.afterSave(id);
     },
+    // World 게임 초안도 팩 안 파일이라 보기 역할이면 쓰지 않는다(화면은 이미 숨기지만 IPC 를 직접 부를 때를 막는다).
+    ...(editor.saveWorldDraft ? {
+      async saveWorldDraft(id: string, world: unknown) {
+        const reason = await share.readOnly(id);
+        if (reason) throw new Error(reason);
+        return editor.saveWorldDraft!(id, world);
+      },
+    } : {}),
   };
 }

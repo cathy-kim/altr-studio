@@ -1,6 +1,6 @@
 export default {
   "title": "World 에 올리기",
-  "notConfigured": "World 주소가 설정되지 않아 올리기를 쓸 수 없어요. world.json 내보내기는 그대로 쓸 수 있어요.",
+  "notConfigured": "World 연결이 꺼져 있어 올리기를 쓸 수 없어요. world.json 내보내기는 그대로 쓸 수 있어요.",
   "signedOut": "World 계정으로 로그인하면 시험 플레이와 공개 신청을 할 수 있어요.",
   "signIn": "World 에 로그인",
   "signingIn": "브라우저에서 로그인을 마쳐 주세요.",
@@ -9,6 +9,7 @@ export default {
   "preview": "시험 플레이",
   "previewHint": "내 계정에만 보이는 초안을 브라우저에서 열어요.",
   "previewOpened": "브라우저에서 시험 플레이를 열었어요.",
+  "previewBlocked": "유효성 오류를 모두 고쳐야 시험 플레이를 할 수 있어요.",
   "submit": "공개 신청",
   "submitConfirm": "공개 신청하면 자동 검사를 통과한 세계는 바로 World 에 공개될 수 있어요. 보낼까요?",
   "send": "보내기",
@@ -32,7 +33,7 @@ export default {
   "err_busy": "보내는 중이에요. 끝날 때까지 기다려 주세요.",
   "err_sign_in_canceled": "로그인을 취소했어요.",
   "err_sign_in_timeout": "로그인 시간이 지났어요. 다시 해 주세요.",
-  "err_not_configured": "World 주소가 설정되지 않았어요.",
+  "err_not_configured": "World 연결이 꺼져 있어요.",
   "err_not_found": "World 에서 찾지 못했어요.",
   "err_unavailable": "World 에 연결하지 못했어요. 잠시 뒤 다시 해 주세요."
 };

@@ -29,18 +29,31 @@ export interface WorldGameEditorProps {
   /** 고칠 때마다 다시 검사한 상태. 저장·내보내기 쪽이 받는다. */
   readonly onState?: (state: WorldGameState) => void;
   /** world.json 내보내기. 등급 미선택이거나 오류가 있으면 버튼이 막힌다. */
-  readonly onExport?: (state: WorldGameState) => void;
+  readonly onExport?: (state: WorldGameState) => void | Promise<void>;
   /**
    * ALTR World 올리기 줄(로그인·시험 플레이·공개 신청). 검사 칸의 내보내기 아래에 놓는다. 없으면(연결이 없는 화면) 그리지 않는다.
    * 막는 규칙은 내보내기와 같다: 등급 미선택·검사 오류면 공개 신청이 막히고, 시험 플레이는 등급 말고 다른 오류가 있으면 막힌다.
    */
   readonly publish?: { readonly api: WorldPublishApi; readonly workId: string } | undefined;
+  /** 처음 보여 줄 구역. 없으면 세계(basics). */
+  readonly initialSection?: WorldSection | undefined;
+  /** 이 구역을 보여 달라는 한 번짜리 요청(at 이 바뀔 때만 따른다). 내보내기 메뉴로 열면 등급·검사(check). */
+  readonly sectionAsk?: { readonly section: WorldSection; readonly at: number } | undefined;
+  /** 요청한 구역을 보인 뒤 부른다(요청을 지우게). */
+  readonly onSectionShown?: (() => void) | undefined;
 }
 
 /** Studio 세계 게임 편집기: 구역 탭(세계·흐름·인물·플레이어·등급·검사)과 오류로 옮겨 가기. */
-export function WorldGameEditor({ initial, onState, onExport, publish }: WorldGameEditorProps) {
+export function WorldGameEditor({ initial, onState, onExport, publish, initialSection, sectionAsk, onSectionShown }: WorldGameEditorProps) {
   const [state, setState] = useState(initial);
-  const [section, setSection] = useState<WorldSection>('basics');
+  const [section, setSection] = useState<WorldSection>(sectionAsk?.section ?? initialSection ?? 'basics');
+  // 요청이 오면 그 구역으로 옮기고 요청을 지운다(같은 요청으로 다시 그려져도 다시 옮기지 않는다).
+  useEffect(() => {
+    if (!sectionAsk) return;
+    setSection(sectionAsk.section);
+    onSectionShown?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 새 요청(at)일 때만
+  }, [sectionAsk?.at]);
   const [jump, setJump] = useState<string | null>(null);
   // 검사 칸을 한 번 열었는지. 연 뒤에만 올리기 줄을 숨긴 채 남긴다(열기 전에는 World 연결 상태를 묻지 않는다).
   const [checkSeen, setCheckSeen] = useState(false);

@@ -1,6 +1,6 @@
 export default {
   "title": "發布到 World",
-  "notConfigured": "尚未設定 World 位址，無法發布。仍可匯出 world.json。",
+  "notConfigured": "World 連線已關閉，無法發布。仍可匯出 world.json。",
   "signedOut": "登入 World 帳號後即可試玩和申請發布。",
   "signIn": "登入 World",
   "signingIn": "請在瀏覽器中完成登入。",
@@ -9,6 +9,7 @@ export default {
   "preview": "試玩",
   "previewHint": "在瀏覽器中開啟只有你看得到的草稿。",
   "previewOpened": "已在瀏覽器中開啟試玩。",
+  "previewBlocked": "修正所有驗證錯誤後才能進行試玩。",
   "submit": "申請發布",
   "submitConfirm": "申請後，通過自動檢查的世界可能會立即在 World 公開。要送出嗎？",
   "send": "送出",
@@ -32,7 +33,7 @@ export default {
   "err_busy": "正在送出，請等待完成。",
   "err_sign_in_canceled": "已取消登入。",
   "err_sign_in_timeout": "登入已逾時，請重試。",
-  "err_not_configured": "尚未設定 World 位址。",
+  "err_not_configured": "World 連線已關閉。",
   "err_not_found": "在 World 上找不到。",
   "err_unavailable": "無法連接 World，請稍後再試。"
 };

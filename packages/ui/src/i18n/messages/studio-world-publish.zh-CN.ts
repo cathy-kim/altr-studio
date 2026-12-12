@@ -1,6 +1,6 @@
 export default {
   "title": "发布到 World",
-  "notConfigured": "尚未设置 World 地址，无法发布。仍可导出 world.json。",
+  "notConfigured": "World 连接已关闭，无法发布。仍可导出 world.json。",
   "signedOut": "登录 World 账号后即可试玩和申请发布。",
   "signIn": "登录 World",
   "signingIn": "请在浏览器中完成登录。",
@@ -9,6 +9,7 @@ export default {
   "preview": "试玩",
   "previewHint": "在浏览器中打开只有你能看到的草稿。",
   "previewOpened": "已在浏览器中打开试玩。",
+  "previewBlocked": "修复所有验证错误后才能进行试玩。",
   "submit": "申请发布",
   "submitConfirm": "申请后，通过自动检查的世界可能会立即在 World 公开。要发送吗？",
   "send": "发送",
@@ -32,7 +33,7 @@ export default {
   "err_busy": "正在发送，请等待完成。",
   "err_sign_in_canceled": "已取消登录。",
   "err_sign_in_timeout": "登录已超时，请重试。",
-  "err_not_configured": "尚未设置 World 地址。",
+  "err_not_configured": "World 连接已关闭。",
   "err_not_found": "在 World 上找不到。",
   "err_unavailable": "无法连接 World，请稍后再试。"
 };

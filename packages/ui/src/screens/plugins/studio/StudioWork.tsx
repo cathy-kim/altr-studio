@@ -53,7 +53,8 @@ import { AppSwitcherSlot, type AppId, type AppSet } from '../../../layout/app-sl
 import { AccountCell } from '../../../layout/AccountCell.tsx';
 import { useMobileViewport } from '../../../layout/mobile-viewport.ts';
 import { DEFAULT_TABS as DEFAULT_SHELL_TABS, showPanel, type Panel } from './work/tabs.ts';
-import type { WorldGameState } from './world/game/game-model.ts';
+import type { WorldSection } from './world/game/game-model.ts';
+import { useWorldGame, worldPublishLink } from './world/useWorldGame.ts';
 import { WorldPanel, hasWorld, type WorldGameLink } from './world/WorldPanel.tsx';
 
 interface StudioWorkProps {
@@ -374,11 +375,8 @@ function WorkScreen(props: WorkScreenProps) {
     return created?.askFirst ? { id: 'ask-first:' + packId, text: created.text, plan: true } : null;
   });
   const [focus, setFocus] = useState<{ readonly panel: Panel; readonly at: number } | null>(null);
-  // 세계관 탭의 World 게임 보기와 그 편집 상태(탭을 옮겨도 남고, 다른 작품으로 바꾸면 새로 시작한다).
-  const [worldGameOf, setWorldGameOf] = useState<{ readonly id: string; readonly open: boolean; readonly state?: WorldGameState }>({ id: packId, open: false });
-  const worldGame = worldGameOf.id === packId ? worldGameOf : { id: packId, open: false };
-  const setWorldGame = (next: { readonly open?: boolean; readonly state?: WorldGameState }) => setWorldGameOf(current =>
-    ({ ...(current.id === packId ? current : { id: packId, open: false }), ...next }));
+  // 세계관 탭의 World 게임 보기와 그 편집 상태(탭을 옮겨도 남고, 작품에 저장된 초안으로 시작해 고친 것을 초안으로 저장한다).
+  const worldGame = useWorldGame(packId, pack, editor);
   // Pictures being drawn and why the last one failed, by node or canvas tile id.
   const [drawing, setDrawing] = useState<ReadonlySet<string>>(() => new Set());
   const [drawErrors, setDrawErrors] = useState<Readonly<Record<string, string>>>({});
@@ -878,18 +876,17 @@ function WorkScreen(props: WorkScreenProps) {
   // ALTR World 게임(world.json): 고친 문서를 main 이 다시 검사하고(등급 필수) 바이트를 돌려준다.
   // 원격(웹·휴대폰)으로 연 화면은 world.json 을 내보내지 않으므로 내보내기 줄과 편집기를 아예 숨긴다(PC 에서만).
   const worldLink: WorldGameLink | undefined = frozen || remoteDevice || !editor?.exportFile ? undefined : {
-    open: worldGame.open, state: worldGame.state,
-    onOpen: open => setWorldGame({ open }),
-    onState: state => setWorldGame({ state }),
+    ...worldGame,
     onExport: async state => {
       const file = await editor.exportFile!(packId, 'world', state.doc);
       download(file.name, file.bytes);
       return file.name;
     },
     // World 올리기 줄은 앱이 연결(window.studioWorld 위 클라이언트)을 넣었을 때만 검사 칸의 내보내기 아래에 둔다.
-    publish: worldPublish ? { api: worldPublish, workId: packId } : undefined,
+    publish: worldPublishLink(worldPublish, packId, shareState?.access),
   };
-  const openWorldGame = () => { setWorldGame({ open: true }); setFocus({ panel: 'world', at: Date.now() }); };
+  // 내보내기 메뉴로 열면 등급·검사 구역(내보내기 버튼이 있는 곳)을 바로 연다.
+  const openWorldGame = (section?: WorldSection) => { worldGame.onOpen(true, section); setFocus({ panel: 'world', at: Date.now() }); };
   // 위 막대의 종류는 독자 상세 배지와 같은 판정: format: vn 스토리는 비주얼 노벨.
   const kindLabel = graph.kind === 'chat' ? t('plugins-studio.v5KindCharChat') : isVnPack(pack) ? t('plugins-studio.v5KindVn') : t('plugins-studio.v5KindStory');
   const me = { id: 'me', name: accountName || t('plugins-studio.v5Me') };

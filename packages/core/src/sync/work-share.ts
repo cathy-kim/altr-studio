@@ -55,6 +55,8 @@ export const WORK_SHARE_PATHS = {
   invites: (workId: string) => WORK_SHARE_PATH + '/works/' + encodeURIComponent(workId) + '/invites',
   invite: (workId: string, inviteId: string) => WORK_SHARE_PATH + '/works/' + encodeURIComponent(workId) + '/invites/' + encodeURIComponent(inviteId),
   member: (workId: string, accountId: string) => WORK_SHARE_PATH + '/works/' + encodeURIComponent(workId) + '/members/' + encodeURIComponent(accountId),
+  /** 접속 표시·노드 편집 중 잠금 하트비트(워크스페이스 켜짐일 때만, workspace.ts WorkPresenceRequestSchema). */
+  presence: (workId: string) => WORK_SHARE_PATH + '/works/' + encodeURIComponent(workId) + '/presence',
 } as const;
 
 export type WorkShareEditDenial = 'pack' | 'rating' | 'publish' | 'manifest' | 'delete';

@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { storyPackToWorld, type StoryPackInput } from '@altr/world-format';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { storyPackToWorld, type ConvertReport, type StoryPackInput } from '@altr/world-format';
 import type { Bond, Character, LoreEntry, Pack } from '@opencharacter/core/studio';
 import { t, useI18n } from '../../../../i18n/index.ts';
 import type { WorldPublishApi } from '../../../../studio-context.ts';
 import { errorCode, errorText } from '../../../../labels.ts';
-import { createWorldGame, type WorldGameState } from './game/game-model.ts';
+import { createWorldGame, type WorldGameState, type WorldSection } from './game/game-model.ts';
 import { WorldGameEditor } from './game/WorldGameEditor.tsx';
 import { WorkIcon } from '../work/WorkIcons.tsx';
 import { RelationGraph } from './RelationGraph.tsx';
@@ -23,14 +23,26 @@ export function hasWorld(pack: Pack): boolean {
  * 작가가 등급을 직접 고르게 한다(고르기 전에는 내보내기가 막힌다).
  */
 export function worldGameSeed(pack: Pack): WorldGameState {
-  const { tier: _filled, ...doc } = storyPackToWorld(pack as unknown as StoryPackInput).world;
-  return createWorldGame(doc);
+  return worldGameFromPack(pack).state;
 }
+
+/** 팩을 변환한 시작 문서와 변환 보고(잘린 칸·옮기지 못한 칸·채운 칸). prev 가 있으면 엔진 키를 그 문서에서 잇는다. */
+export function worldGameFromPack(pack: Pack, prev?: unknown): { readonly state: WorldGameState; readonly report: ConvertReport } {
+  const { world, report } = storyPackToWorld(pack as unknown as StoryPackInput);
+  const { tier: _filled, ...doc } = world;
+  return { state: createWorldGame(doc, prev === undefined ? {} : { prev }), report };
+}
+
+/** 작품에 저장하는 World 게임 초안의 상태. 저장은 검사를 통과한 문서만 한다. */
+export type WorldDraftStatus =
+  | { readonly kind: 'saving' | 'saved' | 'unsaved' }
+  | { readonly kind: 'rejected' | 'failed'; readonly detail: string };
 
 /** 세계관 탭 안의 World 게임 보기. 상태는 작품 화면이 쥐어 탭을 옮겨도 고친 내용이 남는다. */
 export interface WorldGameLink {
   readonly open: boolean;
-  readonly onOpen: (open: boolean) => void;
+  /** section 을 주면 편집기를 그 구역으로 새로 연다. */
+  readonly onOpen: (open: boolean, section?: WorldSection) => void;
   /** 마지막으로 고친 상태. 없으면 팩을 변환해(worldGameSeed) 시작한다. */
   readonly state?: WorldGameState | undefined;
   readonly onState: (state: WorldGameState) => void;
@@ -38,6 +50,22 @@ export interface WorldGameLink {
   readonly onExport: (state: WorldGameState) => Promise<string | undefined>;
   /** ALTR World 올리기 연결과 작품 id. 없으면 편집기 검사 칸에 올리기 줄을 그리지 않는다(웹·원격·연결 없는 빌드). */
   readonly publish?: { readonly api: WorldPublishApi; readonly workId: string } | undefined;
+  /** 작품에 저장된 초안을 읽는 중이면 true(편집기를 아직 그리지 않는다). */
+  readonly loading?: boolean | undefined;
+  /** 시작 문서의 출처: 작품에 저장된 초안(draft) 또는 팩 변환(pack). 읽기에 실패했으면 loadError 가 붙는다. */
+  readonly source?: 'draft' | 'pack' | undefined;
+  readonly loadError?: string | undefined;
+  /** 팩 변환으로 시작했을 때의 변환 보고. */
+  readonly report?: ConvertReport | undefined;
+  /** 초안 저장 상태. 없으면(저장 기능이 없는 연결) 알리지 않는다. */
+  readonly saved?: WorldDraftStatus | undefined;
+  /** 편집기를 새 문서로 다시 시작할 때 바뀌는 값(팩에서 다시 가져오기). */
+  readonly generation?: number | undefined;
+  /** 지금 문서를 팩 변환본으로 바꾼다(등급·엔진 키는 둔다). 없으면 버튼을 그리지 않는다. */
+  readonly onReimport?: (() => void) | undefined;
+  /** 편집기에 보여 달라는 구역(내보내기 메뉴로 열면 check). 편집기가 보이면 onSectionShown 으로 지운다. */
+  readonly sectionAsk?: { readonly section: WorldSection; readonly at: number } | undefined;
+  readonly onSectionShown?: (() => void) | undefined;
 }
 
 interface WorldPanelProps {
@@ -113,11 +141,15 @@ export function WorldPanel({ pack, assetUrl, onSave, viewOnlyNote = false, delay
       if (file) setNote(t('plugins-studio.v5ExportedAs', { file }));
     } catch (error) {
       // main 이 붙인 꼬리(' [world_tier_required]' 등)로 이 화면 언어의 문구를 고른다. 모르는 오류는 받은 문구 그대로.
+      // 검사 거절이면 main 이 본 칸(path: code)을 함께 보여 준다: 편집기 검사와 판정이 갈려도 고칠 칸을 알 수 있다.
       const code = errorCode(error);
       setNote(code === 'world_tier_required' ? t('studio-world.exportBlockedTier')
-        : code === 'world_invalid' ? t('studio-world.exportBlockedErrors') : errorText(error));
+        : code === 'world_invalid' ? t('studio-world.exportRejected', { detail: worldErrorDetail(error) }) : errorText(error));
     }
   };
+  // 문서가 바뀌면 지난 내보내기 안내는 더 이상 맞지 않으므로 지운다.
+  const onGameState = (state: WorldGameState) => { setNote(undefined); game?.onState(state); };
+  const [askReimport, setAskReimport] = useState(false);
   const modes = game ? <div className="oc-wv__panes" role="tablist" aria-label={t('plugins-world.worldTab')} data-studio="world-mode">
     {([false, true] as const).map(open => <button key={String(open)} type="button" role="tab" aria-selected={game.open === open}
       data-on={game.open === open || undefined} onClick={() => game.onOpen(open)}>{open ? t('studio-world.title') : t('plugins-world.worldTab')}</button>)}
@@ -125,7 +157,16 @@ export function WorldPanel({ pack, assetUrl, onSave, viewOnlyNote = false, delay
   if (game?.open) return <div className="oc-wv" ref={root} data-studio="world" data-mode="game">
     {modes}
     <div className="oc-wv__game" data-studio="world-game">
-      <WorldGameEditor initial={game.state ?? seeded!} onState={game.onState} onExport={state => { void exportWorld(state); }} publish={game.publish} />
+      <WorldGameStatus game={game} pack={pack} reimport={game.onReimport && !game.loading
+        ? <button type="button" className="studio-mini" data-studio="world-reimport" aria-expanded={askReimport} onClick={() => setAskReimport(true)}>{t('studio-world.reimport')}</button>
+        : null} />
+      {game.onReimport && askReimport ? <p className="oc-wv__confirm" role="alertdialog" aria-label={t('studio-world.reimport')} data-studio="world-reimport-confirm">
+        <span>{t('studio-world.reimportConfirm')}</span>
+        <button type="button" className="studio-mini" onClick={() => { setAskReimport(false); setNote(undefined); game.onReimport?.(); }}>{t('studio-world.reimportYes')}</button>
+        <button type="button" className="studio-mini" onClick={() => setAskReimport(false)}>{t('studio-world.reimportNo')}</button>
+      </p> : null}
+      {game.loading ? null
+        : <WorldGameEditor key={game.generation ?? 0} initial={game.state ?? seeded!} onState={onGameState} onExport={exportWorld} publish={game.publish} sectionAsk={game.sectionAsk} onSectionShown={game.onSectionShown} />}
     </div>
     {note ? <p className="oc-wv__note" role="status" data-studio="world-export-note">{note}</p> : null}
   </div>;
@@ -169,3 +210,45 @@ const PANE_LABEL: Record<Pane, string> = {
   people: 'plugins-world.worldPeopleView', lore: 'plugins-world.worldTabLore', timeline: 'plugins-world.worldTabTimeline',
   factions: 'plugins-world.worldTabFactions', places: 'plugins-world.worldTabPlaces',
 };
+
+/** WorldExportError 문구('npcs[0].age: tier_age, name: required [world_invalid]')에서 칸 목록만 뗀다. */
+function worldErrorDetail(error: unknown): string {
+  return errorText(error).replace(/\s*\[world_[a-z_]+\]\s*$/, '');
+}
+
+/** 편집기 위 안내: 초안 출처·저장 상태·팩 등급 경고·변환 보고. */
+function WorldGameStatus({ game, pack, reimport }: { readonly game: WorldGameLink; readonly pack: Pack; readonly reimport: ReactNode }) {
+  const { locale } = useI18n();
+  if (game.loading) return <div className="oc-wv__gamehead"><p className="oc-wv__status" role="status" data-studio="world-draft-status">{t('studio-world.draftLoading')}</p></div>;
+  const saved = game.saved;
+  const savedText = !saved ? null
+    : saved.kind === 'saving' ? t('studio-world.draftSaving')
+    : saved.kind === 'saved' ? t('studio-world.draftSaved')
+    : saved.kind === 'unsaved' ? t('studio-world.draftUnsaved')
+    : t('studio-world.draftRejected', { detail: 'detail' in saved ? saved.detail : '' });
+  const sourceText = game.loadError ? t('studio-world.draftLoadFailed', { detail: game.loadError })
+    : game.source === 'draft' ? t('studio-world.draftFromFile')
+    : game.source === 'pack' ? t('studio-world.draftFromPack') : null;
+  const tier = game.state?.doc.tier;
+  const adultWarn = pack.manifest.rating === '19' && tier !== undefined && tier !== 'adult';
+  const report = game.source === 'pack' ? game.report : undefined;
+  const count = report ? report.truncated.length + report.dropped.length + report.filled.length : 0;
+  // 변환 보고의 사유 글은 형식 패키지가 한국어로만 쓴다. 다른 언어 화면에서는 칸 경로만 보인다.
+  const reason = (text: string) => locale.startsWith('ko') ? <span className="oc-wv__report-why"> · {text}</span> : null;
+  return <>
+    {sourceText || savedText || reimport ? <div className="oc-wv__gamehead">
+      <p className="oc-wv__status" role="status" data-studio="world-draft-status" data-saved={saved?.kind}>
+        {sourceText ? <span>{sourceText}</span> : null}
+        {savedText ? <span data-studio="world-draft-saved">{savedText}</span> : null}
+      </p>
+      {reimport}
+    </div> : null}
+    {adultWarn ? <p className="oc-wv__status" role="note" data-studio="world-rating-warn">{t('studio-world.ratingAdultWarn')}</p> : null}
+    {report && count ? <details className="oc-wv__report" data-studio="world-convert-report">
+      <summary>{t('studio-world.reportTitle', { count })}</summary>
+      {report.filled.length ? <><h4>{t('studio-world.reportFilled')}</h4><ul>{report.filled.map((n, i) => <li key={'f' + i}><code>{n.path || n.source}</code>{reason(n.reason)}</li>)}</ul></> : null}
+      {report.truncated.length ? <><h4>{t('studio-world.reportTruncated')}</h4><ul>{report.truncated.map((n, i) => <li key={'t' + i}><code>{n.path}</code> {t('studio-world.reportLength', { from: n.from, to: n.to })}</li>)}</ul></> : null}
+      {report.dropped.length ? <><h4>{t('studio-world.reportDropped')}</h4><ul>{report.dropped.map((n, i) => <li key={'d' + i}><code>{n.source || n.path}</code>{reason(n.reason)}</li>)}</ul></> : null}
+    </details> : null}
+  </>;
+}

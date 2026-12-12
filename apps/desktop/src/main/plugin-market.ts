@@ -5,7 +5,7 @@ import { constants } from 'node:fs';
 import { dirname, extname, join } from 'node:path';
 import { ARCHIVE_LIMITS, buildOcplugin, canonicalJson, getLocale, parseManifest, PATH_SEGMENT_ID, PluginIdSchema, publicationHeaders, readZip, t,
   type CreditPort, type Listing, type MediaInput, type MediaOrder, type MediaQuote, type PluginApi, type PluginManifest, type RegisterInput, type StepUpRequest,
-  type WorkExcerpt, isMarket, type Market } from '@opencharacter/core/studio';
+  type WorkExcerpt, isMarket, type Market, verifiedStripeCheckoutUrl } from '@opencharacter/core/studio';
 import { createNodeMcpNetwork, createPluginManager, PluginStore, type BuiltinPorts } from '@opencharacter/node/studio';
 import { localeSettings } from '@opencharacter/node/studio';
 import type { PickFile } from './plugins-ipc.ts';
@@ -503,12 +503,10 @@ export function desktopMarket(store: PluginStore, pick: PickFile, env: NodeJS.Pr
     async checkout(order, key) {
       const response = await request('checkout', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key },
         body: JSON.stringify(order) });
-      const result = await response.json();
-      if (typeof result.sessionId !== 'string' || !result.sessionId.startsWith('cs_test_') ||
-          typeof result.url !== 'string' || new URL(result.url).origin !== 'https://checkout.stripe.com') {
-        throw new Error(desktopMessages('couldNotVerifyTestPaymentUrl'));
-      }
-      return result.url;
+      // 웹과 같은 판정(core verifiedStripeCheckoutUrl): 테스트(cs_test_)·실결제(cs_live_) 세션의 Stripe 호스팅 결제 주소만 연다.
+      const url = verifiedStripeCheckoutUrl(await response.json().catch(() => null));
+      if (!url) throw new Error(desktopMessages('couldNotVerifyPaymentUrl'));
+      return url;
     },
     async market(query) {
       if (!(MARKET_ORIGIN ?? base)) return [];

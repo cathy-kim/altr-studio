@@ -7,7 +7,10 @@ import { useModalFocus } from './useModalFocus.ts';
 
 export interface SheetProps {
   open: boolean;
+  /** 창 이름(aria-label). heading 이 없으면 제목 줄에도 이것을 보인다. */
   title: string;
+  /** 제목 줄에 보일 제목. 폭에 따라 다른 문구를 보이는 창(결제 창)처럼 창 이름과 보이는 글을 나눌 때만 준다. */
+  heading?: ReactNode;
   onClose: () => void;
   children: ReactNode;
   /** 넓은 화면에서의 자리. 기본은 화면 가운데(center). side 는 옆에 붙는 탐색 서랍, chat 은 대화 입력창 위에만 쓴다. */
@@ -29,7 +32,7 @@ const WIDE = '(min-width: 768px)';
  * 오른쪽 위 X·Esc·바깥 누르기로 닫고, 열리면 창 자체에 초점을 둔 채 안에 가뒀다가 닫히면 연 자리로 돌려준다.
  * 넓은 화면의 가운데 창(center·wide)은 제목 줄을 끌어 옮기고 가장자리로 크기를 바꾼다.
  */
-export function Sheet({ open, title, onClose, children, placement = 'center', dimBackground = false }: SheetProps) {
+export function Sheet({ open, title, heading, onClose, children, placement = 'center', dimBackground = false }: SheetProps) {
   const wide = useMediaQuery(WIDE);
   const hintId = useId();
   const titleId = useId();
@@ -55,7 +58,7 @@ export function Sheet({ open, title, onClose, children, placement = 'center', di
       >
         <div {...floating.handleProps} aria-labelledby={floats ? titleId : undefined} aria-describedby={floats ? hintId : undefined}
           className="flex h-12 shrink-0 items-center justify-between gap-2 rounded-t-lg border-b border-line pr-2 pl-4 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent">
-          <h2 id={titleId} className="min-w-0 truncate text-sm font-semibold text-text">{title}</h2>
+          <h2 id={titleId} className="min-w-0 truncate text-sm font-semibold text-text">{heading ?? title}</h2>
           {floats ? <span id={hintId} className="sr-only">{t('screenShell.dialogMoveHint')}</span> : null}
           <IconButton label={t('screenShell.close')} icon="x" size="sm" onClick={onClose} data-dialog-close="" />
         </div>

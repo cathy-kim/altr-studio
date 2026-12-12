@@ -31,9 +31,11 @@ function renderBar(api: WorldPublishApi, state: WorldGameState = ready(), onJump
 
 beforeEach(() => { setLocale('ko'); });
 
-test('World 주소가 설정되지 않았으면 버튼 없이 안내만 한다', async () => {
+// 공개판도 설정이 없으면 운영 World 로 켜진다. 꺼지는 것은 ALTR_WORLD_ORIGIN=off 이거나 값이 잘못됐을 때뿐이라 '설정 안 됨' 이 아니라 '꺼짐' 으로 알린다.
+test('World 연결이 꺼져 있으면(off·잘못된 주소) 버튼 없이 꺼짐 안내만 한다', async () => {
   renderBar(fakeApi({}, { configured: false, signedIn: false }));
-  expect(await screen.findByText(/World 주소가 설정되지 않아/)).toBeInTheDocument();
+  expect(await screen.findByText(/World 연결이 꺼져 있어/)).toBeInTheDocument();
+  expect(screen.queryByText(/설정되지 않/)).toBeNull();
   expect(screen.queryByRole('button')).toBeNull();
 });
 
@@ -106,7 +108,7 @@ test('응답을 확인하지 못했으면(unconfirmed) 내 제출을 보여 주�
 });
 
 test('World 검사가 거절하면 칸별 오류를 보여 주고 누르면 그 칸으로 옮겨 간다', async () => {
-  const errors = [{ path: 'npcs[0].persona', code: 'too_long', message: '' }];
+  const errors = [{ path: 'npcs[0].persona', code: 'too_long', message: '인물 소개가 최대 500자를 넘었어요.' }];
   const api = fakeApi({ submit: vi.fn(async () => ({ ok: false as const, code: 'invalid_world' as const, errors })) });
   const { onJump } = renderBar(api);
   await userEvent.click(await screen.findByRole('button', { name: '공개 신청' }));
@@ -140,4 +142,45 @@ test('내 제출 목록에서 세계를 내린다', async () => {
   await userEvent.click(await screen.findByRole('button', { name: '내리기: 등불 거리' }));
   expect(api.unpublish).toHaveBeenCalledWith(3);
   await waitFor(() => expect(screen.getByText('아직 낸 세계가 없어요.')).toBeInTheDocument());
+});
+
+test('반려된 제출은 reviewReason 을 함께 보인다', async () => {
+  const api = fakeApi({
+    submissions: vi.fn(async () => ({ ok: true as const, submissions: [{ id: 7, name: '등불 거리', status: 'rejected' as const, reviewReason: '폭력적인 내용이 포함되어 있어요.' }] })),
+  });
+  renderBar(api);
+  await userEvent.click(await screen.findByRole('button', { name: '내 제출' }));
+  expect(await screen.findByText('공개되지 않았어요: 등불 거리')).toBeInTheDocument();
+  expect(screen.getByText('폭력적인 내용이 포함되어 있어요.')).toBeInTheDocument();
+});
+
+test('유효성 오류가 있으면 시험 플레이 버튼이 막히고 그 까닭을 알린다', async () => {
+  // name 을 비워서 required 오류(tier_required 가 아닌 오류)를 만든다
+  const stateWithErrors = createWorldGame({ ...base, name: '' });
+  expect(stateWithErrors.errors.some(e => e.code !== 'tier_required')).toBe(true);
+  renderBar(fakeApi(), stateWithErrors);
+  expect(await screen.findByRole('button', { name: '시험 플레이' })).toBeDisabled();
+  // 막힌 까닭을 알리는 status 텍스트가 있어야 한다
+  expect(screen.getByRole('status')).toBeInTheDocument();
+});
+
+test('invalid_world 오류 목록은 번역된 오류 문구를 함께 보인다', async () => {
+  const errors = [{ path: 'npcs[0].persona', code: 'too_long' as const, message: '인물 소개가 최대 500자를 넘었어요.' }];
+  const api = fakeApi({ submit: vi.fn(async () => ({ ok: false as const, code: 'invalid_world' as const, errors })) });
+  renderBar(api);
+  await userEvent.click(await screen.findByRole('button', { name: '공개 신청' }));
+  await userEvent.click(screen.getByRole('button', { name: '보내기' }));
+  const alert = await screen.findByRole('alert');
+  // 한국어 모드: 검사기 메시지를 그대로 보여 줘야 한다
+  expect(alert).toHaveTextContent('인물 소개가 최대 500자를 넘었어요.');
+});
+
+test('내가 내린 제출(withdrawn)은 반려 이유로 보이지 않는다', async () => {
+  const api = fakeApi({
+    submissions: vi.fn(async () => ({ ok: true as const, submissions: [{ id: 8, name: '등불 거리', status: 'rejected' as const, reviewReason: 'withdrawn' }] })),
+  });
+  renderBar(api);
+  await userEvent.click(await screen.findByRole('button', { name: '내 제출' }));
+  expect(await screen.findByText('공개되지 않았어요: 등불 거리')).toBeInTheDocument();
+  expect(screen.queryByText('withdrawn')).toBeNull();
 });

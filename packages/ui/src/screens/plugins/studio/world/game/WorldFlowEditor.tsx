@@ -1,7 +1,7 @@
 import { ITEM_SOURCE_FIELDS, ITEM_USE_FIELDS, withEngineKeys } from '@altr/world-format';
 import {
-  BranchErrors, ChoiceField, Group, LooseField, NumberField, Repeat, RequiresField, TextField, ToggleField, WordsField, WorldGameScope,
-  m, useHasValue, useStateKind, useWorldValue, useEditWorld, type WorldEditorProps,
+  BranchErrors, ChoiceField, Group, LooseField, NumberField, Repeat, RequiresField, SuggestField, SuggestWordsField, TextField, ToggleField, WordsField, WorldGameScope,
+  m, useHasValue, useNpcOptions, useEpisodeOptions, useStateOptions, useWorldEndingOptions, useStateKind, useWorldValue, useEditWorld, type WorldEditorProps,
 } from './fields.tsx';
 import { fieldId, setAt } from './game-model.ts';
 
@@ -17,6 +17,22 @@ function ItemRefs({ path, title, fields, group }: { readonly path: string; reado
   </Repeat>;
 }
 
+function RefField({ path, field, label }: { readonly path: string; readonly field: string; readonly label: string }) {
+  const npcOpts = useNpcOptions();
+  const epOpts = useEpisodeOptions();
+  const stateOpts = useStateOptions();
+  // 아이템 쓰임의 ending 은 세계 엔딩을 가리킨다(에피소드 결말이 아니다).
+  const endingOpts = useWorldEndingOptions();
+  const opts =
+    field === 'npc' ? npcOpts :
+    field === 'ep' ? epOpts :
+    field === 'state' ? stateOpts :
+    field === 'ending' ? endingOpts :
+    null;
+  if (opts !== null) return <SuggestField path={path} label={label} optional options={opts} />;
+  return <TextField path={path} label={label} optional />;
+}
+
 function ItemRef({ path, fields, group }: { readonly path: string; readonly fields: RefFields; readonly group: 'source' | 'use' }) {
   const kind = useWorldValue(`${path}.kind`);
   const ref = useWorldValue(path);
@@ -29,7 +45,21 @@ function ItemRef({ path, fields, group }: { readonly path: string; readonly fiel
       drops={next => REF_FIELDS.filter(field => !(fields[next] ?? []).includes(field)).map(field => `${path}.${field}`)} />
     {shown.map(field => field === 'n' || field === 'add'
       ? <NumberField key={field} path={`${path}.${field}`} label={m(REF_LABEL[field]!)} />
-      : <TextField key={field} path={`${path}.${field}`} label={m(REF_LABEL[field]!)} optional />)}
+      : <RefField key={field} path={`${path}.${field}`} field={field} label={m(REF_LABEL[field]!)} />)}
+  </>;
+}
+
+function EpisodeCastField({ ep }: { readonly ep: string }) {
+  const options = useNpcOptions();
+  return <SuggestWordsField path={`${ep}.cast`} label={m('cast')} optional={false} options={options} />;
+}
+
+function EffectRefFields({ effect }: { readonly effect: string }) {
+  const stateOpts = useStateOptions();
+  const npcOpts = useNpcOptions();
+  return <>
+    <SuggestField path={`${effect}.state`} label={m('effectState')} options={stateOpts} />
+    <SuggestField path={`${effect}.npc`} label={m('effectNpc')} optional options={npcOpts} />
   </>;
 }
 
@@ -94,7 +124,7 @@ export function WorldFlowEditor({ state, onChange }: WorldEditorProps) {
         {ep => <>
           <TextField path={`${ep}.id`} label={m('id')} />
           <TextField path={`${ep}.name`} label={m('epName')} />
-          <WordsField path={`${ep}.cast`} label={m('cast')} optional={false} />
+          <EpisodeCastField ep={ep} />
           <TextField path={`${ep}.premise`} label={m('premise')} multiline />
           <TextField path={`${ep}.opening`} label={m('opening')} multiline />
           <ChoiceField path={`${ep}.kind`} label={m('epKind')} group="epKind" />
@@ -112,8 +142,7 @@ export function WorldFlowEditor({ state, onChange }: WorldEditorProps) {
               <TextField path={`${end}.t`} label={m('endingText')} />
               <Repeat path={`${end}.effects`} title={m('effects')} itemTitle={i => m('effect', { n: i + 1 })} make={() => ({ state: '' })}>
                 {effect => <>
-                  <TextField path={`${effect}.state`} label={m('effectState')} />
-                  <TextField path={`${effect}.npc`} label={m('effectNpc')} optional />
+                  <EffectRefFields effect={effect} />
                   <NumberField path={`${effect}.add`} label={m('effectAdd')} />
                   <EffectSet path={effect} />
                 </>}
@@ -135,7 +164,7 @@ export function WorldFlowEditor({ state, onChange }: WorldEditorProps) {
           <TextField path={`${end}.id`} label={m('id')} />
           <TextField path={`${end}.name`} label={m('label')} />
           <TextField path={`${end}.t`} label={m('endingText')} />
-          <RequiresField path={`${end}.when`} label={m('requires')} />
+          <RequiresField path={`${end}.when`} label={m('requires')} optional={false} />
           <TextField path={`${end}.scene`} label={m('worldEndingScene')} multiline />
         </>}
       </Repeat>

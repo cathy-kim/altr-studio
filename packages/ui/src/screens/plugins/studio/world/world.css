@@ -3,6 +3,18 @@
 /* World 게임 보기: 편집기(game.css)가 칸 안에서 스크롤한다. */
 .oc-wv__game { flex: 1; min-height: 0; overflow: auto; padding: 12px 16px; }
 .oc-wv__note { margin: 0; padding: 6px 16px; background: var(--oc-studio-s10); font-size: var(--oc-studio-type-body); flex: none; }
+.oc-wv__gamehead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 8px; }
+.oc-wv__status { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; min-width: 0; font-size: var(--oc-studio-type-body); color: var(--oc-studio-text-2); }
+.oc-wv__confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; padding: 8px 12px; background: var(--oc-studio-s10); font-size: var(--oc-studio-type-body); }
+.oc-wv__confirm > span { flex: 1 1 240px; }
+/* 작업 화면의 버튼 초기화(.oc-sv5 button)가 지운 배경을 편집기(game.css .wg-root .studio-mini)와 같게 되살린다. */
+.oc-wv__game .oc-wv__gamehead .studio-mini, .oc-wv__game .oc-wv__confirm .studio-mini { flex: none; white-space: nowrap; background: var(--oc-studio-white-14); color: var(--oc-studio-text); font-size: var(--oc-type-sm); font-weight: var(--oc-weight-medium); }
+.oc-wv__game .oc-wv__gamehead .studio-mini:hover, .oc-wv__game .oc-wv__confirm .studio-mini:hover { background: var(--oc-studio-white-24); }
+.oc-wv__report { margin: 0 0 12px; padding: 8px 12px; background: var(--oc-studio-s10); font-size: var(--oc-studio-type-body); }
+.oc-wv__report summary { cursor: pointer; }
+.oc-wv__report h4 { margin: 8px 0 4px; font-size: inherit; font-weight: var(--oc-weight-semibold); }
+.oc-wv__report ul { margin: 0; padding-left: 18px; }
+.oc-wv__report-why { opacity: .8; }
 .oc-wv__split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 440px; }
 .oc-wv__people { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .oc-wv__split > .oc-wl { border-left: 1px solid var(--oc-studio-line); }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { t, useI18n } from '../../../../i18n/index.ts';
+import type { WorldSection } from '../world/game/game-model.ts';
 import { errorText } from '../../../../labels.ts';
 import { useDismiss } from '../chat/useDismiss.ts';
 import { TopIcon } from './TopIcons.tsx';
@@ -50,7 +51,7 @@ interface StudioTopProps {
    * 내보내기 메뉴의 "ALTR World 게임(world.json)". 파일을 바로 쓰지 않고 World 게임 편집기를 연다:
    * 등급 고르기와 검사가 거기 있어 그 칸의 내보내기 버튼이 world.json 을 쓴다. 없으면(고칠 수 없는 작품) 줄을 그리지 않는다.
    */
-  readonly onWorldGame?: () => void;
+  readonly onWorldGame?: (section?: WorldSection) => void;
 }
 
 /** 위쪽 줄 작품 경로의 최근 작품 메뉴. 지금 작품은 고를 수 없게 표시만 한다. */
@@ -125,7 +126,7 @@ export function StudioTop({ title, kind, published, people = [], previewLink, on
             <span>{t(item.label)}</span><small>{item.ext}</small>
           </button>)}
           {onWorldGame ? <button type="button" role="menuitem" className="oc-sv5t__row" data-studio="export-world"
-            onClick={() => { setMenu(false); onWorldGame(); }}>
+            onClick={() => { setMenu(false); onWorldGame('check'); }}>
             <span>{t('plugins-studio.v5ExportWorld')}</span><small>world.json</small>
           </button> : null}
           <span className="oc-sv5t__rule" role="separator" />

@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { isCreativeBuiltinId, PATH_SEGMENT_ID } from './ids.ts';
 export { isCreativeBuiltinId, PATH_SEGMENT_ID } from './ids.ts';
 import { LOCALES, MARKETS } from './languages.ts';
+import { MAX_PACK_GENRES, PACK_GENRES } from './genres.ts';
 
 export const RatingSchema = z.enum(['all', '15', '19']);
 type ChatProviderIdValue = 'chatgpt' | 'grok' | 'claude' | 'openai-compatible';
@@ -28,24 +29,10 @@ export const SignatureSchema = z.object({
 });
 export type Signature = z.infer<typeof SignatureSchema>;
 
-/**
- * 팩 장르 고정 목록(Story 장르 칩 줄과 같은 값·순서). 값은 바뀌지 않는 영문 id 이고 화면 이름은 core 의 pack/genres.ts 가 갖는다.
- * 앞 10개는 칩 줄, 뒤 3개(fanfic·utility·other)는 '더보기' 안에 둔다. 트로프 tags 와 따로다.
- */
-export const PACK_GENRES = [
-  'simulation', 'romance', 'gl', 'roleplay', 'scifiFantasy', 'rofan', 'sliceOfLife', 'martialArts', 'period', 'bl',
-  'fanfic', 'utility', 'other',
-] as const;
-export type PackGenre = typeof PACK_GENRES[number];
+export { PACK_GENRES, MAX_PACK_GENRES, isPackGenre, type PackGenre } from './genres.ts';
 export const PackGenreSchema = z.enum(PACK_GENRES);
-/** 팩 하나가 고를 수 있는 장르 수(게시 팝업 '정하기' 에서 1~2개). */
-export const MAX_PACK_GENRES = 2;
 export const PackGenresSchema = z.array(PackGenreSchema).min(1).max(MAX_PACK_GENRES)
   .refine(genres => new Set(genres).size === genres.length, '같은 장르를 두 번 고를 수 없어요');
-
-export function isPackGenre(value: unknown): value is PackGenre {
-  return typeof value === 'string' && (PACK_GENRES as readonly string[]).includes(value);
-}
 
 export const PackManifestSchema = z.object({
   id: z.string().regex(ID, '소문자·숫자·하이픈 2~63자'),
@@ -495,6 +482,8 @@ export const ItemSchema = z.object({
   image: AssetImagePath.optional(),
   description: z.string().max(500).optional(),
   effect: z.string().max(200).optional(),
+  /** 희귀도 0 없음·1 일반·2 희귀·3 전설. 엔진 기념품 굴림과 카드 색에 쓴다. 0 은 보상 풀에서 빠지는 물건이고, 값이 없으면 1(일반)로 읽는다. */
+  rarity: z.number().int().min(0).max(3).optional(),
   /** 인물이 이 아이템을 받았을 때의 반응(인물 id → 글). */
   reactions: z.record(z.string().min(1), z.string()).optional(),
   /** 선물 맥락. 원본 배율(mul)은 옮기지 않는다. */
