@@ -2,7 +2,7 @@
 // 저장 전 노드 잠금 확인, 마지막 작업공간 복원. 서버는 가짜 요청 함수로 대신한다(실제 서버 계약은 서버 쪽 시험이 본다).
 import { existsSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { WORK_SHARE_REVISION_HEADER, type StudioEditor, type WorkPresenceResponse } from '@opencharacter/core/studio';
 import { expect, test, vi } from 'vitest';
 import { createStudioShare, withWorkShare } from './studio-share.ts';
@@ -63,7 +63,7 @@ function setup(options: FakeOptions = {}, home = mkdtempSync(join(tmpdir(), 'oc-
   const packs = new Set<string>();
   let importing = '';
   const share = createStudioShare({ home, request: server.request, bundle: async () => new Uint8Array([9]),
-    importOcpack: async path => { importing = path.split('/').at(-1)!.replace('.ocpack', ''); packs.add(importing); return { ok: true, pack: { id: importing } }; },
+    importOcpack: async path => { importing = basename(path, '.ocpack'); packs.add(importing); return { ok: true, pack: { id: importing } }; },
     removePack: async id => { packs.delete(id); }, hasPack: async id => packs.has(id) });
   const workspace = createStudioWorkspace({ home, request: server.request, share });
   const save = vi.fn(async () => undefined);
