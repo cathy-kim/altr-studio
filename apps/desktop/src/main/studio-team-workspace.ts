@@ -10,7 +10,7 @@ import {
   WORK_PRESENCE_PEER_TTL_MS, WORK_SHARE_PATHS, WORKSPACE_FEATURE, WORKSPACE_PATHS, WorkEditRequestListSchema, WorkEditRequestSchema,
   WorkPresenceRequestSchema, WorkPresenceResponseSchema, WorkShareDetailSchema, WorkspaceAcceptResponseSchema, WorkspaceActivityListSchema,
   WorkspaceDetailSchema, WorkspaceInviteResponseSchema, WorkspaceListSchema, WorkspaceWorkListSchema, WorkspaceWorkSortSchema,
-  WorkspaceWorkStatusSchema, PATH_SEGMENT_ID, studioEditNodes,
+  WorkspaceWorkStatusSchema, PATH_SEGMENT_ID, studioEditNodes, studioLockCovers, STUDIO_LORE_NODE,
   type StudioEdit, type StudioEditor, type StudioPresence, type StudioPresenceInput, type StudioWorkspaceApi, type StudioWorkspaceSync,
   type StudioWorkspaceWorksQuery, type WorkPresenceResponse, type WorkspaceWork,
 } from '@opencharacter/core/studio';
@@ -37,9 +37,11 @@ export function createStudioWorkspace(options: StudioWorkspaceOptions): StudioWo
   checkSave(packId: string, edit: StudioEdit): Promise<void>;
   /** 이 기기가 잡은 노드 잠금을 모두 푼다(창 닫기·앱 종료). 실패는 넘긴다(잠금은 10분 뒤 서버가 푼다). */
   releaseAll(): Promise<void>;
+  /** 로그인·로그아웃으로 계정이 바뀌었다: 앞 계정으로 알아 둔 내 접속자 id 와 잡은 노드(저장 전 빠른 통과에 쓰는 값)를 잊는다. */
+  accountChanged(): void;
 } {
   const { share } = options;
-  const now = options.now ?? Date.now;
+  const now = options.now ?? (() => Date.now());
   const currentFile = join(options.home, STUDIO_WORKSPACE_CURRENT_FILE);
   /** 작품(workId)마다 이 기기가 editing=true 로 마지막에 잡은 노드와 그 시각. */
   const held = new Map<string, { node: string; at: number }>();
@@ -151,15 +153,49 @@ export function createStudioWorkspace(options: StudioWorkspaceOptions): StudioWo
     return result;
   }
 
-  /** 하트비트 한 번. editing=true 로 잡으면 그 노드를 기억하고, 아니면 잡은 노드를 잊는다(서버도 같이 푼다). */
-  async function beat(workId: string, input: StudioPresenceInput): Promise<WorkPresenceResponse> {
-    const body = WorkPresenceRequestSchema.parse(input);
-    const value = WorkPresenceResponseSchema.parse(await read(WORK_SHARE_PATHS.presence(workId), json('POST', body)));
-    if (body.editing && body.node) held.set(workId, { node: body.node, at: now() });
-    else held.delete(workId);
-    return value;
+  /**
+   * 작품(workId)마다 진행 중인 하트비트. 같은 작품의 하트비트는 보낸 차례대로 닿게 줄을 세우고(늦게 닿은 잡기가 앞선 풀기를 덮지 않게),
+   * releaseAll 은 이 줄이 빌 때까지 기다린 뒤 푼다.
+   */
+  const queue = new Map<string, Promise<unknown>>();
+  /**
+   * 창을 닫는 중(releaseAll 뒤 CLOSING_MS 동안). 그 사이 렌더러(presence IPC)에서 늦게 오는 하트비트는 잠금을 다시 잡지 않는다(editing=false 로 보낸다).
+   * 영구 플래그가 아니라 시간으로 두는 것은, 맥에서 앱은 남긴 채 창만 닫았다가 다시 연 경우 CLOSING_MS 가 지나면 다시 잡게 하려는 것이다
+   * (그 사이 다시 연 창은 다음 하트비트까지 보기만으로 보인다).
+   */
+  let closingUntil = 0;
+  /** 작품(workId)마다 서버가 본 내 접속자 id(잡기에 성공한 응답에서 안다). releaseAll 이 held 를 비워도 남긴다. */
+  const myIds = new Map<string, string>();
+  function inOrder<T>(workId: string, run: () => Promise<T>): Promise<T> {
+    const next = (queue.get(workId) ?? Promise.resolve()).then(run);
+    const settled = next.then(() => undefined, () => undefined);
+    queue.set(workId, settled);
+    void settled.then(() => { if (queue.get(workId) === settled) queue.delete(workId); });
+    return next;
   }
-  const nameOf = (presence: WorkPresenceResponse, by: string) => presence.peers.find(peer => peer.id === by)?.name ?? by;
+
+  /** 하트비트 한 번. editing=true 로 잡으면 그 노드를 기억하고, 아니면 잡은 노드를 잊는다(서버도 같이 푼다). */
+  function beat(workId: string, input: StudioPresenceInput): Promise<WorkPresenceResponse> {
+    const body = WorkPresenceRequestSchema.parse(input);
+    return inOrder(workId, async () => {
+      const value = WorkPresenceResponseSchema.parse(await read(WORK_SHARE_PATHS.presence(workId), json('POST', body)));
+      if (body.editing && body.node) {
+        held.set(workId, { node: body.node, at: now() });
+        // 잡기에 성공한 응답에서 그 노드의 잠금 주인이 나다. 창을 닫은 뒤(held 를 비운 뒤)에도 내 잠금을 알아보려고 남겨 둔다.
+        const by = value.locks.find(lock => lock.node === body.node)?.by;
+        if (by) myIds.set(workId, by);
+      }
+      else held.delete(workId);
+      return value;
+    });
+  }
+  const nameOf = (presence: WorkPresenceResponse, by: string) => presence.peers.find(peer => peer.id === by)?.name ?? desktopMessages('anotherTeamMember');
+
+  /** 렌더러(IPC)가 보내는 하트비트. 창을 닫는 중이면 잡지 않고 읽기만 한다. */
+  function rendererPresence(packId: string, input: StudioPresenceInput): Promise<StudioPresence | null> {
+    if (now() < closingUntil && input.editing) return presence(packId, { ...(input.since !== undefined ? { since: input.since } : {}), editing: false });
+    return presence(packId, input);
+  }
 
   async function presence(packId: string, input: StudioPresenceInput): Promise<StudioPresence | null> {
     const current = await share.linkOf(packIdOf(packId));
@@ -187,10 +223,29 @@ export function createStudioWorkspace(options: StudioWorkspaceOptions): StudioWo
     if (nodes.length === 0) return;
     const current = await share.linkOf(packId);
     if (!current || current.access === 'view') return;
+    if (now() < closingUntil) {
+      // 창을 닫는 중의 저장: 잠금을 새로 잡으면 해제 뒤에 남으므로 잡지 않고 읽기만 해서, 바꾸는 노드를 남이 잡고 있으면 거절한다.
+      let seen: WorkPresenceResponse;
+      try {
+        seen = await beat(current.workId, { editing: false });
+      } catch (error) {
+        // 닫는 중이라 다시 시도할 틈이 없다. 오프라인·속도 제한처럼 확인할 수 없으면 저장을 막지 않는다(서버 리비전 충돌이 마지막 방어선이다).
+        console.debug('[workspace] 닫는 중 저장의 잠금 확인을 건너뛴다', statusOf(error) ?? error);
+        return;
+      }
+      // 해제가 늦거나 실패해 남은 내 잠금(releaseAll 전에 알던 내 id)은 남의 것으로 보지 않는다.
+      // 서버의 접속자 id 는 계정 단위라 같은 계정의 다른 기기 잠금도 내 것으로 본다(의도: 같은 계정끼리는 서버 리비전 충돌이 막는다).
+      // 서버는 lore:all 과 lore:<id> 가 겹치는지 모르므로 겹침은 여기서 studioLockCovers 로만 가린다.
+      const myId = myIds.get(current.workId);
+      const other = seen.locks.find(lock => lock.by !== myId && nodes.some(node => studioLockCovers(lock.node, node)));
+      if (other) throw new Error(desktopMessages('studioNodeLocked', { name: nameOf(seen, other.by) }));
+      return;
+    }
     const mine = held.get(current.workId);
-    // 방금 잡은 노드 하나만 바꾸는 저장은 그 잠금으로 충분하다(내 잠금은 남이 가져가지 못한다). 하트비트 상한을 아낀다.
-    if (mine && nodes.length === 1 && nodes[0] === mine.node && now() - mine.at < WORK_PRESENCE_PEER_TTL_MS) return;
-    const first = mine && nodes.includes(mine.node) ? mine.node : nodes[0]!;
+    // 방금 잡은 노드(세계관 노드면 로어 항목 전부)만 바꾸는 저장은 그 잠금으로 충분하다(내 잠금은 남이 가져가지 못한다). 하트비트 상한을 아낀다.
+    // 세계관 노드 잠금(lore:all)은 서버가 남의 로어 항목 잠금(lore:<id>)과 겹치는지 모르고 내주므로 빠른 통과를 하지 않고 아래에서 다시 확인한다.
+    if (mine && mine.node !== STUDIO_LORE_NODE && nodes.every(node => studioLockCovers(mine.node, node)) && now() - mine.at < WORK_PRESENCE_PEER_TTL_MS) return;
+    const first = mine && nodes.some(node => studioLockCovers(mine.node, node)) ? mine.node : nodes[0]!;
     let result: StudioPresence | null;
     try {
       result = await presence(packId, { node: first, editing: true });
@@ -201,7 +256,7 @@ export function createStudioWorkspace(options: StudioWorkspaceOptions): StudioWo
     if (!result) return;
     if (result.locked) throw new Error(desktopMessages('studioNodeLocked', { name: result.locked.name }));
     const me = result.locks.find(lock => lock.node === first)?.by;
-    const other = result.locks.find(lock => lock.node !== first && nodes.includes(lock.node) && lock.by !== me);
+    const other = result.locks.find(lock => lock.node !== first && nodes.some(node => studioLockCovers(lock.node, node)) && lock.by !== me);
     if (other) throw new Error(desktopMessages('studioNodeLocked', { name: nameOf(result, other.by) }));
   }
 
@@ -285,18 +340,24 @@ export function createStudioWorkspace(options: StudioWorkspaceOptions): StudioWo
     async decline(token) {
       await read(WORKSPACE_PATHS.decline, json('POST', { token: tokenOf(token) }));
     },
-    presence,
+    presence: rendererPresence,
     current,
     setCurrent,
     checkSave,
+    accountChanged() { myIds.clear(); held.clear(); },
     async releaseAll() {
+      closingUntil = now() + CLOSING_MS;
+      // 진행 중인 하트비트가 끝난 뒤 푼다. 먼저 풀면 늦게 닿은 잡기(editing=true)가 잠금을 최대 10분 남긴다.
+      await Promise.all([...queue.values()]);
       const works = [...held.keys()];
       held.clear();
-      await Promise.all(works.map(workId => read(WORK_SHARE_PATHS.presence(workId), json('POST', { editing: false })).catch(() => undefined)));
+      await Promise.all(works.map(workId => inOrder(workId, () => read(WORK_SHARE_PATHS.presence(workId), json('POST', { editing: false }))).catch(() => undefined)));
     },
   };
 }
 
+/** 창을 닫은 뒤 늦게 온 하트비트가 잠금을 다시 잡지 못하게 막는 시간(앱 종료 대기 RELEASE_ON_QUIT_MS 보다 길게). */
+const CLOSING_MS = 3_000;
 /** 앱 종료를 잠금 해제에 기다려 주는 최대 시간. */
 export const RELEASE_ON_QUIT_MS = 1_500;
 interface QuitApp {

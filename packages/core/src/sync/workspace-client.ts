@@ -1,7 +1,7 @@
 // 워크스페이스(팀) 앱 쪽 공용 도우미. 데스크톱 메인·렌더러·원격 화면이 같이 쓴다.
 // studioEditNodes: Studio 저장 한 번이 바꾸는 노드 키('<section>:<id>'). 저장 전 잠금 확인과 화면의 "편집 중" 표시가 같은 키를 쓴다.
 // pollStudioPresence: 작품을 연 동안 WORK_PRESENCE_INTERVAL_MS 마다 하트비트를 보낸다(창이 보일 때만). 멈출 때 잠금을 푼다.
-import type { StudioEdit, StudioPresence, StudioPresenceFocus, StudioPresenceInput, StudioWorkspaceApi } from '../plugin/api.ts';
+import type { StudioEdit, StudioPresence, StudioPresenceFocus, StudioPresenceInput, StudioPresenceStop, StudioWorkspaceApi } from '../plugin/api.ts';
 import { WORK_PRESENCE_INTERVAL_MS, WORK_PRESENCE_NODE, WORK_PRESENCE_NODE_MAX } from './work-presence.ts';
 
 /** 창(IPC)이 부를 수 있는 워크스페이스 메서드. onPresence 는 렌더러가 presence 로 만든다. */
@@ -73,10 +73,30 @@ export interface StudioPresencePollOptions {
 }
 
 /**
+ * 흐름의 세계관(로어) 노드는 로어 항목 여럿을 한 노드로 보여서 접속 표시 키 하나로 잡는다. 이 잠금은 모든 lore:<id> 저장을 덮는다.
+ */
+export const STUDIO_LORE_NODE = 'lore:all';
+/** 잠금 키 lock 이 노드 키 node 를 덮는지: 같은 키이거나, 세계관 노드 잠금(lore:all)이 로어 항목(lore:<id>)을 덮는다. */
+export function studioLockCovers(lock: string, node: string): boolean {
+  return lock === node || (lock === STUDIO_LORE_NODE && node.startsWith('lore:'));
+}
+
+/**
+ * 작품(packId)마다 아직 끝나지 않은 잠금 해제. 같은 작품을 닫자마자 다시 열면 새 하트비트가 이것을 기다린 뒤 보낸다
+ * (먼저 닿은 잡기를 늦게 닿은 해제가 풀어 잠깐 풀렸다 다시 잡히지 않게).
+ */
+const releasing = new Map<string, Promise<void>>();
+/**
+ * 앞 해제를 기다리는 최대 시간. 해제가 멈춰도(통신 끊김) 다시 연 작품의 하트비트가 영영 막히지 않게 한다.
+ * 이 시간이 지난 뒤 늦게 닿은 해제는 새로 잡은 잠금을 풀 수 있지만, 다음 하트비트(WORK_PRESENCE_INTERVAL_MS 안)가 다시 잡는다.
+ */
+export const PRESENCE_RELEASE_WAIT_MS = 3_000;
+
+/**
  * 작품을 연 동안 하트비트를 보낸다. 앞 요청이 끝나기 전에는 다음 틱을 건너뛰고, 받은 알림의 마지막 시각을 since 로 이어 보낸다.
  * 실패한 하트비트는 조용히 넘기고 다음 틱에 다시 보낸다(서버 리비전 충돌이 저장의 마지막 방어선이다). 멈추는 함수를 돌려준다.
  */
-export function pollStudioPresence(options: StudioPresencePollOptions): () => void {
+export function pollStudioPresence(options: StudioPresencePollOptions): StudioPresenceStop {
   const visible = options.visible ?? (() => true);
   const start = options.setInterval ?? ((fn: () => void, ms: number) => globalThis.setInterval(fn, ms));
   const clear = options.clearInterval ?? ((handle: unknown) => globalThis.clearInterval(handle as Parameters<typeof globalThis.clearInterval>[0]));
@@ -85,27 +105,44 @@ export function pollStudioPresence(options: StudioPresencePollOptions): () => vo
   let pending: Promise<void> | undefined;
   let since: number | undefined;
   let last: StudioPresenceFocus | undefined;
+  // 앞서 닫은 같은 작품의 해제가 끝날 때까지 첫 하트비트를 미룬다.
+  let waiting = releasing.has(options.packId);
+  /** 진행 중에 poke 가 오면 그 요청이 끝난 뒤 한 번 더 보낸다. */
+  let again = false;
   const tick = () => {
-    if (stopped || pending || !visible()) return;
+    if (stopped || waiting || pending || !visible()) return;
     const focus = options.focus();
     last = focus;
     const sent: Promise<void> = options.presence(options.packId, { ...focus, ...(since !== undefined ? { since } : {}) }).then(result => {
       if (!result || stopped) return;
       for (const event of result.events) since = Math.max(since ?? 0, event.at);
       options.listener(result);
-    }, () => undefined).finally(() => { if (pending === sent) pending = undefined; });
+    }, () => undefined).finally(() => {
+      if (pending === sent) pending = undefined;
+      if (again) { again = false; tick(); }
+    });
     pending = sent;
   };
   const handle = start(tick, options.intervalMs ?? WORK_PRESENCE_INTERVAL_MS);
   const offVisible = options.onVisible?.(tick);
-  tick();
-  return () => {
+  if (waiting) {
+    const capped = new Promise<void>(resolve => { globalThis.setTimeout(resolve, PRESENCE_RELEASE_WAIT_MS); });
+    void Promise.race([releasing.get(options.packId)!, capped]).then(() => { waiting = false; tick(); });
+  }
+  else tick();
+  const stop = () => {
     if (stopped) return;
     stopped = true;
     clear(handle);
     offVisible?.();
     if (!last?.editing) return;
-    const release = () => { void options.presence(options.packId, { editing: false }).catch(() => undefined); };
-    if (pending) void pending.then(release); else release();
+    const release = () => options.presence(options.packId, { editing: false }).then(() => undefined, () => undefined);
+    const done: Promise<void> = (pending ? pending.then(release) : release()).finally(() => {
+      if (releasing.get(options.packId) === done) releasing.delete(options.packId);
+    });
+    releasing.set(options.packId, done);
   };
+  // 진행 중이면 그 요청이 끝난 뒤 한 번 더 보낸다(주기 틱은 진행 중이면 그냥 건너뛴다).
+  const poke = () => { if (pending) again = true; else tick(); };
+  return Object.assign(stop, { poke });
 }

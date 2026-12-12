@@ -29,7 +29,7 @@ interface WorkRailProps {
 export function WorkRail({ switcher, account, onNav, works = [], activeWork, onOpenWork }: WorkRailProps) {
   useI18n();
   const nav = useStudioNav();
-  return <nav className="oc-sv5-rail" data-studio="rail" aria-label="ALTR Studio">
+  return <nav className="oc-sv5-rail" data-studio="rail" data-ui="studio.rail" aria-label="ALTR Studio">
     {switcher ? <div className="oc-switch-slot" data-compact="">{switcher}</div> : null}
     <div className="oc-sv5-rail__menu">
       {nav.map(([id, icon, label, short]) => <button key={id} type="button" className="oc-sv5-rail__item oc-sv5-rail__item--nav" data-studio={id === 'new' ? 'rail-new' : 'rail-nav'} data-nav={id}

@@ -2,9 +2,9 @@ import { createContext, useContext } from 'react';
 import { useStudio } from '../../../../studio-context.ts';
 import { pluginsRoute, type HostRoute, type PluginsRoute, type StudioRoute, type StudioTab, type StudioView } from '../../../../studio-store.ts';
 
-/** Studio 사이드바의 2단 화면 가운데 작업 화면이 아닌 넷. 만들기(home)는 Studio 홈 그대로다. */
-export type StudioSection = 'works' | 'all-assets' | 'sales' | 'skills';
-export const STUDIO_SECTIONS: readonly StudioSection[] = ['works', 'all-assets', 'sales', 'skills'];
+/** Studio 사이드바의 2단 화면 가운데 작업 화면이 아닌 넷과 팀 홈(작업공간 전환기에서 연다). 만들기(home)는 Studio 홈 그대로다. */
+export type StudioSection = 'works' | 'all-assets' | 'sales' | 'skills' | 'team';
+export const STUDIO_SECTIONS: readonly StudioSection[] = ['works', 'all-assets', 'sales', 'skills', 'team'];
 
 export const WORKS_TABS = ['mine', 'shared'] as const satisfies readonly StudioTab[];
 export const SALES_TABS = ['overview', 'published', 'payouts', 'register'] as const satisfies readonly StudioTab[];

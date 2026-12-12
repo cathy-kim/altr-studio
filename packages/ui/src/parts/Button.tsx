@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'accent' | 'secondary' | 'ghost';
+  variant?: 'primary' | 'accent' | 'secondary' | 'ghost' | 'danger';
   size?: 'md' | 'lg';
   full?: boolean;
   children: ReactNode;
@@ -13,6 +13,8 @@ const VARIANTS: Record<NonNullable<ButtonProps['variant']>, string> = {
   accent: 'bg-accent text-on-accent hover:bg-accent-press active:bg-accent-press',
   secondary: 'border border-line bg-bg text-text hover:bg-surface-2',
   ghost: 'text-text-2 hover:bg-surface-2 hover:text-text',
+  // 되돌리기 어려운 행동(멤버 내보내기 등). 색은 경계선과 글자에만 쓴다.
+  danger: 'border border-danger/60 bg-bg text-danger hover:bg-danger/10',
 };
 
 const SIZES: Record<NonNullable<ButtonProps['size']>, string> = {

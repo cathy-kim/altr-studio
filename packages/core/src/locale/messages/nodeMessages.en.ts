@@ -1,4 +1,5 @@
 export default {
+  geminiCliPersonalSignInEnded: "Google has ended Gemini CLI sign-in for personal accounts. Connect a Gemini AI Studio API key instead.",
   missingBuiltInSkillTranslation: "Missing translation for built-in skill: {id}",
   characterCardImportUnavailable: "This build does not import character cards. Choose a pack folder or an .ocpack file.",
   cancelledRequest: "Request canceled",
@@ -177,7 +178,7 @@ export default {
   loreWhenAKeyAppearsInChatTheModel: "# Lore: when a key appears in chat, the model receives content. Choose words people will use.",
   place: "{M}Place",
   whatTheModelShouldKnowAboutThisPlaceOr: "{M} What the model should know about this place or world",
-  createAPackReplaceEachExampleMarkedWithYour: "# Create a pack\n\nReplace each example marked {M} with your own writing.\n\n- `pack.json`: name, rating, price, and license. Publishing requires a `creator` and a 3:4 `cover` in assets/.\n- `character.yaml`: characters. See the comments above each field.\n- `lorebook/`: worldbuilding. `story/episodes.yaml`: story progression.\n- `assets/`: PNG, JPEG, or WebP images, up to 5 MB each.\n\nValidate: `occ validate .` · Preview: `occ preview . --provider claude` · Package: `occ pack .`\n\nThis README is excluded from `.ocpack`.\n",
+  createAPackReplaceEachExampleMarkedWithYour: "# Create a pack\n\nReplace each example marked {M} with your own writing.\n\n- `pack.json`: name, rating, price, and license. Publishing requires a `creator` and a 3:4 `cover` in assets/.\n- `character.yaml`: characters. See the comments above each field.\n- `lorebook/`: worldbuilding. `story/episodes.yaml`: story progression.\n- `assets/`: PNG, JPEG, or WebP images, up to 5 MB each.\n\nValidate: `openip validate .` · Preview: `openip preview . --provider claude` · Package: `openip pack .`\n\nThis README is excluded from `.ocpack`.\n",
   invalidIdUse263LowercaseLettersDigitsOr: "Invalid ID (use 2–63 lowercase letters, digits, or hyphens): {id}",
   nameIsRequired: "Name is required",
   folderIsNotEmpty: "Folder is not empty: {dir}",

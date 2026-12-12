@@ -220,7 +220,7 @@ export function Studio({ packId }: { packId?: string }) {
     const returnTo = { name: 'plugins', view: 'studio', studioView: section, ...(studioTab ? { studioTab } : {}) } as const;
     return <div className="oc-sv5" data-studio="studio" data-view={section}>
       <div className="oc-sv5h" data-studio="section">
-        <HomeSidebar current={section === 'all-assets' ? 'assets' : section} works={works} account={<AccountCell returnTo={returnTo} />}
+        <HomeSidebar current={section === 'team' ? null : section === 'all-assets' ? 'assets' : section} works={works} account={<AccountCell returnTo={returnTo} />}
           onOpenWork={openWork} onNav={nav} apps={apps} onApp={switchApp} {...(acceptInvite ? { onAcceptInvite: acceptInvite } : {})}
           onReplay={() => { onboarding.dispatch({ type: 'replay' }); openHome(); }} />
         <StudioSectionCard section={section} tab={studioTab} packId={packId} pluginId={pluginId} registerWork={registerWork}

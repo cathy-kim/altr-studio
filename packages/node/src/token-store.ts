@@ -1,7 +1,7 @@
 import { access, chmod, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
-import type { McpStoredToken, SecretKey, SecretStore, StoredToken, TokenStore } from '@opencharacter/core/studio';
+import { chatgptAgentClientId, type McpStoredToken, type SecretKey, type SecretStore, type StoredToken, type TokenStore } from '@opencharacter/core/studio';
 import { createRefreshLock } from './file-lock.ts';
 
 export function defaultHome(): string {
@@ -14,11 +14,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function toStoredToken(value: unknown): StoredToken | null {
   if (!isRecord(value) || typeof value.accessToken !== 'string' || value.accessToken === '') return null;
+  const clientId = chatgptAgentClientId({ clientId: typeof value.clientId === 'string' ? value.clientId : undefined });
   return {
     accessToken: value.accessToken,
     ...(typeof value.refreshToken === 'string' ? { refreshToken: value.refreshToken } : {}),
     ...(typeof value.expiresAt === 'number' ? { expiresAt: value.expiresAt } : {}),
     ...(typeof value.accountId === 'string' ? { accountId: value.accountId } : {}),
+    ...(clientId !== undefined ? { clientId } : {}),
   };
 }
 
@@ -153,7 +155,10 @@ export function fileSecretStore(path: string = join(defaultHome(), 'auth.json'))
           console.warn(`[token-store] auth.enc could not be decrypted; moved it to ${basename(backup)}`);
           current = await readAll(path);
         }
-        await writeAll(path, { ...current, [provider]: token });
+        // 빈 clientId 는 없는 것(예전 토큰)으로 저장한다.
+        const { clientId: _raw, ...rest } = token;
+        const clientId = chatgptAgentClientId(token);
+        await writeAll(path, { ...current, [provider]: clientId === undefined ? rest : { ...rest, clientId } });
       });
     },
     remove: key => removeToken(path, key),

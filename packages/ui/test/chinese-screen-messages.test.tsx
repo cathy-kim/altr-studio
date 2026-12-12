@@ -30,9 +30,11 @@ function parameters(message: string): string[] {
 }
 
 // 앱 틀·돈 문구는 공개 Studio 몫과 본 앱 몫(screenShellPrivate·moneyPrivate)으로 나뉘어 둘 다 센다.
-// World 게임 올리기 줄(studio-world-publish)이 31번째, 대화 사건 기념품·가방(screenEvents, 비공개 screen* 영역)이 32번째, 캐릭터 전화(screenCall)가 33번째 UI 영역이다.
-test('covers all 33 consumer UI areas and eight core areas', () => {
-  expect(areas.filter(item => item.scope === 'ui')).toHaveLength(33);
+// World 게임 올리기 줄(studio-world-publish)이 31번째, 대화 사건 기념품·가방(screenEvents, 비공개 screen* 영역)이 32번째, 캐릭터 전화(screenCall)가 33번째,
+// 워크스페이스(팀) 화면(studio-team)이 34번째, 개발자 모드 주소 표시줄(devAddress)이 35번째,
+// 피드백 캡처 창(feedback)이 36번째 UI 영역이다.
+test('covers all 36 consumer UI areas and eight core areas', () => {
+  expect(areas.filter(item => item.scope === 'ui')).toHaveLength(36);
   expect(areas.filter(item => item.scope === 'core')).toHaveLength(8);
 });
 

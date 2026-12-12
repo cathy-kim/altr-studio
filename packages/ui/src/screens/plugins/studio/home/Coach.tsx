@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { t, useI18n } from '../../../../i18n/index.ts';
-import { TOUR, tipPlacement, type Rect } from './onboarding.ts';
+import { TOUR, tipPlacement, type Rect, type TourStep } from './onboarding.ts';
 import { hasOpenModal } from '../../../../parts/useModalFocus.ts';
 import { HomeIcon } from './HomeIcons.tsx';
 import './home.css';
@@ -10,14 +10,16 @@ interface CoachProps {
   readonly step: number;
   readonly onNext: () => void;
   readonly onSkip: () => void;
+  /** 안내 장들. 기본은 작업 화면 투어(TOUR), 팀 홈은 첫 방문 2장을 준다. */
+  readonly steps?: readonly TourStep[];
 }
 
 /** The work screen tour: a ring on the [data-tour] target inside the parent element and a note beside it. Render it as the last child of the work body. */
-export function Coach({ step, onNext, onSkip }: CoachProps) {
+export function Coach({ step, onNext, onSkip, steps = TOUR }: CoachProps) {
   useI18n();
   const ref = useRef<HTMLDivElement>(null);
   const [rect, setRect] = useState<Rect | null>(null);
-  const current = TOUR[step];
+  const current = steps[step];
   const key = current?.key;
   const delay = current?.delay ?? 80;
   const skip = useRef(onSkip);
@@ -45,11 +47,11 @@ export function Coach({ step, onNext, onSkip }: CoachProps) {
     return () => { clearTimeout(timer); window.removeEventListener('resize', measure); };
   }, [key, delay]);
   if (!current) return null;
-  const last = step === TOUR.length - 1;
+  const last = step === steps.length - 1;
   return <div ref={ref} className="oc-sv5h-coach" data-studio="coach" data-step={step + 1} data-target={current.key}>
     {rect ? <span className="oc-sv5h-coach__ring" aria-hidden="true" style={{ left: rect.x - 4, top: rect.y - 4, width: rect.w + 8, height: rect.h + 8 }} /> : null}
     <div className="oc-sv5h-coach__tip" role="dialog" aria-labelledby="oc-sv5h-coach-title" data-placed={rect ? true : undefined} style={rect ? tipPlacement(rect, current.side) : undefined}>
-      <span className="oc-sv5h-coach__n">{step + 1} / {TOUR.length}</span>
+      <span className="oc-sv5h-coach__n">{step + 1} / {steps.length}</span>
       <button type="button" className="oc-sv5h-coach__x" data-studio="coach-close" aria-label={t('plugins-studio.close')} title={t('plugins-studio.close')} onClick={onSkip}>
         <HomeIcon name="x" size={14} strokeWidth={1.75} />
       </button>

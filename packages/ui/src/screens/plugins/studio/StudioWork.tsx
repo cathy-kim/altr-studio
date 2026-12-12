@@ -1,4 +1,4 @@
-import type { ChatProviderId, Character, Item, Pack, PackAudioTrack, StudioDrawAspect, StudioEdit, StudioExportFormat, StudioLinkState, StudioShareState, StudioTab } from '@opencharacter/core/studio';
+import type { ChatProviderId, Character, Item, Pack, PackAudioTrack, StudioDrawAspect, StudioEdit, StudioExportFormat, StudioLinkState, StudioShareState, StudioTab, WorkVisibility } from '@opencharacter/core/studio';
 import { detailSections, sectionChipLabel } from '@opencharacter/core/studio';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { t, useI18n } from '../../../i18n/index.ts';
@@ -26,7 +26,11 @@ import { storyLook } from './flow/story-look.ts';
 import type { NodeFieldKey } from './flow/node-form/fields.ts';
 import { Coach } from './home/Coach.tsx';
 import type { Onboarding } from './home/useOnboarding.ts';
-import { InviteModal } from './modals/InviteModal.tsx';
+import { SharePanel } from './modals/SharePanel.tsx';
+import { useTeamWork } from './team/useTeamWork.ts';
+import { useCoedit } from './team/useCoedit.tsx';
+import { LockNotice, PublishRequestBar, ViewOnlyBar } from './team/CoeditNotices.tsx';
+import { WorkspaceActivity } from './team/WorkspaceActivity.tsx';
 import { useWorkPublish, WorkPublishModal } from './modals/WorkPublish.tsx';
 import { PreviewPanel } from './preview/PreviewPanel.tsx';
 import { PreviewTools } from './preview/PreviewTools.tsx';
@@ -42,7 +46,7 @@ import { remoteAssetRef } from './state/remote-asset-ref.ts';
 import { packToFlow, type FlowNode } from './state/flow-graph.ts';
 import { addVersion, chooseVersion, fromSavedLayout, imageKey, toSavedLayout, versionsOf, type DrawableTarget, type FlowView, type ImageTarget, type LayoutState } from './state/layout.ts';
 import { StudioTop, type ExportKind } from './top/StudioTop.tsx';
-import { SaveAlert } from './work/SaveAlert.tsx';
+import { SaveAlert, SavedNotice } from './work/SaveAlert.tsx';
 import { VersionHistory } from './work/VersionHistory.tsx';
 import { WorkShell } from './work/WorkShell.tsx';
 import { WorkRail } from './work/WorkRail.tsx';
@@ -253,6 +257,25 @@ function tourNode(nodes: readonly FlowNode[]): FlowNode | undefined {
   return nodes.find(n => n.kind === 'episode') ?? nodes.find(n => n.kind === 'greeting') ?? nodes[0];
 }
 
+/**
+ * 세계관 노드 폼 감싸개: 폼 안의 포커스·입력을 알린다. AI 요청 칸은 포커스만으로는 잡지 않고(입력하면 고친 내용으로 본다),
+ * 흐름 탭을 벗어나 폼이 사라지면 blur 가 오지 않으므로 사라질 때 포커스가 빠진 것으로 알린다.
+ */
+function LoreFormWatch({ onTouch, children }: { readonly onTouch: (next: { focus?: boolean; dirty?: boolean }) => void; readonly children: ReactNode }) {
+  const touch = useRef(onTouch);
+  touch.current = onTouch;
+  // 세계관 노드는 폼이 떠 있는 동안만 잡는다: 사라질 때는 포커스와 고친 내용 표시를 함께 내려놓는다. AI 요청 칸에 쓰다 만 글은 폼과 함께
+  // 사라지고, 저장에 실패해 남은 고친 내용은 다시 저장할 때 데스크톱 저장 확인이 바뀌는 lore:<id> 를 잠가 확인한다.
+  useEffect(() => () => touch.current({ focus: false, dirty: false }), []);
+  const inAsk = (target: EventTarget | null) => target instanceof Element && target.closest('[data-studio="node-ask"]') !== null;
+  return <div className="oc-sv5__lore-form" data-studio="lore-form"
+    onFocus={event => { if (!inAsk(event.target)) touch.current({ focus: true }); }}
+    // 폼 안에서 칸을 옮길 때는 놓지 않는다. 폼 밖이나 AI 요청 칸으로 가면 포커스가 빠진 것으로 본다.
+    onBlur={event => { const to = event.relatedTarget; if (!event.currentTarget.contains(to as Node | null) || inAsk(to)) touch.current({ focus: false }); }}
+    // AI 요청 칸을 다 지우면 고친 내용이 없는 것으로 본다(빈 칸으로 세계관을 계속 잡지 않게).
+    onInput={event => { const el = event.target; touch.current({ dirty: !(inAsk(el) && el instanceof HTMLInputElement && el.value === '') }); }}>{children}</div>;
+}
+
 function download(name: string, bytes: Uint8Array) {
   const url = URL.createObjectURL(new Blob([bytes.slice().buffer]));
   const link = document.createElement('a');
@@ -357,6 +380,9 @@ function WorkScreen(props: WorkScreenProps) {
   const linkApi = pluginApi?.link;
   const [linkState, setLinkState] = useState<StudioLinkState>();
   const [readOnly, setReadOnly] = useState<string>();
+  // 워크스페이스(팀): 이 작품이 지금 팀의 작품이면 팀·작품 행. 서버가 워크스페이스를 알리지 않으면 null 이라 화면은 그대로다.
+  const workspaceApi = pluginApi?.workspace;
+  const teamWork = useTeamWork(workspaceApi, shareState?.workId);
   useEffect(() => {
     let live = true;
     void share?.state(packId).then(next => { if (live) setShareState(next); }).catch(() => undefined);
@@ -462,10 +488,11 @@ function WorkScreen(props: WorkScreenProps) {
   /** Saves every section that changed between the current pack and next, then shows next. A failure is shown, never thrown. */
   const savePack = useCallback((next: Pack) => saveEdits(packEdits(packRef.current, next), next), [saveEdits]);
   /** Writes change records; answers with each record as it stands (stale when the place was edited since, unapplied when the save failed). */
-  const applyChanges = async (records: readonly ChangeRecord[]): Promise<readonly ChangeRecord[]> => {
+  /** 바뀐 내용을 적용하고 저장한다. saved 는 저장 성공 여부다(전부 낡아 적용할 것이 없어도 저장 실패가 아니다). */
+  const applyChanges = async (records: readonly ChangeRecord[]): Promise<{ readonly records: readonly ChangeRecord[]; readonly saved: boolean }> => {
     const result = applyRecords(packRef.current, records);
-    if (await savePack(result.pack)) return result.records;
-    return records.map(r => ({ ...r, applied: !r.applied }));
+    if (await savePack(result.pack)) return { records: result.records, saved: true };
+    return { records: records.map(r => ({ ...r, applied: !r.applied })), saved: false };
   };
   /** After a failed save: read the saved work again, and put the writer's texts back on top of it when asked. */
   const reload = async (keepMine: boolean) => {
@@ -491,8 +518,7 @@ function WorkScreen(props: WorkScreenProps) {
   // Shared work: someone saved a newer revision first. Getting it keeps this device's content as a backup file first.
   const [pulling, setPulling] = useState(false);
   const [pulled, setPulled] = useState(false);
-  const behind = shareState?.latest !== undefined && shareState.revision !== undefined && shareState.latest > shareState.revision;
-  const pullLatest = async () => {
+  const behind = shareState?.latest !== undefined && shareState.revision !== undefined && shareState.latest > shareState.revision;  const pullLatest = async () => {
     if (!share) return;
     setPulling(true);
     try {
@@ -642,21 +668,27 @@ function WorkScreen(props: WorkScreenProps) {
     return scene?.header || episode?.goal || episode?.title || current.manifest.name;
   };
   /** One request on one node: the chat model changes that node's places only, the form offers keep and undo, the chat keeps a line. */
-  const askNode = async (node: FlowNode, text: string) => {
-    if (!editor?.chat) return;
+  /** 저장까지 됐거나 바꿀 것이 없었으면 true, 바뀐 내용의 저장이 실패했으면 false. */
+  const askNode = async (node: FlowNode, text: string): Promise<boolean> => {
+    if (!editor?.chat) return true;
+    let ok = true;
     setAsking(true);
     try {
       const reply = await editor.chat({ runId: 'node-' + globalThis.crypto.randomUUID(), packId, provider: provider as ChatProviderId,
         input: [text], context: [node.title], plan: false });
       const records = recordsUnder(changeRecords(reply.changes ?? []), nodePlaces(packRef.current, node));
       if (records.length) {
-        const applied = (await applyChanges(records)).filter(r => r.applied);
+        const result = await applyChanges(records);
+        const applied = result.records.filter(r => r.applied);
         if (applied.length) setFresh({ node: node.id, records: applied });
+        // 적용된 것이 없어도(전부 낡음) 저장 실패는 아니다: 저장 성공 여부만 본다.
+        ok = result.saved;
       }
       setNotes(list => [...list, t('plugins-studio.v5DetailRequest', { kind: nodeKind(graph.nodes, node), text })]);
     } finally {
       setAsking(false);
     }
+    return ok;
   };
   const keep = () => setFresh(null);
   const undo = () => { if (fresh) void applyChanges(fresh.records.map(r => ({ ...r, applied: false }))); setFresh(null); };
@@ -667,12 +699,76 @@ function WorkScreen(props: WorkScreenProps) {
   };
 
   const selectedNode = graph.nodes.find(n => n.id === selected) ?? null;
-  const form = selectedNode ? nodeForm(selectedNode) : null;
+  // 같이 고치기(팀 작품): 접속자·노드 위 표시·남이 잡은 노드. 남이 잡은 노드의 폼은 보기만으로 연다.
+  // 세계관 노드는 폼에 포커스가 있거나 고친 내용이 있을 때만 잡는다(고르기만으로 팀 전체의 세계관 저장을 막지 않게).
+  const [loreHold, setLoreHold] = useState<{ readonly node: string; readonly focus: boolean; readonly dirty: boolean }>();
+  useEffect(() => { setLoreHold(undefined); }, [selected]);
+  const loreEditing = Boolean(selected && loreHold?.node === selected && (loreHold.focus || loreHold.dirty));
+  const coedit = useCoedit({ api: workspaceApi, team: teamWork.team, packId, nodes: graph.nodes, selected: selectedNode ?? undefined, editable: !frozen, loreEditing });
+  // 저장 알림은 이 기기가 아직 갖지 않은 리비전일 때만 보인다. 내 계정 id 를 모를 때(노드를 잡지 않은 편집자) 내 저장도
+  // 남의 저장으로 오므로, 이 기기가 마지막으로 받거나 올린 리비전(share.state)과 비교해 이미 가진 것이면 알리지 않는다.
+  const savedNotice = coedit.saved;
+  const dismissSaved = coedit.dismissSaved;
+  const [savedChecked, setSavedChecked] = useState<number>();
+  useEffect(() => {
+    if (!savedNotice) return undefined;
+    const target = savedNotice.revision;
+    if (target === undefined || !share) { setSavedChecked(savedNotice.at); return undefined; }
+    let live = true;
+    void share.state(packId).then(next => {
+      if (!live) return;
+      setShareState(next);
+      if (next.revision !== undefined && next.revision >= target) dismissSaved();
+      else setSavedChecked(savedNotice.at);
+    }, () => { if (live) setSavedChecked(savedNotice.at); });
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [savedNotice, share, packId]);
+  const nodeOwnForm = selectedNode ? nodeForm(selectedNode) : null;
+  const loreId = selectedNode?.kind === 'lore' ? selectedNode.id : undefined;
+  // 고친 내용의 세대: 새로 쓸 때마다 올린다. 앞서 보낸 저장·요청이 늦게 끝나도 그 뒤에 새로 쓴 고친 내용을 지우지 않게 한다.
+  const loreGen = useRef(0);
+  const touchLore = (next: { focus?: boolean; dirty?: boolean }) => {
+    if (!loreId) return;
+    if (next.dirty) loreGen.current += 1;
+    setLoreHold(prev => {
+      const base = prev?.node === loreId ? prev : { node: loreId, focus: false, dirty: false };
+      return { ...base, ...next };
+    });
+  };
+  // 세계관 노드는 저장에 성공하면 고친 내용 표시를 지운다. 실패하면 폼이 떠 있는 동안 잡아 둔다(폼이 사라지면 LoreFormWatch 가 내려놓는다).
+  // gen 은 그 저장·요청을 시작할 때의 세대다. 그 뒤에 새로 고쳤으면 지우지 않는다.
+  const releaseLoreDirty = (id: string, gen: number) => {
+    if (loreGen.current !== gen) return;
+    setLoreHold(prev => prev && prev.node === id ? { ...prev, dirty: false } : prev);
+  };
+  /** 세계관 노드의 저장·요청을 마친 뒤 결과가 성공(ok)일 때만 고친 내용을 지운다. 다른 노드는 그냥 둔다. */
+  const afterLore = (node: FlowNode, done: Promise<boolean | undefined>) => {
+    if (node.kind !== 'lore') { void done.catch(() => undefined); return; }
+    const gen = loreGen.current;
+    // 요청이 던지면(모델 오류) 바뀐 것이 없으므로 내려놓는다. 저장이 실패(false)하면 잡아 둔다.
+    void done.then(ok => { if (ok !== false) releaseLoreDirty(node.id, gen); }, () => releaseLoreDirty(node.id, gen));
+  };
+  const ownForm = loreId && nodeOwnForm
+    ? <LoreFormWatch onTouch={touchLore}>{nodeOwnForm}</LoreFormWatch>
+    : nodeOwnForm;
+  // 남이 잡은 노드의 폼은 읽기만: 입력·보내기는 끄되(disabled) 글은 읽고 고를 수 있게 둔다. AI 요청 칸은 team.css 가 숨긴다.
+  // 팀 작품에서는 fieldset 을 늘 두고 disabled 만 바꾼다: 잠금이 생기거나 풀려도 폼이 다시 그려지지 않아 쓰던 칸의 포커스·임시 글이 남는다.
+  // 팀 정보가 늦게 와도(coedit.on 이 나중에 켜져도) 다시 그리지 않게, 접속 표시를 보낼 수 있는 앱이면 처음부터 fieldset 을 둔다.
+  const form = ownForm && (coedit.on || workspaceApi?.onPresence)
+    ? <fieldset disabled={Boolean(coedit.lockedName)} className="oc-sv5__ro" {...(coedit.lockedName ? { 'data-studio': 'peer-lock' } : {})}>{ownForm}</fieldset>
+    : ownForm;
+  // 팀 작품에서 대화가 작품을 바꾸므로 보기 권한이거나 고른 노드를 남이 잡고 있으면 보내기를 막고 이유를 입력칸에 보인다.
+  // 팀과 무관한 읽기 전용(플래그 꺼짐·받은 작품)은 예전 그대로 둔다.
+  const chatHold = creation.making ? t('plugins-studio.v5MakeHold')
+    : readOnly && coedit.on ? t('studio-team.viewOnlyChat')
+      : coedit.lockedName ? t('studio-team.lockedChat', { name: coedit.lockedName }) : undefined;
   function nodeForm(node: FlowNode) {
     const isFresh = fresh?.node === node.id;
     if (graph.kind === 'chat') {
-      return <CharChatForm pack={pack} node={node} image={url} onPack={next => { void savePack(next); }} tour={node.id === tour?.id}
-        onAsk={text => { void askNode(node, text); }} model={model} busy={asking} fresh={isFresh} onKeep={keep} onUndo={undo} />;
+      return <CharChatForm pack={pack} node={node} image={url} onPack={next => { afterLore(node, savePack(next)); }} tour={node.id === tour?.id}
+        // AI 요청은 보낸 순간 쓰던 글이 빈다. 바뀐 내용의 저장이 성공하면(또는 바뀐 것이 없으면) 고친 내용 표시를 지운다.
+        onAsk={text => { afterLore(node, askNode(node, text)); }} model={model} busy={asking} fresh={isFresh} onKeep={keep} onUndo={undo} />;
     }
     const episodeId = node.ref.type === 'episode' ? node.ref.id : null;
     const target: ImageTarget | null = episodeId ? { kind: 'scene', id: episodeId } : null;
@@ -682,8 +778,12 @@ function WorkScreen(props: WorkScreenProps) {
       {...(target ? { onVersion: (index: number) => pickVersion(target, index) } : {})}
       {...(editor?.draw && episodeId && target ? { onRedraw: () => { void drawPicture(node.id, episodePrompt(episodeId), target, episodeLook(episodeId)); } } : {})}
       drawing={drawing.has(node.id)} {...(drawErrors[node.id] ? { drawError: drawErrors[node.id] } : {})}
-      onField={(key: NodeFieldKey, value: string) => { const next = setNodeField(packRef.current, node, key, value); if (next) void savePack(next); }}
-      onAsk={text => { void askNode(node, text); }} onKeep={keep} onUndo={undo} />;
+      onField={(key: NodeFieldKey, value: string) => {
+        const next = setNodeField(packRef.current, node, key, value);
+        if (!next) return;
+        afterLore(node, savePack(next));
+      }}
+      onAsk={text => { afterLore(node, askNode(node, text)); }} onKeep={keep} onUndo={undo} />;
   }
   const look = useMemo(() => graph.kind === 'chat' ? charchatLook(pack, url) : storyLook(pack, url, () => undefined), [graph.kind, pack, url]);
 
@@ -714,7 +814,7 @@ function WorkScreen(props: WorkScreenProps) {
     const answers = reply.questions?.length ? await io.ask(chatQuestions(reply.questions, approve.count, approve.credits)) : null;
     if (reply.approve && await io.approve(reply.approve) === 'deny') return { answer: t('plugins-studio.v5DeniedAnswer') };
     const changes = changeRecords(reply.changes ?? []);
-    const records = changes.length ? await applyChanges(changes) : [];
+    const records = changes.length ? (await applyChanges(changes)).records : [];
     // Pictures: what the runner drew, and a redraw of the focused episode when the writer chose it.
     const drawn = [...(reply.images ?? [])];
     if (answers?.includes(t('plugins-studio.v5QRedrawYes')) && editor.draw) {
@@ -903,6 +1003,11 @@ function WorkScreen(props: WorkScreenProps) {
     setRole: (kind: 'member' | 'invite', id: string, role: 'edit' | 'view') => share.setRole(packId, kind, id, role),
     revoke: (kind: 'member' | 'invite', id: string) => share.revoke(packId, kind, id),
   } : undefined;
+  // 팀 작품이면 공유 패널의 공개 범위 사다리(비공개·팀)를 켠다. 바꾸기는 소유자·팀 관리자(work.manage)만.
+  const visibilityShare = workspaceApi && teamWork.team ? {
+    value: teamWork.team.work.visibility, teamName: teamWork.team.workspace.name, canManage: teamWork.team.work.manage, link: teamWork.team.work.link,
+    onChange: async (next: WorkVisibility) => { await workspaceApi.setVisibility(teamWork.team!.work.workId, next); teamWork.reload(); },
+  } : undefined;
   // View access: the chat, the node and canvas forms and the docs are off; the graph, canvas and preview stay readable.
   const locked = (node: ReactNode) => readOnly ? <fieldset disabled className="oc-sv5__ro" data-studio="view-only-lock">{node}</fieldset> : node;
   // 만드는 중에는 편집 칸만 잠근다: 대화 칸은 만들기 카드(제작 설정·다시 시도)를 눌러야 한다.
@@ -920,13 +1025,15 @@ function WorkScreen(props: WorkScreenProps) {
     <div className="oc-sv5-main">
     <input ref={fileRef} type="file" accept={ATTACH_ACCEPT} hidden data-studio="attach-input"
       onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; if (file) void importFile(file).catch(cause => setNotes(list => [...list, t('plugins-studio.v5AttachFailed', { name: file.name, reason: errorText(cause) })])); }} />
-    <StudioTop title={pack.manifest.name} kind={kindLabel} published={publish.live} people={people} {...(shared ? { publishLocked: t('plugins-studio.v5PublishOwnerOnly') } : {})} {...(publish.link ? { previewLink: publish.link } : {})}
+    <StudioTop title={pack.manifest.name} kind={kindLabel} published={publish.live} people={coedit.people ?? people} {...(shared ? { publishLocked: t('plugins-studio.v5PublishOwnerOnly') } : {})} {...(publish.link ? { previewLink: publish.link } : {})}
       onInvite={() => { setModal('invite'); void share?.state(packId).then(setShareState).catch(() => undefined); void linkApi?.state(packId).then(setLinkState).catch(() => undefined); }} onPublish={() => setModal('publish')} onExport={exportFile} onCopyLink={copy} saveFailed={saveIssue !== null}
       {...(narrow ? {} : { works: { current: packId, recent: props.works ?? [], onOpen: id => props.onOpenWork?.(id), onAll: () => props.onNav('works') } })}
       {...(!narrow && history ? { history } : {})} {...(worldLink ? { onWorldGame: openWorldGame } : {})} />
-    {readOnly ? <p className="oc-sv5__ro-note" role="note" data-studio="view-only">{t('plugins-studio.v5ViewOnlyBanner')}</p> : null}
+    {readOnly && coedit.on ? <ViewOnlyBar coedit={coedit} reason={t('plugins-studio.v5ViewOnlyBanner')} /> : null}
+    {!readOnly && coedit.on && teamWork.team?.work.access === 'edit' ? <PublishRequestBar coedit={coedit} /> : null}
+    {readOnly && !coedit.on ? <p className="oc-sv5__ro-note" role="note" data-studio="view-only">{t('plugins-studio.v5ViewOnlyBanner')}</p> : null}
     {!readOnly && creation.making ? <p className="oc-sv5__ro-note" role="note" data-studio="making-lock">{t('plugins-studio.v5MakeHold')}</p> : null}
-    {behind ? <div className="oc-sv5__ro-note oc-sv5__pull-note" role="status" data-studio="share-behind">
+    {behind && !coedit.saved ? <div className="oc-sv5__ro-note oc-sv5__pull-note" role="status" data-studio="share-behind">
       <span>{t('plugins-studio.v5PullLatestNote')}</span>
       <span className="oc-sv5-savealert__acts">
         <button type="button" data-studio="share-pull" disabled={pulling} onClick={() => { void pullLatest(); }}>{t('plugins-studio.v5PullLatest')}</button>
@@ -935,19 +1042,27 @@ function WorkScreen(props: WorkScreenProps) {
     {pulled && !behind ? <p className="oc-sv5__ro-note" role="status" data-studio="share-pulled">{t('plugins-studio.v5PulledLatest')}</p> : null}
     {saveIssue ? <SaveAlert message={saveIssue.message} conflict={saveIssue.conflict} busy={mending}
       onRetry={() => { void retry(); }} onReloadKeep={() => { void reload(true); }} onReload={() => { void reload(false); }} /> : null}
+    {coedit.saved && savedChecked === coedit.saved.at && !saveIssue ? <SavedNotice name={coedit.saved.name} busy={pulling}
+      onShow={coedit.saved.node ? () => { select(coedit.saved!.node!); setFocus({ panel: 'flow', at: Date.now() }); } : undefined}
+      onOpen={() => { coedit.dismissSaved(); void pullLatest(); }} onClose={coedit.dismissSaved} /> : null}
+    {coedit.on ? <LockNotice key={selectedNode?.id ?? ''} coedit={coedit} onOpen={id => { select(id); setFocus({ panel: 'flow', at: Date.now() }); }} /> : null}
     <WorkShell thread={pack.manifest.name} focus={focus}
       {...(panel || hasWorld(pack) ? { initialTabs: worldTabs(pack, panel) } : {})}
-      chat={locked(<StudioChat key={threadId} thread={pack.manifest.name} run={run} usage={usage} onApplyChanges={applyChanges} context={chips} seed={seed}
+      chat={locked(<StudioChat key={threadId} thread={pack.manifest.name} run={run} usage={usage} onApplyChanges={async changes => (await applyChanges(changes)).records} context={chips} seed={seed}
         onDropContext={dropChip} mentions={mentionNames(pack)}
         history={threadSummaries(threads, threadId, Date.now())} onOpenThread={id => openThread(id)} onNewChat={() => openThread(newThreadId())}
         onFork={turnId => openThread(newThreadId(), forkTurns(turnsRef.current, turnId))} onSnapshot={keepThread}
         notes={notes} outbox={outbox} onCommand={onCommand} {...(pickFile ? { onAttach: pickFile } : {})}
-        lead={creation.card} {...(creation.making ? { hold: t('plugins-studio.v5MakeHold') } : {})}
+        lead={creation.card} {...(chatHold ? { hold: chatHold } : {})}
         providers={providers} provider={provider} onProvider={onProvider} />)}
       panels={{
         flow: <FlowBoard graph={graph} layout={layout} onLayout={saveLayout} selected={selected} onSelect={select} {...(frozen ? {} : { onAppend: append })}
-          tour={tour?.id ?? null} form={frozen ? null : form} look={look} onFit={fitFlow} />,
-        world: <WorldPanel pack={pack} assetUrl={url} {...(frozen ? {} : { onSave: savePack })} {...(worldLink ? { game: worldLink } : {})} />,
+          tour={tour?.id ?? null} form={frozen ? null : form} look={look} onFit={fitFlow} {...(coedit.on ? { peers: coedit.marks } : {})} />,
+        world: <>
+          {coedit.loreLockedBy !== undefined ? <p className="oc-sv5__ro-note" role="status" data-studio="lore-lock-note">
+            {t('studio-team.loreLocked', { name: coedit.loreLockedBy || t('studio-team.anotherMember') })}</p> : null}
+          <WorldPanel pack={pack} assetUrl={url} {...(frozen ? {} : { onSave: savePack })} {...(worldLink ? { game: worldLink } : {})} />
+        </>,
         canvas: <CanvasBoard items={canvasItems} layout={layout} onLayout={saveLayout} {...(frozen ? {} : { form: canvasForm })} {...(pickFile && !frozen ? { onAddAsset: pickFile } : {})} />,
         preview: <PreviewPanel preview={preview} assetUrl={url} />,
         assets: <AssetsPanel {...(expressions ? { expressions } : {})} images={assets.map(path => ({ id: path, src: url(path) }))} />,
@@ -961,8 +1076,10 @@ function WorkScreen(props: WorkScreenProps) {
       }}
       tools={{ flow: <FlowTools layout={layout} onLayout={saveLayout} />, preview: <PreviewTools preview={preview} /> }}
       {...(narrow && history ? { extra: history } : {})}
+      {...(coedit.on && teamWork.team ? { activity: <WorkspaceActivity items={coedit.activity} titles={new Map([[teamWork.team.work.workId, pack.manifest.name]])} />, onActivity: coedit.loadActivity } : {})}
       overlay={step !== null ? <Coach step={step} onNext={() => dispatch({ type: 'tour-next' })} onSkip={() => dispatch({ type: 'tour-end' })} /> : null} />
-    {modal === 'invite' ? <InviteModal me={me} {...(publish.link ? { previewLink: publish.link } : {})} {...(inviteShare ? { share: inviteShare } : {})} {...(linkShare ? { link: linkShare } : {})} onCopyLink={copy} onClose={() => setModal(null)} /> : null}
+    {modal === 'invite' ? <SharePanel me={me} {...(publish.link ? { previewLink: publish.link } : {})} {...(inviteShare ? { share: inviteShare } : {})} {...(linkShare ? { link: linkShare } : {})}
+      {...(visibilityShare ? { visibility: visibilityShare } : {})} linkOn={Boolean(linkState?.enabled)} onCopyLink={copy} onClose={() => setModal(null)} /> : null}
     {modal === 'publish' ? <WorkPublishModal pack={pack} publish={publish} {...(pack.manifest.cover ? { cover: url(pack.manifest.cover) } : {})}
       previewed={preview.played} onOpenPreview={() => { setModal(null); setFocus({ panel: 'preview', at: Date.now() }); }} onCopyLink={copy} onInvite={() => setModal('invite')} onClose={() => setModal(null)}
       onPackSaved={next => { packRef.current = next; onPack(next); }} /> : null}

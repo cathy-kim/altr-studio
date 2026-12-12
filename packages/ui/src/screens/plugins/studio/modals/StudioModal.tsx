@@ -25,7 +25,7 @@ export function StudioModal({ title, name, wide = false, onClose, children }: St
   const floating = useFloatingPanel({ open: true });
   useModalFocus(true, floating.panelRef, onClose);
   return <div className="oc-sv5m-scrim" onPointerDown={e => { if (e.target === e.currentTarget) onClose(); }}>
-    <div ref={floating.panelRef} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} className="oc-sv5m" data-wide={wide || undefined} data-studio={name}
+    <div ref={floating.panelRef} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} className="oc-sv5m" data-ui="studio.modal" data-wide={wide || undefined} data-studio={name}
       style={floating.style}>
       <div className="oc-sv5m__head" {...floating.handleProps} aria-labelledby={titleId} aria-describedby={hintId}>
         <h2 id={titleId}>{title}</h2>

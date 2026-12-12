@@ -15,6 +15,13 @@ const KILL_GRACE_MS = 2000;
 /** signal.abort(IMMEDIATE_STOP) 로 끊으면 유예 없이 바로 SIGKILL 한다(앱 종료 경로). */
 export const IMMEDIATE_STOP = 'immediate';
 const LOGIN_SENTENCE = 'Reply with the single word ok.';
+/**
+ * Google 이 개인 계정(oauth-personal)의 Gemini CLI 사용을 끝냈을 때 CLI 가 내는 문구(2026-12-11 실측, CLI 0.71.1):
+ * "This client is no longer supported for Gemini Code Assist for individuals ... migrate to Antigravity".
+ */
+export const GEMINI_CLI_DISCONTINUED = /no longer supported for Gemini Code Assist|migrate to Antigravity/i;
+/** 임시 폴더에서 띄우므로 폴더 신뢰 확인을 건너뛰게 한다. 없으면 CLI 0.71 은 "not running in a trusted directory" 로 멈춘다. */
+export const GEMINI_CLI_TRUST_ENV = { GEMINI_CLI_TRUST_WORKSPACE: 'true' } as const;
 
 /** 앱이 만드는 Gemini CLI 홈. 사용자의 기본 로그인(~/.gemini)과 섞이지 않는다. CLI 는 GEMINI_CLI_HOME 아래 .gemini 를 쓴다. */
 export function geminiAppHome(home: string): string {
@@ -68,7 +75,7 @@ export async function loginGemini(options: {
   const canceled = (): ConnectorError => new ConnectorError('aborted', nodeMessages('signInCanceled'));
   if (signal?.aborted) throw canceled();
   await selectOauth(options.appHome);
-  const env = { ...cliEnv(), GEMINI_CLI_HOME: options.appHome };
+  const env = { ...cliEnv(), ...GEMINI_CLI_TRUST_ENV, GEMINI_CLI_HOME: options.appHome };
   // 로그인용 짧은 요청도 도구·확장·MCP 를 못 쓰게 가둔 임시 폴더에서 돌린다(커넥터와 같은 정책).
   const cwd = await mkdtemp(join(tmpdir(), 'oc-gemini-login-'));
   try {
@@ -119,9 +126,10 @@ async function runLogin(
   const watch = async (stream: AsyncIterable<string | Uint8Array>): Promise<void> => {
     const decoder = new TextDecoder();
     for await (const chunk of stream) {
-      if (answered || output.length >= OUTPUT_LIMIT) continue;
+      if (output.length >= OUTPUT_LIMIT) continue;
+      // 답한 뒤에도 모은다: 로그인 뒤 요청이 서비스 종료로 거절됐는지 봐야 한다.
       output = (output + (typeof chunk === 'string' ? chunk : decoder.decode(chunk, { stream: true }))).slice(0, OUTPUT_LIMIT);
-      if (OPEN_PROMPT.test(output)) {
+      if (!answered && OPEN_PROMPT.test(output)) {
         answered = true;
         running.stdin.end('y\n');
       }
@@ -134,6 +142,11 @@ async function runLogin(
     finished.catch(() => undefined);
     await Promise.race([finished, stoppedSignal]);
     if (stopped) throw stopped;
+    // Google 이 이 계정 종류를 끊었으면 자격이 생겨도 쓸 수 없다. 남은 앱 자격은 지우고 API 키 연결을 안내한다.
+    if (GEMINI_CLI_DISCONTINUED.test(output)) {
+      await logoutGemini(options.appHome);
+      throw new ConnectorError('auth', nodeMessages('geminiCliPersonalSignInEnded'));
+    }
     // 자격 파일이 생겼으면 성공이다. 뒤따르는 짧은 요청이 실패해 종료 코드가 0 이 아니어도 로그인은 된 것이다.
     if (!await hasGeminiAppLogin(options.appHome)) throw new ConnectorError('auth', nodeMessages('geminiSignInFailed'));
   } catch (error) {

@@ -49,6 +49,8 @@ export default {
   chatgptSignInCodeNotFoundTryAgain: "ChatGPT 로그인 코드를 찾을 수 없습니다. 다시 시도하세요",
   chatgptDeviceSignInDidNotFinishHttp: "ChatGPT 디바이스 로그인이 완료되지 않았습니다 (HTTP {status})",
   chatgptSignInWasDeniedHttp: "ChatGPT 로그인이 거부되었습니다 (HTTP {status})",
+  chatgptAgentSignInResponseInvalid: "ChatGPT 로그인 응답을 확인하지 못했습니다. 다시 시도하세요",
+  chatgptAgentGrantMissingApiAccess: "ChatGPT 로그인에서 API 사용 권한을 받지 못했습니다. 다시 연결하세요",
   yourChatgptConnectionExpired: "ChatGPT 연결이 만료되었습니다",
   couldNotRefreshYourChatgptConnectionHttp: "ChatGPT 연결을 갱신하지 못했습니다 (HTTP {status})",
   couldNotStartSignInHttp: "로그인을 시작하지 못했습니다 (HTTP {status})",

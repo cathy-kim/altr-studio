@@ -84,3 +84,12 @@
 .oc-sv5__ro { display: contents; }
 .oc-sv5__ro-note { margin: 0; padding: 6px 16px; background: var(--oc-studio-s10); color: var(--oc-studio-text); font-size: var(--oc-studio-type-body); }
 .oc-sv5__pull-note { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+/* 팀 작품의 대화 칸: 대화·활동 탭(WorkShell ChatTabs). 숨긴 칸은 그리지 않는다. */
+.oc-sv5-chattabs { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.oc-sv5-chattabs__list { display: flex; flex: none; gap: 16px; padding: 10px 14px 0; border-bottom: 1px solid var(--oc-studio-line); }
+.oc-sv5-chattabs__list button { padding: 0 0 8px; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--oc-studio-text-3); font: inherit; font-size: var(--oc-studio-type-body); cursor: pointer; }
+.oc-sv5-chattabs__list button[aria-selected=true] { color: var(--oc-studio-text); font-weight: var(--oc-weight-semibold); border-bottom-color: var(--oc-studio-accent); }
+.oc-sv5-chattabs__body { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.oc-sv5-chattabs__body[hidden] { display: none; }
+.oc-sv5-chattabs__activity { padding: 12px 14px; overflow-y: auto; }

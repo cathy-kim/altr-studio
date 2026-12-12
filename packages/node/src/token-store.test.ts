@@ -16,6 +16,20 @@ describe('fileTokenStore', () => {
     await store.save('chatgpt', { accessToken: 'A', refreshToken: 'R', expiresAt: 5, accountId: 'acc' });
     expect(await store.load('chatgpt')).toEqual({ accessToken: 'A', refreshToken: 'R', expiresAt: 5, accountId: 'acc' });
   });
+  test('an agent sign-in client id survives a save and load', async () => {
+    const path = await tempPath();
+    await fileTokenStore(path).save('chatgpt', { accessToken: 'A', refreshToken: 'R', expiresAt: 5, clientId: 'issued-1' });
+    expect(await fileTokenStore(path).load('chatgpt')).toEqual({ accessToken: 'A', refreshToken: 'R', expiresAt: 5, clientId: 'issued-1' });
+  });
+  test('a blank client id is stored and loaded as absent', async () => {
+    const path = await tempPath();
+    await fileTokenStore(path).save('chatgpt', { accessToken: 'A', clientId: '  ' });
+    expect(JSON.parse(await readFile(path, 'utf8')).chatgpt).toEqual({ accessToken: 'A' });
+    await writeFile(path, JSON.stringify({ chatgpt: { accessToken: 'A', clientId: ' ' } }));
+    expect(await fileTokenStore(path).load('chatgpt')).toEqual({ accessToken: 'A' });
+    await fileTokenStore(path).save('chatgpt', { accessToken: 'A', clientId: ' issued-1 ' });
+    expect(await fileTokenStore(path).load('chatgpt')).toEqual({ accessToken: 'A', clientId: 'issued-1' });
+  });
   test('the file is readable only by its owner', async () => {
     const path = await tempPath();
     await fileTokenStore(path).save('grok', { accessToken: 'A' });

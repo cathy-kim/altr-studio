@@ -22,9 +22,12 @@ const hash = checked.ok ? await worldHash(checked.world) : null;
 
 ## 설치
 
-npm 에는 아직 내지 않는다(준비 중). 배포를 따로 승인받기 전까지 공개 리포에서도 `private: true` 로 남는다.
-빌드와 꾸러미 준비는 되어 있다: `pnpm run build` 가 `dist`(ESM `.js`·`.d.ts`)를 만들고, 꾸러미에는 `dist`·`LICENSE`·`NOTICE`·`README.md` 만 들어간다.
-배포를 열 때는 package.json 의 `publishConfig` 에 `"access": "public"` 을 넣는다(그러면 공개 리포로 내보낼 때 `private` 이 빠지고 `packages:check` 대상이 된다).
+```bash
+npm install @brnd-corp/altr-world-format
+```
+
+ESM 전용이고 Node 22 이상이다. 꾸러미에는 `dist`(빌드한 `.js`·`.d.ts`)와 `LICENSE`·`NOTICE`·`README.md` 만 들어 있다.
+원본 리포에서는 `private: true` 로 실수 배포를 막고, 공개 리포로 내보낼 때만 그 표식을 지운다(`publishConfig.access: public`). 배포는 `pnpm publish` 로만 한다.
 
 ## 문구
 

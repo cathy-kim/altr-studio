@@ -1,4 +1,5 @@
 export default {
+  geminiCliPersonalSignInEnded: "Google 이 Gemini CLI 개인 계정 로그인을 종료했습니다. Gemini AI Studio API 키로 연결하세요.",
   missingBuiltInSkillTranslation: "내장 스킬 번역 누락: {id}",
   characterCardImportUnavailable: "이 빌드는 캐릭터 카드를 가져오지 않습니다. 팩 폴더나 .ocpack 을 고르세요",
   cancelledRequest: "요청을 취소했습니다",
@@ -177,7 +178,7 @@ export default {
   loreWhenAKeyAppearsInChatTheModel: "# 로어 항목. keys 의 낱말이 대화에 나오면 content 가 모델에게 들어간다. 키는 대화에 실제로 나올 낱말로.",
   place: "{M}장소",
   whatTheModelShouldKnowAboutThisPlaceOr: "{M} 이 장소나 세계에 대해 모델이 알아야 할 것",
-  createAPackReplaceEachExampleMarkedWithYour: "# 팩 만들기\n\n이 폴더는 ALTR Studio 팩이다. {M} 표시가 붙은 예시 값을 내 글로 바꾼다.\n\n- `pack.json`: 이름·등급·가격·라이선스. 게시하려면 `creator` 와 표지(`cover`, assets/ 안 3:4 그림)가 필요하다.\n- `character.yaml`: 인물. 각 필드 위 주석을 본다.\n- `lorebook/`: 세계 설정. `story/episodes.yaml`: 이야기형의 흐름.\n- `assets/`: 그림(png·jpg·webp, 한 장 5MB 이하).\n\n검사: `occ validate .` · 미리 대화: `occ preview . --provider claude` · 묶기: `occ pack .`\n\n이 README 는 `.ocpack` 에 들어가지 않는다.\n",
+  createAPackReplaceEachExampleMarkedWithYour: "# 팩 만들기\n\n이 폴더는 ALTR Studio 팩이다. {M} 표시가 붙은 예시 값을 내 글로 바꾼다.\n\n- `pack.json`: 이름·등급·가격·라이선스. 게시하려면 `creator` 와 표지(`cover`, assets/ 안 3:4 그림)가 필요하다.\n- `character.yaml`: 인물. 각 필드 위 주석을 본다.\n- `lorebook/`: 세계 설정. `story/episodes.yaml`: 이야기형의 흐름.\n- `assets/`: 그림(png·jpg·webp, 한 장 5MB 이하).\n\n검사: `openip validate .` · 미리 대화: `openip preview . --provider claude` · 묶기: `openip pack .`\n\n이 README 는 `.ocpack` 에 들어가지 않는다.\n",
   invalidIdUse263LowercaseLettersDigitsOr: "id 형식이 아닙니다(소문자·숫자·하이픈 2~63자): {id}",
   nameIsRequired: "이름이 비었습니다",
   folderIsNotEmpty: "폴더가 비어 있지 않습니다: {dir}",

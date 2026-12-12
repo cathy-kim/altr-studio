@@ -30,7 +30,7 @@ describe('scaffoldPack', () => {
     expect(pack.manifest.recommendedProviders).toEqual(['chatgpt', 'grok', 'claude']);
     expect(warnings.some((w) => w.message.includes(PLACEHOLDER_MARK))).toBe(true);
     expect((await stat(join(dir, 'assets'))).isDirectory()).toBe(true);
-    expect(await readFile(join(dir, 'README.md'), 'utf8')).toContain('occ validate');
+    expect(await readFile(join(dir, 'README.md'), 'utf8')).toContain('openip validate');
     expect(await readFile(join(dir, 'lorebook', 'world.yaml'), 'utf8')).toContain('keys');
     await expect(stat(join(dir, 'story', 'episodes.yaml'))).rejects.toThrow();
   });

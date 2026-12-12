@@ -14,6 +14,8 @@
   --color-scrim: #111111;
   /* QR 바탕: 테마와 상관없이 밝아야 휴대폰 카메라가 읽는다(모듈은 scrim). */
   --color-qr-paper: #FFFFFF;
+  /* 개발자 모드 피드백 캡처의 고른 요소 표시(자홍). 테마와 상관없이 눈에 띄고, 저장한 스크린샷에 그리는 표시와 같은 색이다. */
+  --color-dev-marker: #FF00FF;
   --color-text: var(--oc-text);
   --color-text-2: var(--oc-text-2);
   --color-text-3: var(--oc-text-3);

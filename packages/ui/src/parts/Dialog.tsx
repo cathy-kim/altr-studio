@@ -29,7 +29,7 @@ export function Dialog({ open, title, onClose, description, actions, children }:
   return (
     <div className="fixed inset-0 z-(--oc-z-modal) grid place-items-center p-4">
       <button type="button" aria-label={t('screenShell.close')} tabIndex={-1} className="absolute inset-0 h-full w-full bg-scrim/40" onClick={onClose} />
-      <div ref={floating.panelRef} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} data-floating=""
+      <div ref={floating.panelRef} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} data-floating="" data-ui="dialog"
         style={floating.style}
         className="relative flex max-h-[min(85vh,calc(100vh-2rem))] w-full max-w-[420px] flex-col rounded-lg border border-line bg-bg text-text">
         <div {...floating.handleProps} aria-labelledby={titleId} aria-describedby={hintId} data-dialog-title=""

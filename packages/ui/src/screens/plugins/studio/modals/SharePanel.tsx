@@ -1,11 +1,15 @@
-import { useId, useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import type { StudioShareState, WorkShareRole } from '@opencharacter/core/studio';
 import { t, useI18n } from '../../../../i18n/index.ts';
 import { errorText } from '../../../../labels.ts';
 import type { Participant } from '../top/StudioTop.tsx';
 import { TopIcon } from '../top/TopIcons.tsx';
+import { useMobileViewport } from '../../../../layout/mobile-viewport.ts';
+import { Sheet } from '../../../../parts/Sheet.tsx';
+import { EmailChips, looksLikeEmail, splitEmails } from './EmailChips.tsx';
 import { ShareLinkSection, type LinkShare } from './ShareLinkSection.tsx';
 import { StudioModal } from './StudioModal.tsx';
+import { VisibilityPicker, type VisibilityShare } from './VisibilityPicker.tsx';
 
 /** The work-share calls the modal needs. Each returns the new share state of the work. */
 export interface InviteShare {
@@ -17,7 +21,7 @@ export interface InviteShare {
   onState(state: StudioShareState): void;
 }
 
-interface InviteModalProps {
+interface SharePanelProps {
   /** The signed-in owner. */
   readonly me: Participant;
   /** Set only for a work published as unlisted or public. */
@@ -26,6 +30,10 @@ interface InviteModalProps {
   readonly share?: InviteShare;
   /** Present for the owner when the server announces view-only links; adds the "view-only link" section. */
   readonly link?: LinkShare;
+  /** 팀 작품일 때 공개 범위(비공개·팀). 없으면(워크스페이스 꺼짐·개인 작품) 예전처럼 링크 칸만 둔다. */
+  readonly visibility?: VisibilityShare;
+  /** 서버가 보기 전용 링크를 알리는지. 꺼져 있으면 사다리에 링크 칸을 두지 않는다. */
+  readonly linkOn?: boolean;
   readonly onCopyLink: (link: string) => void | Promise<void>;
   readonly onClose: () => void;
 }
@@ -33,15 +41,19 @@ interface InviteModalProps {
 const roleLabel = (role: WorkShareRole) => t(role === 'edit' ? 'plugins-studio.v5RoleEdit' : 'plugins-studio.v5RoleView');
 
 /**
- * Invite people to the work. When the server announces sharing the owner invites by email with an edit or view
- * role, changes roles and removes people or pending invites; other members see the list only. Without it the email
- * row is disabled and marked as coming soon, and the only action is copying the preview link.
+ * 공유 패널: 초대 줄(이메일 칩·역할) → 접근 권한이 있는 사람 → 공개 범위 사다리(비공개·팀·링크) → 미리보기 링크.
+ * 서버가 공유를 알리면 소유자는 이메일로 초대하고 역할을 바꾸고 사람·초대를 뺀다. 다른 사람은 목록만 본다.
+ * 공유가 꺼져 있으면 이메일 줄은 꺼진 채 "준비 중" 으로 두고 미리보기 링크 복사만 한다. 900 미만은 바텀 시트로 연다.
  */
-export function InviteModal({ me, previewLink, share, link, onCopyLink, onClose }: InviteModalProps) {
+export function SharePanel({ me, previewLink, share, link, visibility, linkOn = Boolean(link), onCopyLink, onClose }: SharePanelProps) {
   useI18n();
   const soonId = useId();
   const [note, setNote] = useState<string>();
-  const [email, setEmail] = useState('');
+  const [emails, setEmails] = useState<string[]>([]);
+  const [draft, setDraft] = useState('');
+  // 보낼 주소: 칩과 아직 칩이 되지 않은 입력(입력하고 바로 초대를 누른 경우).
+  const pending = [...emails, ...splitEmails(draft).filter(address => !emails.includes(address))];
+  const ready = pending.length > 0 && pending.every(looksLikeEmail);
   const [role, setRole] = useState<WorkShareRole>('edit');
   const [busy, setBusy] = useState(false);
   const on = share?.state.enabled === true;
@@ -67,21 +79,33 @@ export function InviteModal({ me, previewLink, share, link, onCopyLink, onClose 
   };
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    const address = email.trim();
-    if (!share || !address) return;
-    void act(() => share.invite(address, role), t('plugins-studio.v5InviteSent', { email: address })).then(() => setEmail(''));
+    if (!share || !ready) return;
+    const list = pending;
+    setDraft('');
+    // 서버는 한 번에 한 주소를 받는다. 차례로 보내고, 실패하면 거기서 멈춰 보낸 주소만 칩에서 뺀다.
+    let sent = 0;
+    void act(async () => {
+      let state = share.state;
+      try {
+        for (const address of list) { state = await share.invite(address, role); sent += 1; }
+      } finally {
+        setEmails(list.slice(sent));
+        // 중간에 실패해도 이미 보낸 초대는 목록·위쪽 얼굴에 보이게 마지막 상태를 넘긴다.
+        if (sent > 0 && sent < list.length) share.onState(state);
+      }
+      return state;
+    }, list.length === 1 ? t('plugins-studio.v5InviteSent', { email: list[0]! }) : t('studio-team.invitesSent', { count: list.length }));
   };
   const members = on ? share.state.members ?? [] : [];
-  return <StudioModal title={t('plugins-studio.v5InviteTitle')} name="invite-modal" onClose={onClose}>
+  const body = <>
     {owner ? <form className="oc-sv5m__row" data-studio="invite-email" onSubmit={submit}>
-      <input className="oc-sv5m__field" type="email" required value={email} onChange={e => setEmail(e.target.value)} disabled={busy}
-        placeholder={t('plugins-studio.v5InvitePlaceholder')} aria-label={t('plugins-studio.v5InvitePlaceholder')} />
+      <div className="oc-sv5m__chipsbox"><EmailChips value={emails} onChange={setEmails} draft={draft} onDraft={setDraft} label={t('plugins-studio.v5InvitePlaceholder')} disabled={busy} /></div>
       <select className="oc-sv5m__btn" data-studio="invite-role" value={role} aria-label={t('plugins-studio.v5RoleSelect')}
         onChange={e => setRole(e.target.value === 'view' ? 'view' : 'edit')} disabled={busy}>
         <option value="edit">{roleLabel('edit')}</option>
         <option value="view">{roleLabel('view')}</option>
       </select>
-      <button type="submit" className="oc-sv5m__go" data-studio="invite-send" disabled={busy || !email.trim()}>{t('plugins-studio.v5Invite')}</button>
+      <button type="submit" className="oc-sv5m__go" data-studio="invite-send" disabled={busy || !ready}>{t('plugins-studio.v5Invite')}</button>
     </form> : null}
     {!on ? <>
       <div className="oc-sv5m__row" data-studio="invite-email" data-off="">
@@ -117,7 +141,16 @@ export function InviteModal({ me, previewLink, share, link, onCopyLink, onClose 
       <span>{t('plugins-studio.v5LinkPreviewOnly')}</span>
       <button type="button" className="oc-sv5m__act" data-studio="invite-copy-link" disabled={!previewLink} onClick={() => { void copy(); }}>{t('plugins-studio.v5CopyLink')}</button>
     </div>
-    {link ? <ShareLinkSection link={link} onCopyLink={onCopyLink} /> : null}
+    {visibility ? <VisibilityPicker visibility={visibility} linkOn={linkOn} {...(link ? { link } : {})} onCopyLink={onCopyLink} />
+      : link ? <ShareLinkSection link={link} onCopyLink={onCopyLink} /> : null}
     {note ? <p className="oc-sv5m__note" role="status">{note}</p> : null}
-  </StudioModal>;
+  </>;
+  return <PanelFrame title={t('plugins-studio.v5InviteTitle')} onClose={onClose}>{body}</PanelFrame>;
+}
+
+/** 넓은 폭은 Studio 가운데 창(이동·크기 조정), 900 미만은 바텀 시트. */
+function PanelFrame({ title, onClose, children }: { readonly title: string; readonly onClose: () => void; readonly children: ReactNode }) {
+  const narrow = useMobileViewport();
+  if (narrow) return <Sheet open title={title} onClose={onClose}><div className="oc-sv5m oc-sv5m--sheet" data-studio="share-panel">{children}</div></Sheet>;
+  return <StudioModal title={title} name="share-panel" onClose={onClose}>{children}</StudioModal>;
 }

@@ -7,9 +7,9 @@ import { createStore, type StoreApi } from 'zustand/vanilla';
  * Studio 2단 화면. home 은 만들기, works·all-assets·sales·skills 는 사이드바의 작품·모든 에셋·판매·정산·스킬·도구다.
  * assets 는 작품 하나(packId)의 작업 화면을 에셋 탭으로 연다(앱 단위는 all-assets).
  */
-export type StudioView = 'home' | 'works' | 'all-assets' | 'sales' | 'skills' | 'assets' | 'styles' | 'projects';
+export type StudioView = 'home' | 'works' | 'all-assets' | 'sales' | 'skills' | 'team' | 'assets' | 'styles' | 'projects';
 /** Studio 화면 안 3단 탭. 작품(mine·shared) · 판매·정산(overview·published·payouts·register) · 스킬·도구(installed·market·add·history·desktop). */
-export type StudioTab = 'mine' | 'shared' | 'overview' | 'published' | 'payouts' | 'register' | 'installed' | 'market' | 'add' | 'history' | 'desktop';
+export type StudioTab = 'mine' | 'shared' | 'overview' | 'published' | 'payouts' | 'register' | 'installed' | 'market' | 'add' | 'history' | 'desktop' | 'settings';
 /** 지갑 같은 전체 화면에서 떠나온 Studio 화면으로 돌아오는 길. */
 export type StudioReturn = { name: 'plugins'; view: 'studio'; studioView?: StudioView; studioTab?: StudioTab; packId?: string } | { name: 'plugins'; view: 'sales' };
 

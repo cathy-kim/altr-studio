@@ -32,6 +32,17 @@ describe('loginGemini', () => {
     expect(settings.security.auth.selectedType).toBe('oauth-personal');
   });
 
+  test('로그인 뒤 요청이 개인 로그인 종료로 거절되면 앱 자격을 지우고 API 키 연결을 안내한다', async () => {
+    const appHome = join(await tmp(), 'gemini-cli');
+    const ended = 'This client is no longer supported for Gemini Code Assist for individuals. Please migrate to Antigravity.';
+    const spawn = vi.fn<SpawnLike>((): ChildLike => ({
+      stdin: { end: vi.fn() }, stdout: chunks(PROMPT), stderr: chunks(ended), kill: vi.fn(), exit: writeCreds(appHome).then(() => 1),
+    }));
+    await expect(loginGemini({ spawn, appHome })).rejects.toMatchObject({ kind: 'auth' });
+    expect(spawn.mock.calls[0]?.[2]?.env?.GEMINI_CLI_TRUST_WORKSPACE).toBe('true');
+    expect((await geminiCliStatus({ appHome, userHome: join(appHome, 'nobody') })).connected).toBe(false);
+  });
+
   test('확인 문구가 나오기 전에는 입력을 보내지 않는다', async () => {
     const appHome = join(await tmp(), 'gemini-cli');
     const end = vi.fn();
@@ -203,8 +214,18 @@ describe('createGeminiCliConnector 앱 폴더 로그인', () => {
     expect((await run(appHome)).mock.calls[0]?.[2]?.env?.GEMINI_CLI_HOME).toBe(appHome);
   });
 
-  test('없으면 env 를 바꾸지 않는다', async () => {
+  test('없으면 GEMINI_CLI_HOME 은 넘기지 않고, 임시 폴더 신뢰 확인은 늘 건너뛴다', async () => {
     const appHome = geminiAppHome(await tmp());
-    expect((await run(appHome)).mock.calls[0]?.[2]?.env).toBeUndefined();
+    const env = (await run(appHome)).mock.calls[0]?.[2]?.env;
+    expect(env?.GEMINI_CLI_HOME).toBeUndefined();
+    expect(env?.GEMINI_CLI_TRUST_WORKSPACE).toBe('true');
+  });
+
+  test('Google 이 개인 로그인을 끝냈다는 CLI 출력은 API 키 연결 안내로 바꾼다', async () => {
+    const appHome = geminiAppHome(await tmp());
+    const ended = 'This client is no longer supported for Gemini Code Assist for individuals. Please migrate to Antigravity.';
+    const spawn: SpawnLike = () => ({ stdin: { end: vi.fn() }, stdout: chunks(''), stderr: chunks(ended), kill: vi.fn(), exit: Promise.resolve(1) });
+    const stream = createGeminiCliConnector(spawn, { appHome }).stream(req);
+    await expect((async () => { for await (const event of stream) void event; })()).rejects.toMatchObject({ kind: 'auth', message: expect.stringMatching(/API 키|API key/) });
   });
 });

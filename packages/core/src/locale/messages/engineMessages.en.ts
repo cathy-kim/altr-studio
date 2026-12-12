@@ -49,6 +49,8 @@ export default {
   chatgptSignInCodeNotFoundTryAgain: "ChatGPT sign-in code not found. Try again.",
   chatgptDeviceSignInDidNotFinishHttp: "ChatGPT device sign-in did not finish (HTTP {status})",
   chatgptSignInWasDeniedHttp: "ChatGPT sign-in was denied (HTTP {status})",
+  chatgptAgentSignInResponseInvalid: "Could not verify the ChatGPT sign-in response. Try again",
+  chatgptAgentGrantMissingApiAccess: "ChatGPT sign-in did not grant API access. Connect again",
   yourChatgptConnectionExpired: "Your ChatGPT connection expired",
   couldNotRefreshYourChatgptConnectionHttp: "Could not refresh your ChatGPT connection (HTTP {status})",
   couldNotStartSignInHttp: "Could not start sign-in (HTTP {status})",

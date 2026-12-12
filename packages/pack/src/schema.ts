@@ -57,7 +57,7 @@ export const PackManifestSchema = z.object({
   /** 제작자가 이 팩의 대화에서 허용한 플러그인 ID. 생략하면 허용하지 않는다. */
   chatPlugins: z.array(PluginIdSchema).max(64).optional(),
   currency: z.enum(['KRW','USD','JPY']).optional(),
-  /** `.ocpack` 안 파일의 해시 목록. 경로 → 'sha256-<base64>'. `occ pack` 이 채운다. */
+  /** `.ocpack` 안 파일의 해시 목록. 경로 → 'sha256-<base64>'. `openip pack` 이 채운다. */
   files: z.record(z.string(), z.string().regex(SHA256_TAG, "'sha256-<base64>' 형식")).optional(),
   /** 서버가 게시할 때 붙이는 서명. 서명 대상은 signingPayload(manifest). */
   signature: SignatureSchema.optional(),
