@@ -37,7 +37,7 @@ export type LoginEvent =
 
 export type ImportResult = { ok: true; pack: PackSummary } | { ok: false; issues: Issue[] };
 
-/** folder: 팩 폴더, card: 캐릭터 카드(rating 필요), ocpack: `occ pack` 으로 묶은 파일. */
+/** folder: 팩 폴더, card: 캐릭터 카드(rating 필요), ocpack: `openip pack` 으로 묶은 파일. */
 export interface PackImportSource { kind: 'folder' | 'card' | 'ocpack'; path: string; rating?: Rating; market?: Market }
 
 /**

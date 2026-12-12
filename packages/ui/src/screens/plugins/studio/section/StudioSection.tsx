@@ -13,13 +13,14 @@ import { AllAssets } from './AllAssets.tsx';
 import { SalesBody } from './SalesBody.tsx';
 import { WorksBody } from './WorksBody.tsx';
 import { AppScreen } from './AppScreen.tsx';
+import { TeamSection } from '../team/TeamSection.tsx';
 import { useProductSlots } from '../../../../product-slots.tsx';
 import { FREE_SALES_TABS, SALES_TABS, SKILLS_TABS, WORKS_TABS, studioSectionRoute, type StudioSection } from './studio-route.ts';
 import '../home/home.css';
 import './section.css';
 
 const TITLE: Record<StudioSection, string> = {
-  works: 'plugins-studio.v5NavWorks', 'all-assets': 'plugins-studio.v5NavAssets', sales: 'plugins-studio.v5NavSales', skills: 'plugins-studio.v5NavSkills',
+  works: 'plugins-studio.v5NavWorks', 'all-assets': 'plugins-studio.v5NavAssets', sales: 'plugins-studio.v5NavSales', skills: 'plugins-studio.v5NavSkills', team: '',
 };
 const TAB_LABEL: Partial<Record<StudioTab, string>> = {
   mine: 'plugins-studio.v5WorksMine', shared: 'plugins-studio.v5WorksShared',
@@ -59,6 +60,8 @@ export function StudioSectionCard(props: StudioSectionProps) {
   const { store, pluginApi } = useStudio();
   const sale = !!useProductSlots().sale;
   const { section } = props;
+  // 팀 홈·설정은 제 머리(팀 로고·이름)를 그린다.
+  if (section === 'team') return <TeamSection tab={props.tab} works={props.works} onOpenWork={props.onOpenWork} onCreate={props.onCreate} />;
   const tabs = tabsOf(section, !!pluginApi?.management, sale);
   const title = section === 'sales' && !sale ? 'plugins-studio.v5NavPublish' : TITLE[section];
   const tab = props.tab && tabs.includes(props.tab) ? props.tab : tabs[0];

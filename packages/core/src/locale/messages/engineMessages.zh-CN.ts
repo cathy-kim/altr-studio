@@ -49,6 +49,8 @@ export default {
   "chatgptSignInCodeNotFoundTryAgain": "找不到ChatGPT登录验证码，请重试。",
   "chatgptDeviceSignInDidNotFinishHttp": "ChatGPT设备登录未完成（HTTP {status}）",
   "chatgptSignInWasDeniedHttp": "ChatGPT登录被拒绝（HTTP {status}）",
+  "chatgptAgentSignInResponseInvalid": "无法验证ChatGPT登录响应，请重试",
+  "chatgptAgentGrantMissingApiAccess": "ChatGPT登录未授予API使用权限，请重新连接",
   "yourChatgptConnectionExpired": "ChatGPT连接已过期",
   "couldNotRefreshYourChatgptConnectionHttp": "无法刷新ChatGPT连接（HTTP {status}）",
   "couldNotStartSignInHttp": "无法开始登录（HTTP {status}）",

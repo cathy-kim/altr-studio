@@ -95,14 +95,17 @@ function stripeConnectLink(value: unknown): string {
 
 /**
  * 실패 응답을 오류로 바꾼다. 서버가 요청 언어로 준 사유(error.message)가 있으면 상태 숫자 뒤에 붙인다.
- * 예: "마켓 요청 실패 (HTTP 403: 성인 인증이 필요합니다.)". 사유가 없으면 예전처럼 숫자만 둔다.
+ * 예: "마켓 요청 실패 (HTTP 403: 성인 인증이 필요합니다.) [adult_verification_required]". 사유가 없으면 예전처럼 숫자만 둔다.
+ * 서버 오류 코드(error.code)가 있으면 다른 IPC 경로와 같이 끝에 " [code]" 로 붙인다: IPC 를 지나면 오류 종류가 사라져 화면은 문구 끝에서 코드를 읽는다(ui labels errorCode).
  */
 export async function marketHttpError(response: Response): Promise<Error> {
   // 앞에서 오류 코드를 보려고 본문을 이미 읽은 경로도 있다. 그때는 사유 없이 숫자만 둔다.
-  const body = response.bodyUsed ? null : await response.clone().json().catch(() => null) as { error?: { message?: unknown } } | null;
+  const body = response.bodyUsed ? null : await response.clone().json().catch(() => null) as { error?: { message?: unknown; code?: unknown } } | null;
   const message = body?.error?.message;
+  const code = body?.error?.code;
   const reason = typeof message === 'string' && message.trim() ? ': ' + message.trim().slice(0, 200) : '';
-  return new Error(desktopMessages('marketRequestFailedHttp') + response.status + reason + ')');
+  const suffix = typeof code === 'string' && /^[a-z_]{1,64}$/.test(code) ? ' [' + code + ']' : '';
+  return new Error(desktopMessages('marketRequestFailedHttp') + response.status + reason + ')' + suffix);
 }
 
 export function offlineMarket(error: unknown) {

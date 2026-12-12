@@ -35,6 +35,7 @@ export * from './connectors/anthropic.ts';
 export * from './auth/token-source.ts';
 export * from './auth/pkce.ts';
 export * from './auth/chatgpt.ts';
+export * from './auth/chatgpt-agent.ts';
 export * from './auth/device-code.ts';
 export * from './auth/chatgpt-device.ts';
 export { base64UrlEncode } from './auth/oauth.ts';

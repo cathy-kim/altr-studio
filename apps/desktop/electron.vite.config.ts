@@ -41,18 +41,30 @@ const { updatePublicKey, releasesRepo, webOrigin } = buildValues(process.env);
 // core 와, core 에서 떼어 낸 공개 패키지(팩 포맷 @brnd-corp/altr-pack·플러그인 계약 @brnd-corp/altr-plugin-api)의 소스. 스키마 모듈 규칙을 같이 받는다.
 const schemaSrcRoots = ['core', 'pack', 'plugin-api'].map(name => resolve(import.meta.dirname, '../../packages', name, 'src').replaceAll('\\', '/') + '/');
 const SCHEMA_IMPORT = /^\s*import\s+(?!type\b)[^;]*?\bfrom\s+['"](?:zod|yaml)(?:\/[^'"]*)?['"]/m;
+/** 맨 위에서 문구를 등록하는 모듈(core·공개 패키지에서 맨 위 호출문은 이 둘과 스키마 생성뿐이다). */
+const REGISTRATION = /^(?:registerMessages|setPackMessages)\(/m;
+/**
+ * 다른 모듈을 통째로 다시 내보내는 진입점(index.ts·studio.ts·locale/index.ts 등). 화면은 문구를 t('ratings.19') 처럼 키 문자열로도 부르므로,
+ * 진입점이 실어 오는 문구 등록(ratings 등)은 export 를 쓰지 않아도 남겨야 한다. 진입점을 남겨도 다시 내보낸 모듈 가운데
+ * 부수효과 없는 모듈(쓰지 않는 기억·프롬프트 계산 등)은 쓰는 값이 없으면 빠진다.
+ */
+const BARREL = /^export \* from /m;
 
 /**
  * 렌더러 번들에서 import 만으로 부수효과가 있는 모듈인지(렌더러에 zod·yaml 을 싣지 않으려고).
  * core·@brnd-corp/altr-pack·@brnd-corp/altr-plugin-api 의 스키마 모듈(zod·yaml 을 값으로 가져오는 모듈)은 맨 위에서 스키마를 만든다(`z.object(...)`). 이 호출은 부수효과로 남아,
  * 배럴(@opencharacter/core)로 묶인 스키마 모듈 하나가 zod·yaml 을 렌더러로 끌고 온다. 스키마 모듈의 맨 위 효과는 스키마 생성뿐이므로
- * 쓰는 값이 없으면 빼게 한다. 다른 모듈(문구 등록 등)은 그대로 둔다. 메인·웹·CLI 빌드는 그대로 다 검사한다.
+ * 쓰는 값이 없으면 빼게 한다. 그 밖의 core·공개 패키지 모듈도 맨 위 효과가 문구 등록(REGISTRATION)이나 다시 내보내기(BARREL)가 아니면
+ * 쓰는 값이 있을 때만 묶는다: 배럴이 실어 오던 기억·프롬프트 계산과 그것이 등록하는 프롬프트 문구(다섯 언어)가 렌더러에서 빠진다.
+ * 문구 등록 모듈과 진입점은 그대로 둔다. 메인·웹·CLI 빌드는 그대로 다 검사한다.
  * `read` 는 테스트가 바꿔 끼운다.
  */
 export function rendererModuleSideEffects(id: string, read: (path: string) => string = path => readFileSync(path, 'utf8')): boolean {
   const path = id.replaceAll('\\', '/');
   if (!schemaSrcRoots.some(root => path.startsWith(root)) || !/\.tsx?$/.test(path)) return true;
-  return !SCHEMA_IMPORT.test(read(path));
+  const text = read(path);
+  if (SCHEMA_IMPORT.test(text)) return false;
+  return REGISTRATION.test(text) || BARREL.test(text);
 }
 
 /**

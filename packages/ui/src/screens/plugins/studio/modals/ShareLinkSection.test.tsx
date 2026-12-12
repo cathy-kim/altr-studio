@@ -6,7 +6,7 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, expect, test, vi } from 'vitest';
 import { SharedWorldView } from '../shared/SharedWorldView.tsx';
 import { AcceptInviteModal } from './AcceptInviteModal.tsx';
-import { InviteModal } from './InviteModal.tsx';
+import { SharePanel } from './SharePanel.tsx';
 
 afterEach(() => { setLocale('ko'); });
 
@@ -27,12 +27,12 @@ test('owner without a link sees create; creating shows the copy button, which co
   const onState = vi.fn();
   const publish = vi.fn(async () => made);
   const onCopyLink = vi.fn();
-  const { rerender } = render(<InviteModal me={me} onCopyLink={onCopyLink} onClose={vi.fn()}
+  const { rerender } = render(<SharePanel me={me} onCopyLink={onCopyLink} onClose={vi.fn()}
     link={{ state: { enabled: true }, onState, publish, rotate: vi.fn(), revoke: vi.fn() }} />);
   await userEvent.click(document.querySelector('[data-studio="share-link-create"]')!);
   expect(publish).toHaveBeenCalled();
   await waitFor(() => expect(onState).toHaveBeenCalledWith(made));
-  rerender(<InviteModal me={me} onCopyLink={onCopyLink} onClose={vi.fn()}
+  rerender(<SharePanel me={me} onCopyLink={onCopyLink} onClose={vi.fn()}
     link={{ state: made, onState, publish, rotate: vi.fn(), revoke: vi.fn() }} />);
   await userEvent.click(document.querySelector('[data-studio="share-link-copy"]')!);
   expect(onCopyLink).toHaveBeenCalledWith(made.link!.url);
@@ -46,7 +46,7 @@ test('refresh, new address and revoke call the owner actions; a link made on ano
   const onState = vi.fn();
   const other: StudioLinkState = { enabled: true, link: { ...made.link!, url: undefined as never } };
   delete (other.link as { url?: string }).url;
-  render(<InviteModal me={me} onCopyLink={vi.fn()} onClose={vi.fn()} link={{ state: other, onState, publish, rotate, revoke }} />);
+  render(<SharePanel me={me} onCopyLink={vi.fn()} onClose={vi.fn()} link={{ state: other, onState, publish, rotate, revoke }} />);
   expect(document.querySelector('[data-studio="share-link-copy"]')).toBeDisabled();
   await userEvent.click(document.querySelector('[data-studio="share-link-refresh"]')!);
   await userEvent.click(document.querySelector('[data-studio="share-link-rotate"]')!);
@@ -55,7 +55,7 @@ test('refresh, new address and revoke call the owner actions; a link made on ano
 });
 
 test('no link section without a link prop', () => {
-  render(<InviteModal me={me} onCopyLink={vi.fn()} onClose={vi.fn()} />);
+  render(<SharePanel me={me} onCopyLink={vi.fn()} onClose={vi.fn()} />);
   expect(document.querySelector('[data-studio="share-link"]')).toBeNull();
 });
 

@@ -87,6 +87,8 @@ export type FetchLike = (url: string, init: FetchInit) => Promise<Response>;
 export interface AccessToken {
   accessToken: string;
   accountId?: string;
+  /** 에이전트 로그인 토큰이면 발급된 client id. */
+  clientId?: string;
 }
 
 export interface TokenSource {

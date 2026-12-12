@@ -22,7 +22,8 @@ export function markOnboarded(storage: OnboardingStorage | null | undefined, on:
 export type TourKey = 'chat' | 'node' | 'ask' | 'play';
 export type TourSide = 'right' | 'bottom' | 'left';
 export interface TourStep {
-  readonly key: TourKey;
+  /** 작업 화면 투어는 TourKey, 팀 홈 안내는 ws-head·ws-table. */
+  readonly key: TourKey | 'ws-head' | 'ws-table';
   readonly side: TourSide;
   readonly title: string;
   readonly text: string;

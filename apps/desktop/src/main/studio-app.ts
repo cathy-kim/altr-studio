@@ -213,6 +213,8 @@ export interface StudioAssembly {
   snapshots: ReturnType<typeof createStudioSnapshots>;
   /** 이 기기가 잡은 노드 잠금을 모두 푼다(창 닫기·앱 종료, releaseLocksOnQuit). */
   releaseWorkLocks: () => Promise<void>;
+  /** 계정이 바뀌면 팀 작품 잠금 확인이 앞 계정으로 알아 둔 값을 잊는다. */
+  workAccountChanged: () => void;
 }
 
 /**
@@ -275,7 +277,7 @@ export function assembleStudio(options: {
   studio.share = share;
   studio.workspace = team;
   studio.link = createStudioLink({ home, request: plugins.shareRequest, readPack: id => host.getPack(id) });
-  return { studio, editor: studio.editor, restoreSnapshot: workspace.restoreSnapshot, snapshots, releaseWorkLocks: team.releaseAll };
+  return { studio, editor: studio.editor, restoreSnapshot: workspace.restoreSnapshot, snapshots, releaseWorkLocks: team.releaseAll, workAccountChanged: team.accountChanged };
 }
 
 type StudioShareImport = Parameters<typeof createStudioShare>[0]['importOcpack'];

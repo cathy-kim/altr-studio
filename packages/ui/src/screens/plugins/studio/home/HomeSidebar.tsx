@@ -7,6 +7,7 @@ import { useDismiss } from '../chat/useDismiss.ts';
 import { HomeIcon, type HomeIconName } from './HomeIcons.tsx';
 import { workMeta, type HomeWork } from './home-model.ts';
 import { useProductSlots } from '../../../../product-slots.tsx';
+import { WorkspaceSwitcher } from '../team/WorkspaceSwitcher.tsx';
 import './home.css';
 
 /** 넓은 폭 펼친 사이드바의 최근 작품 수. 전체 목록은 Studio › 작품. */
@@ -59,8 +60,9 @@ export function HomeSidebar({ works, account, onOpenWork, onNav, onReplay, onAcc
   const wide = !useMobileViewport();
   const recent = wide ? works.slice(0, RECENT_WORKS) : works;
   const nav = useStudioNav();
-  return <nav className="oc-sv5h-side" data-studio="home-side" aria-label="ALTR Studio">
+  return <nav className="oc-sv5h-side" data-studio="home-side" data-ui="studio.sidebar" aria-label="ALTR Studio">
     <div className="oc-sv5h-brand oc-switch-slot" data-studio="home-switcher"><AppSwitcherSlot current="studio" apps={apps} onPick={app => onApp?.(app)} /></div>
+    <WorkspaceSwitcher works={works} />
     {nav.map(([id, icon, label]) => <button key={id} type="button" className="oc-sv5h-nav" data-studio="home-nav" data-nav={id}
       aria-current={id === current ? 'page' : undefined} data-on={id === current || undefined} onClick={() => onNav?.(id)}>
       <HomeIcon name={icon} />{t(label)}

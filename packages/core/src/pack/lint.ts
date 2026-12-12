@@ -1,7 +1,7 @@
 import { engineMessages } from '../locale/messages/engineMessages.ts';
 import type { AssetInfo, Issue, Pack } from '@brnd-corp/altr-pack';
 
-/** `occ new` 가 예시 값 앞에 붙이는 표식. 남아 있으면 경고한다. */
+/** `openip new` 가 예시 값 앞에 붙이는 표식. 남아 있으면 경고한다. */
 export const PLACEHOLDER_MARK = '✎';
 
 const MB = 1024 * 1024;

@@ -49,6 +49,8 @@ export default {
   chatgptSignInCodeNotFoundTryAgain: "ChatGPT のログインコードが見つかりません。もう一度お試しください",
   chatgptDeviceSignInDidNotFinishHttp: "ChatGPT のデバイスログインが完了しませんでした（HTTP {status}）",
   chatgptSignInWasDeniedHttp: "ChatGPT へのログインが拒否されました（HTTP {status}）",
+  chatgptAgentSignInResponseInvalid: "ChatGPT のログイン応答を確認できませんでした。もう一度お試しください",
+  chatgptAgentGrantMissingApiAccess: "ChatGPT のログインで API の利用権限を得られませんでした。もう一度接続してください",
   yourChatgptConnectionExpired: "ChatGPT の接続期限が切れました",
   couldNotRefreshYourChatgptConnectionHttp: "ChatGPT の接続を更新できません（HTTP {status}）",
   couldNotStartSignInHttp: "ログインを開始できません（HTTP {status}）",

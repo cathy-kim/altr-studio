@@ -85,6 +85,22 @@ test('dragging a node moves it and saves the place once, on release; a click wit
   expect(spy).toHaveBeenCalledOnce();
 });
 
+test('a node someone else is editing cannot be dragged (release selects it) and loses only its own append button', () => {
+  const spy = vi.fn();
+  const peers = new Map([['ep:1', { name: 'Jieun', editing: true }]]);
+  const { container } = render(<Board graph={graph} spy={spy} peers={peers} onAppend={async () => undefined} />);
+  const ep = node(container, 'ep:1');
+  const from = placeOf(ep);
+  point(ep, 'down', 100, 100);
+  point(ep, 'move', 140, 160);
+  expect(placeOf(node(container, 'ep:1'))).toEqual(from);
+  point(ep, 'up', 140, 160);
+  expect(spy).not.toHaveBeenCalled();
+  expect(node(container, 'ep:1')).toHaveAttribute('data-sel');
+  expect(node(container, 'ep:1').querySelector('[data-studio="node-add"]')).toBeNull();
+  expect(node(container, 'ep:2').querySelector('[data-studio="node-add"]')).not.toBeNull();
+});
+
 test('dragging the empty board pans it; a click on the empty board clears the selection', () => {
   const spy = vi.fn();
   const { container } = render(<Board graph={graph} spy={spy} />);

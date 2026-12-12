@@ -184,6 +184,36 @@ test('저장 전 잠금 확인: 바꾸는 노드를 자동으로 잡고(editing 
   expect(s.save).toHaveBeenCalledTimes(2);
 });
 
+test('세계관 노드 잠금(lore:all): 남이 잡고 있으면 로어 항목 저장을 거절하고, 내가 잡고 있으면 한 번 더 확인하고 저장한다', async () => {
+  const beats: { node?: string; editing: boolean }[] = [];
+  let holder = 'c';
+  const s = setup({ works: [work('w1', 'seoha', 'edit')], presence: body => {
+    beats.push(body);
+    return { peers: [peer('me', 'me@example.invalid', body.node), peer('c', 'ca***@example.invalid', 'lore:all')], revision: 3, events: [],
+      locks: [...(body.editing && body.node ? [{ node: body.node, by: 'me', expiresAt: 9 }] : []), { node: 'lore:all', by: holder, expiresAt: 9 }] };
+  } });
+  await s.workspace.sync('ws1');
+  await expect(s.editor.save('seoha', loreEdit)).rejects.toThrow('ca***@example.invalid');
+  expect(s.save).not.toHaveBeenCalled();
+  // 내가 세계관 노드를 잡아도 서버는 남의 로어 항목 잠금과 겹치는지 모르므로 저장 전에 한 번 더 확인한다.
+  holder = 'me';
+  await s.workspace.presence('seoha', { node: 'lore:all', editing: true });
+  beats.length = 0;
+  await s.editor.save('seoha', loreEdit);
+  expect(beats).toEqual([{ node: 'lore:all', editing: true }]);
+  expect(s.save).toHaveBeenCalledTimes(1);
+});
+
+test('세계관 노드 잠금(lore:all)을 잡았어도 남이 그 로어 항목(lore:<id>)을 잡고 있으면 저장을 거절한다', async () => {
+  const s = setup({ works: [work('w1', 'seoha', 'edit')], presence: body => ({
+    peers: [peer('me', 'me@example.invalid', body.node), peer('b', 'bo***@example.invalid', 'lore:town')], revision: 3, events: [],
+    locks: [...(body.editing && body.node ? [{ node: body.node, by: 'me', expiresAt: 9 }] : []), { node: 'lore:town', by: 'b', expiresAt: 9 }] }) });
+  await s.workspace.sync('ws1');
+  await s.workspace.presence('seoha', { node: 'lore:all', editing: true });
+  await expect(s.editor.save('seoha', loreEdit)).rejects.toThrow('bo***@example.invalid');
+  expect(s.save).not.toHaveBeenCalled();
+});
+
 test('접속 표시가 꺼졌거나(404) 닿지 않거나 공유 작품이 아니면 잠금 확인이 저장을 막지 않는다', async () => {
   const off = setup({ works: [work('w1', 'seoha', 'edit')] });
   await off.workspace.sync('ws1');
@@ -261,6 +291,111 @@ test('창 닫기·종료: 잡은 노드 잠금을 모두 풀고(실패는 넘김
   releaseLocksOnQuit(stuck, () => new Promise<void>(() => undefined), 5);
   listeners[0]!({ preventDefault: () => undefined });
   await vi.waitFor(() => expect(stuck.quit).toHaveBeenCalledTimes(1));
+});
+
+test('창 닫기 순간 잡기 하트비트가 처리 중이면 그것이 끝난 뒤에 푼다(늦게 닿은 잡기가 잠금을 남기지 않는다)', async () => {
+  const order: string[] = [];
+  let answer: () => void = () => undefined;
+  const s = setup({ works: [work('w1', 'seoha', 'edit')], presence: body => {
+    order.push(body.editing ? 'lock' : 'release');
+    return { peers: [], locks: body.editing ? [{ node: 'lore:town', by: 'me', expiresAt: 9 }] : [], revision: 3, events: [] };
+  } });
+  await s.workspace.sync('ws1');
+  const slow = s.server.request.getMockImplementation()!;
+  s.server.request.mockImplementation(async (path: string, init?: RequestInit) => {
+    if (/presence$/.test(path) && typeof init?.body === 'string' && JSON.parse(init.body).editing) await new Promise<void>(resolve => { answer = resolve; });
+    return slow(path, init);
+  });
+  const saving = s.editor.save('seoha', loreEdit);
+  await vi.waitFor(() => expect(s.server.request).toHaveBeenLastCalledWith(expect.stringMatching(/presence$/), expect.anything()));
+  const releasing = s.workspace.releaseAll();
+  await new Promise(resolve => setTimeout(resolve, 10));
+  expect(order).toEqual([]);
+  answer();
+  await Promise.all([saving, releasing]);
+  expect(order).toEqual(['lock', 'release']);
+});
+
+test('창을 닫은(releaseAll) 직후 늦게 온 렌더러 하트비트는 잠금을 다시 잡지 않고, 시간이 지나면 다시 잡는다', async () => {
+  const bodies: unknown[] = [];
+  const s = setup({ works: [work('w1', 'seoha', 'edit')], presence: body => { bodies.push(body); return { peers: [], locks: [], revision: 3, events: [] }; } });
+  await s.workspace.sync('ws1');
+  await s.workspace.presence('seoha', { node: 'lore:town', editing: true });
+  await s.workspace.releaseAll();
+  await s.workspace.presence('seoha', { node: 'lore:town', editing: true, since: 5 });
+  expect(bodies.at(-1)).toEqual({ editing: false, since: 5 });
+  vi.useFakeTimers({ toFake: ['Date'] });
+  try {
+    vi.setSystemTime(Date.now() + 5_000);
+    await s.workspace.presence('seoha', { node: 'lore:town', editing: true });
+    expect(bodies.at(-1)).toEqual({ node: 'lore:town', editing: true });
+  } finally { vi.useRealTimers(); }
+});
+
+test('창을 닫는 중의 저장은 잠금을 새로 잡지 않고 읽기만 해서 확인한다: 남이 잡은 노드면 거절, 아니면 저장한다', async () => {
+  const bodies: { node?: string; editing: boolean }[] = [];
+  let others: { node: string; by: string; expiresAt: number }[] = [];
+  const s = setup({ works: [work('w1', 'seoha', 'edit')], presence: body => {
+    bodies.push(body);
+    return { peers: [peer('c', 'ca***@example.invalid', 'lore:town')], locks: others, revision: 3, events: [] };
+  } });
+  await s.workspace.sync('ws1');
+  await s.workspace.releaseAll();
+  bodies.length = 0;
+  others = [{ node: 'lore:town', by: 'c', expiresAt: 9 }];
+  await expect(s.editor.save('seoha', loreEdit)).rejects.toThrow('ca***@example.invalid');
+  expect(s.save).not.toHaveBeenCalled();
+  others = [];
+  await s.editor.save('seoha', loreEdit);
+  expect(s.save).toHaveBeenCalledTimes(1);
+  expect(bodies).toEqual([{ editing: false }, { editing: false }]);
+});
+
+test('창을 닫는 중의 저장 확인은 해제가 늦어 남은 내 잠금(닫기 전에 알던 내 id)을 남의 것으로 보지 않는다', async () => {
+  const s = setup({ works: [work('w1', 'seoha', 'edit')], presence: body => ({
+    peers: [peer('me', 'me@example.invalid', 'lore:town')], revision: 3, events: [],
+    // 해제(editing=false)가 서버에 닿지 않은 것처럼 내 잠금이 계속 남는다.
+    locks: [{ node: 'lore:town', by: 'me', expiresAt: 9 }] }) });
+  await s.workspace.sync('ws1');
+  await s.workspace.presence('seoha', { node: 'lore:town', editing: true });
+  await s.workspace.releaseAll();
+  await s.editor.save('seoha', loreEdit);
+  expect(s.save).toHaveBeenCalledTimes(1);
+});
+
+test('계정이 바뀌면(accountChanged) 앞 계정으로 알던 내 id 를 잊어, 닫는 중 저장 확인이 그 잠금을 남의 것으로 본다. 이름을 모르면 "다른 팀원"', async () => {
+  const s = setup({ works: [work('w1', 'seoha', 'edit')], presence: () => ({
+    peers: [], revision: 3, events: [], locks: [{ node: 'lore:town', by: 'me', expiresAt: 9 }] }) });
+  await s.workspace.sync('ws1');
+  await s.workspace.presence('seoha', { node: 'lore:town', editing: true });
+  s.workspace.accountChanged();
+  await s.workspace.releaseAll();
+  await expect(s.editor.save('seoha', loreEdit)).rejects.toThrow(desktopMessages('studioNodeLocked', { name: desktopMessages('anotherTeamMember') }));
+  expect(s.save).not.toHaveBeenCalled();
+});
+
+test('계정이 바뀌면(accountChanged) 앞 계정으로 잡은 노드의 저장 전 빠른 통과를 하지 않고 다시 확인한다', async () => {
+  const beats: { node?: string; editing: boolean }[] = [];
+  const s = setup({ works: [work('w1', 'seoha', 'edit')], presence: body => {
+    beats.push(body);
+    return { peers: [], revision: 3, events: [], locks: body.editing && body.node ? [{ node: body.node, by: 'me', expiresAt: 9 }] : [] };
+  } });
+  await s.workspace.sync('ws1');
+  await s.editor.save('seoha', loreEdit);
+  await s.editor.save('seoha', loreEdit);
+  // 열린 상태에서는 방금 잡은 노드만 바꾸는 저장이 하트비트 없이 지나간다.
+  expect(beats).toHaveLength(1);
+  s.workspace.accountChanged();
+  await s.editor.save('seoha', loreEdit);
+  expect(beats).toHaveLength(2);
+  expect(s.save).toHaveBeenCalledTimes(3);
+});
+
+test('보기 권한 작품은 데스크톱 편집기가 저장을 막고 편집기에 닿지 않는다', async () => {
+  const s = setup({ works: [work('w1', 'seoha', 'view')] });
+  await s.workspace.sync('ws1');
+  await expect(s.editor.save('seoha', loreEdit)).rejects.toThrow(desktopMessages('sharedWorkIsViewOnly'));
+  expect(s.save).not.toHaveBeenCalled();
 });
 
 test('경로에 들어가는 id 는 글자·숫자·_·- 만 받는다(. 과 .. 거절), 작품 id 는 팩 id 규칙, 초대 토큰은 길이만 본다', async () => {

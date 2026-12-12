@@ -49,6 +49,7 @@ export function Sheet({ open, title, heading, onClose, children, placement = 'ce
       <div
         ref={floating.panelRef}
         role="dialog"
+        data-ui="sheet"
         data-placement={placement}
         aria-modal="true"
         aria-label={title}

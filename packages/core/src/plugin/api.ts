@@ -123,6 +123,8 @@ export interface StudioPresenceInput extends StudioPresenceFocus { since?: numbe
  * 접속 표시 응답. locked 는 editing=true 로 잡으려던 노드를 남이 이미 잡고 있었을 때(서버 409 node_locked)의 잡은 사람이고,
  * 그때 peers·locks·events 는 내 잠금을 그대로 둔 채 다시 읽은 값이다.
  */
+/** 하트비트를 멈추는 함수. poke 는 다음 틱을 기다리지 않고 바로 보낸다(고른 노드가 바뀌었을 때 잠금을 곧바로 잡거나 풀게). */
+export type StudioPresenceStop = (() => void) & { readonly poke?: () => void };
 export type StudioPresence = WorkPresenceResponse & { workId: string; locked?: { node: string; by: string; name: string } };
 /**
  * 워크스페이스(팀, core sync/workspace.ts). 서버가 features 에 workspace 를 알릴 때만 enabled() 가 true 다.
@@ -172,7 +174,7 @@ export interface StudioWorkspaceApi {
    * 작품을 연 동안 WORK_PRESENCE_INTERVAL_MS 마다 하트비트를 보내고 응답을 넘긴다(창이 보일 때만). 멈추는 함수를 돌려주고,
    * 멈출 때 고치는 중이었으면 잠금을 푸는 하트비트를 한 번 보낸다. 렌더러 쪽 구현만 둔다(메인·원격은 presence 를 쓴다).
    */
-  onPresence?(packId: string, focus: () => StudioPresenceFocus, listener: (presence: StudioPresence) => void): () => void;
+  onPresence?(packId: string, focus: () => StudioPresenceFocus, listener: (presence: StudioPresence) => void): StudioPresenceStop;
   /** 마지막으로 고른 작업공간(워크스페이스 id, 개인이면 null). 그 사이 나갔거나 사라졌으면 null 로 되돌린다. */
   current(): Promise<string | null>;
   setCurrent(id: string | null): Promise<void>;

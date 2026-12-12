@@ -1,6 +1,6 @@
 {
   "name": "@opencharacter/desktop",
-  "version": "0.6.74",
+  "version": "0.6.78",
   "private": true,
   "type": "module",
   "description": "ALTR Studio desktop app",

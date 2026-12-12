@@ -5,6 +5,7 @@ import { fitView, moveNode, panBy, positionsFor, zoomByWheel, type FlowView, typ
 import { appendSlot, edgeShape, nodeHeight, NODE_W, revealPan } from './geometry.ts';
 import { FlowIcon } from './FlowIcons.tsx';
 import { AssetImg } from '../../../../parts/AssetImg.tsx';
+import { PresenceCursor } from './PresenceCursor.tsx';
 import './flow.css';
 
 /** What the board shows on a node besides its kind and title: the picture and the one-line note under the title. */
@@ -30,6 +31,8 @@ export interface FlowBoardProps {
    * that view here. The view is not part of the saved work state.
    */
   readonly onFit?: (view: FlowView) => void;
+  /** 팀 작품에서 다른 사람이 보고 있거나 편집 중인 노드(노드 id → 이름·편집 중). 편집 중이면 색 테두리와 "편집 중" 표. */
+  readonly peers?: ReadonlyMap<string, { readonly name: string; readonly editing: boolean }>;
 }
 
 interface Press {
@@ -78,7 +81,7 @@ function numbering(graph: FlowGraph): Map<string, number> {
 
 const NO_LOOK: FlowNodeLook = {};
 
-export function FlowBoard({ graph, layout, onLayout, selected = null, onSelect, onAppend, look, form, tour = null, onFit }: FlowBoardProps) {
+export function FlowBoard({ graph, layout, onLayout, selected = null, onSelect, onAppend, look, form, tour = null, onFit, peers }: FlowBoardProps) {
   useI18n();
   const boardRef = useRef<HTMLDivElement>(null);
   const panRef = useRef<HTMLDivElement>(null);
@@ -146,7 +149,8 @@ export function FlowBoard({ graph, layout, onLayout, selected = null, onSelect, 
     const d = delta(p, e);
     if (!p.moved && Math.abs(d.x) + Math.abs(d.y) < DRAG_SLOP) return;
     p.moved = true;
-    if (p.what === 'node') setDrag({ id: p.id, at: { x: Math.round(p.origin.x + d.x), y: Math.round(p.origin.y + d.y) } });
+    // 다른 사람이 편집 중인 노드는 옮기지 않는다(고르기·보기는 된다).
+    if (p.what === 'node') { if (!peers?.get(p.id)?.editing) setDrag({ id: p.id, at: { x: Math.round(p.origin.x + d.x), y: Math.round(p.origin.y + d.y) } }); }
     else setPanning({ x: p.origin.x + d.x, y: p.origin.y + d.y });
   };
 
@@ -161,7 +165,11 @@ export function FlowBoard({ graph, layout, onLayout, selected = null, onSelect, 
       return;
     }
     const d = delta(p, e);
-    if (p.what === 'node') onLayout(moveNode(layout, p.id, { x: Math.round(p.origin.x + d.x), y: Math.round(p.origin.y + d.y) }));
+    if (p.what === 'node') {
+      // 남이 편집 중인 노드를 끌었으면 옮기지 않고 고르기로 본다.
+      if (peers?.get(p.id)?.editing) onSelect?.(p.id);
+      else onLayout(moveNode(layout, p.id, { x: Math.round(p.origin.x + d.x), y: Math.round(p.origin.y + d.y) }));
+    }
     else onLayout(panBy(layout, p.origin.x + d.x - layout.view.pan.x, p.origin.y + d.y - layout.view.pan.y));
   };
 
@@ -221,7 +229,9 @@ export function FlowBoard({ graph, layout, onLayout, selected = null, onSelect, 
         if (!p) return null;
         const { image, sub } = looks.get(node.id) ?? NO_LOOK;
         const on = node.id === selected;
+        const peer = peers?.get(node.id);
         return <div key={node.id} className="oc-sv5f-node" data-studio="node" data-node={node.id} data-kind={node.kind} data-tour={node.id === tour ? 'node' : undefined}
+          data-peer-editing={peer?.editing || undefined}
           data-plain={image ? undefined : ''} data-sel={on ? '' : undefined} data-dragging={drag?.id === node.id ? '' : undefined}
           style={{ left: p.x, top: p.y }}>
           <div className="oc-sv5f-node__card" role="button" tabIndex={0} aria-pressed={on} onKeyDown={onNodeKey(node.id)}>
@@ -232,12 +242,13 @@ export function FlowBoard({ graph, layout, onLayout, selected = null, onSelect, 
               {sub ? <span className="oc-sv5f-node__sub">{sub}</span> : null}
             </span>
           </div>
-          {onAppend && !NO_APPEND.has(node.kind)
+          {onAppend && !NO_APPEND.has(node.kind) && !peer?.editing
             ? <button type="button" className="oc-sv5f-node__add" data-studio="node-add" data-end={hasNext.has(node.id) ? undefined : ''}
               aria-label={t('plugins-studio.v5AppendAfter')} title={t('plugins-studio.v5AppendAfter')} onClick={() => { void append(node); }}>
               <FlowIcon name="plus" size={13} strokeWidth={2.2} />
             </button>
             : null}
+          {peer ? <PresenceCursor name={peer.name} editing={peer.editing} label={peer.editing ? t('studio-team.peerEditing', { name: peer.name }) : t('studio-team.peerViewing', { name: peer.name })} /> : null}
         </div>;
       })}
       {at && form

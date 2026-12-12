@@ -1,4 +1,5 @@
 export default {
+  geminiCliPersonalSignInEnded: "Google が個人アカウントでの Gemini CLI ログインを終了しました。Gemini AI Studio の API キーで接続してください。",
   missingBuiltInSkillTranslation: "内蔵スキルの翻訳がありません：{id}",
   characterCardImportUnavailable: "このビルドはキャラクターカードを読み込みません。パックフォルダーか .ocpack を選んでください。",
   cancelledRequest: "リクエストをキャンセルしました",
@@ -177,7 +178,7 @@ export default {
   loreWhenAKeyAppearsInChatTheModel: "# ロア。会話に keys の語句が出ると content がモデルに渡ります。会話で使う語句を指定します。",
   place: "{M}場所",
   whatTheModelShouldKnowAboutThisPlaceOr: "{M} この場所や世界についてモデルが知っておくべきこと",
-  createAPackReplaceEachExampleMarkedWithYour: "# パックの作成\n\n{M} の付いたサンプルを自分の文章に書き換えてください。\n\n- `pack.json`: 名前、年齢区分、価格、ライセンス。公開には `creator` と assets/ 内の縦横比 3:4 の表紙（`cover`）が必要です。\n- `character.yaml`: キャラクター。各フィールドのコメントを参照してください。\n- `lorebook/`: 世界設定。`story/episodes.yaml`: 物語の進行。\n- `assets/`: PNG・JPEG・WebP の画像（1 枚 5 MB 以下）。\n\n検査: `occ validate .` · 会話プレビュー: `occ preview . --provider claude` · パッケージ化: `occ pack .`\n\nこの README は `.ocpack` に含まれません。\n",
+  createAPackReplaceEachExampleMarkedWithYour: "# パックの作成\n\n{M} の付いたサンプルを自分の文章に書き換えてください。\n\n- `pack.json`: 名前、年齢区分、価格、ライセンス。公開には `creator` と assets/ 内の縦横比 3:4 の表紙（`cover`）が必要です。\n- `character.yaml`: キャラクター。各フィールドのコメントを参照してください。\n- `lorebook/`: 世界設定。`story/episodes.yaml`: 物語の進行。\n- `assets/`: PNG・JPEG・WebP の画像（1 枚 5 MB 以下）。\n\n検査: `openip validate .` · 会話プレビュー: `openip preview . --provider claude` · パッケージ化: `openip pack .`\n\nこの README は `.ocpack` に含まれません。\n",
   invalidIdUse263LowercaseLettersDigitsOr: "ID は半角英小文字・数字・ハイフンの 2～63 文字で指定してください: {id}",
   nameIsRequired: "名前を入力してください",
   folderIsNotEmpty: "フォルダーが空ではありません: {dir}",

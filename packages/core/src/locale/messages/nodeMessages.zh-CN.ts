@@ -1,4 +1,5 @@
 export default {
+  geminiCliPersonalSignInEnded: "Google 已停止个人账号的 Gemini CLI 登录。请改用 Gemini AI Studio API 密钥连接。",
   "missingBuiltInSkillTranslation": "内置技能缺少翻译：{id}",
   "characterCardImportUnavailable": "此版本不导入角色卡。请选择作品文件夹或 .ocpack 文件。",
   "cancelledRequest": "请求已取消",
@@ -177,7 +178,7 @@ export default {
   "loreWhenAKeyAppearsInChatTheModel": "# 世界观：keys中的词出现在对话中时，模型会收到content。请选择实际可能用到的词。",
   "place": "{M}地点",
   "whatTheModelShouldKnowAboutThisPlaceOr": "{M} 模型需要了解的关于此地点或世界的信息",
-  "createAPackReplaceEachExampleMarkedWithYour": "# 创建作品\n\n此文件夹是一个ALTR Studio作品包。\n\n将标有{M}的示例替换为您自己的文字。\n\n- `pack.json`：名称、分级、价格和许可协议。发布需要填写`creator`，并在assets/中放置3:4的`cover`。\n- `character.yaml`：角色。请参阅各字段上方的注释。\n- `lorebook/`：世界观设定。`story/episodes.yaml`：故事进程。\n- `assets/`：PNG、JPEG或WebP图片，每张不超过5 MB。\n\n验证：`occ validate .` · 预览：`occ preview . --provider claude` · 打包：`occ pack .`\n\n此README不会包含在`.ocpack`中。\n",
+  "createAPackReplaceEachExampleMarkedWithYour": "# 创建作品\n\n此文件夹是一个ALTR Studio作品包。\n\n将标有{M}的示例替换为您自己的文字。\n\n- `pack.json`：名称、分级、价格和许可协议。发布需要填写`creator`，并在assets/中放置3:4的`cover`。\n- `character.yaml`：角色。请参阅各字段上方的注释。\n- `lorebook/`：世界观设定。`story/episodes.yaml`：故事进程。\n- `assets/`：PNG、JPEG或WebP图片，每张不超过5 MB。\n\n验证：`openip validate .` · 预览：`openip preview . --provider claude` · 打包：`openip pack .`\n\n此README不会包含在`.ocpack`中。\n",
   "invalidIdUse263LowercaseLettersDigitsOr": "ID无效（请使用2至63个小写字母、数字或连字符）：{id}",
   "nameIsRequired": "必须填写名称",
   "folderIsNotEmpty": "文件夹不为空：{dir}",

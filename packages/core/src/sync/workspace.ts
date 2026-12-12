@@ -107,6 +107,15 @@ export const WorkspaceInviteResponseSchema = WorkspaceDetailSchema.extend({
 }).strict();
 export type WorkspaceInviteResponse = z.infer<typeof WorkspaceInviteResponseSchema>;
 export const WorkspaceAcceptResponseSchema = z.object({ workspace: WorkspaceSummarySchema }).strict();
+/**
+ * 초대 미리 보기(웹 /join 수락 화면). 수락과 같은 판정이라 초대받은 주소로 로그인한 계정에게만 보이고, 아무것도 바꾸지 않는다.
+ * inviter 는 초대한 사람의 이메일(초대 메일에 이미 적힌 값, 탈퇴했으면 null), member 면 이미 이 팀 멤버이고 role 은 지금 역할이다.
+ */
+export const WorkspaceInvitationSchema = z.object({
+  workspace: z.object({ name: z.string(), logoUrl: z.string().nullable(), members: z.number().int().nonnegative() }).strict(),
+  inviter: z.string().nullable(), role: WorkspaceRoleSchema, member: z.boolean(),
+}).strict();
+export type WorkspaceInvitation = z.infer<typeof WorkspaceInvitationSchema>;
 
 /**
  * 팀 작품 한 줄. manage 는 공유 관리(초대·공개 범위)를 할 수 있는지(소유자·팀 관리자). link 는 보기 전용 공유 링크가 켜져 있는지.
@@ -138,6 +147,7 @@ const ws = (id: string) => WORKSPACE_PATH + '/' + encodeURIComponent(id);
 export const WORKSPACE_PATHS = {
   list: WORKSPACE_PATH,
   accept: WORKSPACE_PATH + '/accept',
+  invitation: WORKSPACE_PATH + '/invitation',
   decline: WORKSPACE_PATH + '/decline',
   workspace: ws,
   invites: (id: string) => ws(id) + '/invites',

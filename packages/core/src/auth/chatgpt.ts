@@ -14,6 +14,8 @@ export const CHATGPT = {
   redirectUri: 'http://localhost:1455/auth/callback',
   scope: 'openid profile email offline_access',
   baseUrl: 'https://chatgpt.com/backend-api/codex',
+  /** 모델 목록(/models)은 이 값이 없으면 400 이고, 모델마다 최소 클라이언트 버전이 있어 낮으면 목록이 빈다. */
+  clientVersion: '0.200.0',
 } as const;
 
 const AUTH_CLAIM = 'https://api.openai.com/auth';

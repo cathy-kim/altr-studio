@@ -201,7 +201,7 @@ export function createStudioHost(options: StudioHostOptions): StudioHostRuntime 
           await connections({ fresh: true }).catch(() => undefined);
         } else if (id === 'chatgpt') {
           await loginChatGPTWith({
-            store: tokens, signal,
+            store: tokens, signal, home,
             openUrl: (url) => {
               if (!current()) return;
               emit({ type: 'login', id, state: 'open-url', url });

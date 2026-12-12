@@ -3,9 +3,9 @@ import { nodeMessages } from '@opencharacter/core/locale/node-messages';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
-  chatgptRefresh, ConnectorError, createChatGPTConnector, createDirectApiConnector, createGeminiConnector,
+  ConnectorError, createChatGPTConnector, createDirectApiConnector, createGeminiConnector,
   createRefreshingTokenSource, directApiDetail, directApiPreset, GEMINI_PRESET, type ConnectionId, type ConnectionStatus, type Connector,
-  type Executor, type FetchLike, type ProviderId, type StoredToken,
+  refreshChatgptToken, type Executor, type FetchLike, type ProviderId, type StoredToken,
 } from '@opencharacter/core/studio';
 import { createClaudeCodeConnector, type SpawnLike } from '../claude-code.ts';
 import { fileTokenStore, UnreadableSecretsError } from '../token-store.ts';
@@ -57,9 +57,15 @@ export function createConnectionRegistry(deps: {
 }): ConnectionRegistry {
   const { home, fetch, now } = deps;
   const store = fileTokenStore(join(home, 'auth.json'));
-  const grok = createGrokConnection({ store, now, fetch, lock: deps.lock ?? createRefreshLock(home) });
+  const lock = deps.lock ?? createRefreshLock(home);
+  const grok = createGrokConnection({ store, now, fetch, lock });
+  // 갱신 토큰은 한 번 쓰면 바뀔 수 있어 프로세스 사이에서도 한 번만 갱신한다. 락을 잡은 뒤 다른 프로세스가 이미 바꿨으면 그 토큰을 쓴다.
   const chatgpt = createChatGPTConnector({ fetch, tokens: createRefreshingTokenSource({
-    provider: 'chatgpt', store, now, refresh: t => chatgptRefresh(fetch, t, now),
+    provider: 'chatgpt', store, now, refresh: t => lock.withLock('chatgpt', async () => {
+      const current = await store.load('chatgpt');
+      if (current && current.accessToken !== t.accessToken) return current;
+      return refreshChatgptToken(fetch, t, now);
+    }),
   }) });
   const apiKey = { async get() {
     const token = await store.load('openai-compatible');
@@ -69,6 +75,7 @@ export function createConnectionRegistry(deps: {
   const cliSpawn = (configDir?: string): SpawnLike => (bin, args, options) => {
     const env = cliEnv();
     if (bin === 'gemini' && options?.env?.GEMINI_CLI_HOME) env.GEMINI_CLI_HOME = options.env.GEMINI_CLI_HOME;
+    if (bin === 'gemini' && options?.env?.GEMINI_CLI_TRUST_WORKSPACE) env.GEMINI_CLI_TRUST_WORKSPACE = options.env.GEMINI_CLI_TRUST_WORKSPACE;
     if (bin === 'claude') env.CLAUDE_CONFIG_DIR = configDir ?? process.env.CLAUDE_CONFIG_DIR;
     return deps.spawn(bin, args, { ...options, env });
   };

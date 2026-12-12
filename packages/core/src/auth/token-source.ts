@@ -1,6 +1,7 @@
 import { engineMessages } from '../locale/messages/engineMessages.ts';
 import { ConnectorError, type AccessToken, type TokenSource } from '../connectors/types.ts';
 import type { ProviderId } from '@brnd-corp/altr-pack';
+import { chatgptAgentClientId } from './chatgpt-agent.ts';
 
 export interface StoredToken {
   accessToken: string;
@@ -8,6 +9,8 @@ export interface StoredToken {
   /** epoch ms */
   expiresAt?: number;
   accountId?: string;
+  /** 에이전트 로그인(Sign in with ChatGPT for agents)이 발급한 client id. 있으면 에이전트 토큰이다. */
+  clientId?: string;
 }
 
 export interface TokenStore {
@@ -27,7 +30,12 @@ export interface RefreshingOptions {
 const DEFAULT_SKEW_MS = 120_000;
 
 function toAccess(token: StoredToken): AccessToken {
-  return { accessToken: token.accessToken, ...(token.accountId !== undefined ? { accountId: token.accountId } : {}) };
+  const clientId = chatgptAgentClientId(token);
+  return {
+    accessToken: token.accessToken,
+    ...(token.accountId !== undefined ? { accountId: token.accountId } : {}),
+    ...(clientId !== undefined ? { clientId } : {}),
+  };
 }
 
 /** 저장된 토큰을 돌려주고, 만료가 가까우면 갱신해 저장한다. 동시에 불려도 갱신은 한 번만 한다. */

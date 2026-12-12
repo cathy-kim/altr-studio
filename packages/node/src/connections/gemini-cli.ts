@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ConnectorError, type Connector } from '@opencharacter/core/studio';
 import type { SpawnLike } from '../claude-code.ts';
-import { hasGeminiAppLogin } from '../login-gemini.ts';
+import { GEMINI_CLI_DISCONTINUED, GEMINI_CLI_TRUST_ENV, hasGeminiAppLogin } from '../login-gemini.ts';
 import { cliEnv } from '../win-exec.ts';
 import { readCliOutput } from './claude-status.ts';
 
@@ -42,13 +42,16 @@ export function createGeminiCliConnector(spawn: SpawnLike, options: { appHome?: 
         const child = spawn('gemini', [
           '-p', nodeMessages('replyInText'), '--model', req.model, '-o', 'json', '--policy', policy, '--admin-policy', policy,
           '--allowed-mcp-server-names', 'oc-no-servers', '--extensions', 'none',
-        ], { cwd, ...(appLogin && { env: { ...cliEnv(), GEMINI_CLI_HOME: options.appHome } }) });
+        ], { cwd, env: { ...cliEnv(), ...GEMINI_CLI_TRUST_ENV, ...(appLogin && { GEMINI_CLI_HOME: options.appHome }) } });
         const stop = () => child.kill('SIGKILL');
         stopSignal.addEventListener('abort', stop, { once: true });
         try {
           child.stdin.end([req.system, ...req.messages.map(m => m.role + ': ' + m.content)].join('\n\n'));
-          const [code, text] = await Promise.all([child.exit, readCliOutput(child.stdout, 1_048_576), readCliOutput(child.stderr, 0)]);
+          const [code, text, errors] = await Promise.all([child.exit, readCliOutput(child.stdout, 1_048_576), readCliOutput(child.stderr, 65_536)]);
           checkStopped();
+          if (code !== 0 && GEMINI_CLI_DISCONTINUED.test(text + '\n' + errors)) {
+            throw new ConnectorError('auth', nodeMessages('geminiCliPersonalSignInEnded'));
+          }
           if (code !== 0) throw new ConnectorError('unknown', nodeMessages('couldNotStartGeminiCli'));
           const result: unknown = JSON.parse(text);
           if (!result || typeof result !== 'object' || !('response' in result) || typeof result.response !== 'string') {

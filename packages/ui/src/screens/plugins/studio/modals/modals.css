@@ -74,6 +74,17 @@
 .oc-sv5m__pubdone b { display: block; overflow-wrap: anywhere; font-size: var(--oc-studio-type-title); font-weight: var(--oc-weight-semibold); }
 .oc-sv5m__pubdone small { display: block; margin-top: 3px; font-size: var(--oc-studio-type-body); color: var(--oc-studio-text-2); }
 
+/* 공유 패널: 이메일 칩 칸, 공개 범위 사다리, 900 미만 바텀 시트 안의 몸통. */
+.oc-sv5m__chipsbox { flex: 1; min-width: 0; }
+.oc-sv5m__scope { display: grid; gap: 6px; margin-top: 14px; }
+.oc-sv5m__ladder { display: grid; gap: 4px; }
+.oc-sv5m__step { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: var(--radius-md); box-shadow: var(--oc-studio-inset-line); }
+.oc-sv5m__step[data-on] { box-shadow: var(--oc-studio-inset-accent); }
+.oc-sv5m__step input { margin: 3px 0 0; accent-color: var(--oc-studio-accent); }
+.oc-sv5m__step span { display: grid; gap: 2px; }
+.oc-sv5m__step b { font-weight: var(--oc-weight-medium); }
+.oc-sv5m__step small { font-size: var(--oc-type-sm); line-height: 1.45; color: var(--oc-studio-text-3); }
+.oc-sv5m.oc-sv5m--sheet { width: auto; max-height: none; padding: 4px 14px 16px; box-shadow: none; border-radius: 0; }
 @media (max-width: 560px) {
   .oc-sv5m__opt { grid-template-columns: 64px minmax(0, 1fr); }
   .oc-sv5m__opt > .oc-sv5m__price { grid-column: 2; justify-self: start; }

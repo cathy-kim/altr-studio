@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { t, useI18n } from '../../../../i18n/index.ts';
 import { DEFAULT_TABS, closePanel, closedPanels, showPanel, type Panel, type TabsState } from './tabs.ts';
 import { WorkIcon, type WorkIconName } from './WorkIcons.tsx';
@@ -40,10 +40,13 @@ interface WorkShellProps {
   readonly overlay?: ReactNode;
   /** Sits at the right of the tab strip on every panel, such as the version history. */
   readonly extra?: ReactNode;
+  /** 팀 작품이면 대화 칸 위에 대화·활동 탭을 두고 활동 탭에 이것을 그린다. onActivity 는 활동 탭을 열 때 부른다. */
+  readonly activity?: ReactNode;
+  readonly onActivity?: () => void;
 }
 
 /** The Studio work screen body: the chat column and the tab card (the rail is WorkRail). Maximizing the card floats the chat over it. */
-export function WorkShell({ thread, chat, panels, tools, initialTabs = DEFAULT_TABS, overlay, focus, extra }: WorkShellProps) {
+export function WorkShell({ thread, chat, panels, tools, initialTabs = DEFAULT_TABS, overlay, focus, extra, activity, onActivity }: WorkShellProps) {
   useI18n();
   const [tabs, setTabs] = useState(initialTabs);
   useEffect(() => { if (focus) setTabs(state => showPanel(state, focus.panel)); }, [focus]);
@@ -59,9 +62,39 @@ export function WorkShell({ thread, chat, panels, tools, initialTabs = DEFAULT_T
       ? <button type="button" className="oc-sv5-chatbar" data-studio="chat-bar" aria-label={t('plugins-studio.v5AskAi')} title={t('plugins-studio.v5AskAi')} onClick={toggleMax}>
         <WorkIcon name="chat" size={16} /><VerticalLabel text={t('plugins-studio.v5AskAi')} />
       </button>
-      : <ChatColumn thread={thread} float={max} folded={folded} onFold={setFolded} onDock={toggleMax}>{chat}</ChatColumn>}
+      : <ChatColumn thread={thread} float={max} folded={folded} onFold={setFolded} onDock={toggleMax}>
+        {activity ? <ChatTabs chat={chat} activity={activity} {...(onActivity ? { onActivity } : {})} /> : chat}
+      </ChatColumn>}
     <TabCard tabs={tabs} onTabs={setTabs} max={max} onMax={toggleMax} panels={panels} tools={tools} extra={extra} fixed={fixed} />
     {overlay}
+  </div>;
+}
+
+/** 팀 작품의 대화 칸: 대화 · 활동 탭(활동은 이 작품의 팀 활동 목록). */
+function ChatTabs({ chat, activity, onActivity }: { readonly chat: ReactNode; readonly activity: ReactNode; readonly onActivity?: () => void }) {
+  const [tab, setTab] = useState<'chat' | 'activity'>('chat');
+  const pick = (next: 'chat' | 'activity') => { setTab(next); if (next === 'activity') onActivity?.(); };
+  const ids = useId();
+  // 탭 목록 안에서 좌우 화살표·Home·End 로 옮기고 그 탭에 포커스를 준다.
+  const onKey = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    const order = ['chat', 'activity'] as const;
+    const at = order.indexOf(tab);
+    const moves: Record<string, number> = { ArrowRight: at + 1, ArrowLeft: at - 1 + order.length, Home: 0, End: order.length - 1 };
+    const index = moves[event.key];
+    const next = index === undefined ? undefined : order[index % order.length];
+    if (!next) return;
+    event.preventDefault();
+    pick(next);
+    document.getElementById(ids + '-tab-' + next)?.focus();
+  };
+  return <div className="oc-sv5-chattabs" data-studio="chat-tabs">
+    <div role="tablist" className="oc-sv5-chattabs__list" aria-label={t('studio-team.chatTabs')} onKeyDown={onKey}>
+      {(['chat', 'activity'] as const).map(id => <button key={id} type="button" role="tab" id={ids + '-tab-' + id} aria-controls={ids + '-panel-' + id} aria-selected={tab === id} tabIndex={tab === id ? 0 : -1} data-studio="chat-tab" data-value={id}
+        onClick={() => pick(id)}>{t(id === 'chat' ? 'studio-team.tabChat' : 'studio-team.activity')}</button>)}
+    </div>
+    {/* 대화는 내리지 않고 숨긴다(쓰던 입력·스크롤을 잃지 않게). */}
+    <div className="oc-sv5-chattabs__body" role="tabpanel" id={ids + '-panel-chat'} aria-labelledby={ids + '-tab-chat'} data-studio="chat-tab-chat" hidden={tab !== 'chat'}>{chat}</div>
+    <div className="oc-sv5-chattabs__body oc-sv5-chattabs__activity" role="tabpanel" id={ids + '-panel-activity'} aria-labelledby={ids + '-tab-activity'} data-studio="chat-tab-activity" hidden={tab !== 'activity'}>{tab === 'activity' ? activity : null}</div>
   </div>;
 }
 
