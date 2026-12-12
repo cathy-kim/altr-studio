@@ -2,7 +2,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validateWorld } from '@altr/world-format';
+import { validateWorld } from '@brnd-corp/altr-world-format';
 import { expect, test } from 'vitest';
 import { ALL_CASES } from '../../../../../../../world-format/src/fixtures/cases.ts';
 import { ERROR_CODES } from './game-model.ts';

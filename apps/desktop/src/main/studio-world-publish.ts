@@ -10,7 +10,7 @@
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { validateWorld, worldHash, type WorldError } from '@altr/world-format';
+import { validateWorld, worldHash, type WorldError } from '@brnd-corp/altr-world-format';
 import { createHttpTransport, McpHttpError, type FetchLike, type JsonRpcMessage } from '@opencharacter/core/studio';
 import type { SafeStorageProvider } from './auth-store.ts';
 import { desktopMessages } from './locale/messages/desktopMessages.ts';

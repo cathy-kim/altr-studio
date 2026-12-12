@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { canonicalJson, signingPayload } from './canonical.ts';
-import { PackManifestSchema } from '@altr/pack';
+import { PackManifestSchema } from '@brnd-corp/altr-pack';
 
 const manifest = PackManifestSchema.parse({
   id: 'mail', version: '1.0.0', name: '집배원', kind: 'character', creator: '나', rating: 'all', price: 0, license: 'CC-BY-4.0',

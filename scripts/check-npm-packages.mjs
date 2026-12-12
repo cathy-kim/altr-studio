@@ -17,34 +17,34 @@ import { gunzipSync } from 'node:zlib';
 const ROOT = process.cwd();
 /** Named exports each entry point must have (Node ESM smoke test). */
 const SMOKE = {
-  '@altr/pack': ['readOcpack', 'parsePackJson', 'verifyManifestSignature', 'LOCALES'],
-  '@altr/pack/languages': ['LOCALES', 'MARKETS'],
-  '@altr/pack/messages': ['setPackMessages'],
-  '@altr/plugin-api': ['parseManifest', 'computeTrust', 'PAGE_TOKENS'],
-  '@altr/world-format': ['validateWorld', 'storyPackToWorld', 'worldHash', 'WORLD_LIMITS'],
+  '@brnd-corp/altr-pack': ['readOcpack', 'parsePackJson', 'verifyManifestSignature', 'LOCALES'],
+  '@brnd-corp/altr-pack/languages': ['LOCALES', 'MARKETS'],
+  '@brnd-corp/altr-pack/messages': ['setPackMessages'],
+  '@brnd-corp/altr-plugin-api': ['parseManifest', 'computeTrust', 'PAGE_TOKENS'],
+  '@brnd-corp/altr-world-format': ['validateWorld', 'storyPackToWorld', 'worldHash', 'WORLD_LIMITS'],
 };
 /**
  * TypeScript lines per package. Each block has a wrong call under @ts-expect-error:
  * it only compiles when the declarations are real types and not any.
  */
 const TYPES = {
-  '@altr/pack': [
-    "import { readOcpack, type PackManifest } from '@altr/pack';",
-    "import { LOCALES } from '@altr/pack/languages';",
-    "import { setPackMessages } from '@altr/pack/messages';",
+  '@brnd-corp/altr-pack': [
+    "import { readOcpack, type PackManifest } from '@brnd-corp/altr-pack';",
+    "import { LOCALES } from '@brnd-corp/altr-pack/languages';",
+    "import { setPackMessages } from '@brnd-corp/altr-pack/messages';",
     'export const locales: readonly string[] = LOCALES;',
     'export type PackUses = [PackManifest, typeof readOcpack, typeof setPackMessages];',
     '// @ts-expect-error setPackMessages takes one argument',
     'setPackMessages({ message: () => \'\', issue: () => \'\' }, 1);',
   ],
-  '@altr/plugin-api': [
-    "import { parseManifest, type PluginManifest } from '@altr/plugin-api';",
+  '@brnd-corp/altr-plugin-api': [
+    "import { parseManifest, type PluginManifest } from '@brnd-corp/altr-plugin-api';",
     'export type PluginUses = [PluginManifest, typeof parseManifest];',
     '// @ts-expect-error parseManifest needs the raw value and a context',
     'parseManifest();',
   ],
-  '@altr/world-format': [
-    "import { validateWorld, type World } from '@altr/world-format';",
+  '@brnd-corp/altr-world-format': [
+    "import { validateWorld, type World } from '@brnd-corp/altr-world-format';",
     'export type WorldUses = [World];',
     'export const checked = validateWorld({});',
     '// @ts-expect-error validateWorld takes an input and options, not three arguments',
@@ -164,7 +164,7 @@ try {
     if (packed.license !== 'Apache-2.0') fail(`${manifest.name}: license is ${packed.license}`);
   }
 
-  // Install the tarballs into an empty project. overrides make plugin-api's @altr/pack come from the local tarball too.
+  // Install the tarballs into an empty project. overrides make plugin-api's @brnd-corp/altr-pack come from the local tarball too.
   const consumer = join(work, 'consumer');
   mkdirSync(consumer);
   const local = Object.fromEntries(Object.entries(tarballs).map(([name, file]) => [name, `file:${file.replace(/\\/g, '/')}`]));

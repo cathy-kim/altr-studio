@@ -1,4 +1,4 @@
-import { ACT_KINDS } from '@altr/world-format';
+import { ACT_KINDS } from '@brnd-corp/altr-world-format';
 import { ChoiceField, Group, NumberField, Repeat, RequiresField, TextField, WordsField, WorldGameScope, m, type WorldEditorProps } from './fields.tsx';
 
 function NpcFields({ path }: { readonly path: string }) {

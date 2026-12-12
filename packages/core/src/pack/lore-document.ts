@@ -1,5 +1,5 @@
 import { Document, isMap, isScalar, isSeq, parse, parseDocument, stringify, visit, YAMLMap, YAMLSeq, type Node } from 'yaml';
-import { canonicalJson, CharacterSchema, StorySchema, type Character, type LoreEntry, type Story } from '@altr/pack';
+import { canonicalJson, CharacterSchema, StorySchema, type Character, type LoreEntry, type Story } from '@brnd-corp/altr-pack';
 
 const SCHEMA_KEYS = new Set(['id', 'keys', 'content', 'extensions']);
 

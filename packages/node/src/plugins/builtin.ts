@@ -9,7 +9,7 @@ import {
   ACT_KINDS, byteLength, describeError, EPISODE_KINDS, FLOW_LIMITS, ID_PATTERN, PLAY_LIMITS, SKY_SEASON_RULES, SKY_SEASONS, SKY_TIMES, SKY_WEATHERS,
   TEMPERS, TIER_ADULT_AGE, validateWorld, withEngineKeys, WORLD_BASES, WORLD_FORMAT, WORLD_LANGS, WORLD_LIMITS, WORLD_MAX_BYTES, WORLD_TIERS,
   type ValidateResult,
-} from '@altr/world-format';
+} from '@brnd-corp/altr-world-format';
 import {
   BUILTIN_PLUGIN_IDS, coverTool, createHttpTransport, createLoopExecutor, createMcpClient, lintPack, localizedSkillPath, parseManifest, parseSkillMd, t, untrusted,
   type AssetInfo, type CallContext, type ChatMessage, type CheckedResource,
@@ -119,7 +119,7 @@ const WORLD_TOOLS: Record<string, { key?: string; description: string }> = {
   write_world: { key: 'world', description: 'Check a segye.world/1 document and, only if it passes, save it to the work as world/world.json.' },
 };
 
-/** get_world_schema 의 답. 값은 모두 @altr/world-format 상수에서 온다. example 은 검사를 통과하는 가장 작은 문서다. */
+/** get_world_schema 의 답. 값은 모두 @brnd-corp/altr-world-format 상수에서 온다. example 은 검사를 통과하는 가장 작은 문서다. */
 function worldSchema() {
   return {
     format: WORLD_FORMAT, maxBytes: WORLD_MAX_BYTES, langs: WORLD_LANGS, bases: WORLD_BASES, tiers: WORLD_TIERS, adultTierMinAge: TIER_ADULT_AGE,

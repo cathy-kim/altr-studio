@@ -1,7 +1,7 @@
 import { engineMessages } from '../locale/messages/engineMessages.ts';
 import type { Locale } from '../locale/settings.ts';
-import type { CostClass, ToolEffect } from '@altr/plugin-api';
-import type { ProviderId } from '@altr/pack';
+import type { CostClass, ToolEffect } from '@brnd-corp/altr-plugin-api';
+import type { ProviderId } from '@brnd-corp/altr-pack';
 
 export interface ToolCall {
   id: string;

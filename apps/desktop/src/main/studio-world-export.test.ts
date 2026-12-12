@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, test } from 'vitest';
-import { validateWorld, type World } from '@altr/world-format';
+import { validateWorld, type World } from '@brnd-corp/altr-world-format';
 import { loadPack } from '@opencharacter/core/studio';
 import { nodePackFs, scaffoldPack } from '@opencharacter/node/studio';
 import { createStudioExport } from './studio-export.ts';

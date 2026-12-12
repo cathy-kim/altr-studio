@@ -29,7 +29,7 @@ importers:
 
   apps/desktop:
     devDependencies:
-      '@altr/world-format':
+      '@brnd-corp/altr-world-format':
         specifier: workspace:*
         version: link:../../packages/world-format
       '@opencharacter/core':
@@ -86,10 +86,10 @@ importers:
 
   packages/core:
     dependencies:
-      '@altr/pack':
+      '@brnd-corp/altr-pack':
         specifier: workspace:*
         version: link:../pack
-      '@altr/plugin-api':
+      '@brnd-corp/altr-plugin-api':
         specifier: workspace:*
         version: link:../plugin-api
       fflate:
@@ -104,7 +104,7 @@ importers:
 
   packages/node:
     dependencies:
-      '@altr/world-format':
+      '@brnd-corp/altr-world-format':
         specifier: workspace:*
         version: link:../world-format
       '@opencharacter/core':
@@ -135,7 +135,7 @@ importers:
 
   packages/plugin-api:
     dependencies:
-      '@altr/pack':
+      '@brnd-corp/altr-pack':
         specifier: workspace:^
         version: link:../pack
       zod:
@@ -144,10 +144,10 @@ importers:
 
   packages/ui:
     dependencies:
-      '@altr/plugin-api':
+      '@brnd-corp/altr-plugin-api':
         specifier: workspace:*
         version: link:../plugin-api
-      '@altr/world-format':
+      '@brnd-corp/altr-world-format':
         specifier: workspace:*
         version: link:../world-format
       '@fontsource-variable/geist':

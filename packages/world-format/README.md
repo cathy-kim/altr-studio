@@ -1,4 +1,4 @@
-# @altr/world-format
+# @brnd-corp/altr-world-format
 
 ALTR World 세계 문서 형식(`segye.world/1`, `world.json` 하나)의 타입·상한·검사기·정규화 해시와 Studio story 팩 변환기다.
 라이선스는 Apache-2.0(`LICENSE`). 바깥 의존이 없고 Node 내장 모듈을 import 하지 않아 브라우저에서도 돈다(해시는 `globalThis.crypto.subtle`).
@@ -12,7 +12,7 @@ ALTR World 세계 문서 형식(`segye.world/1`, `world.json` 하나)의 타입�
 - `WORLD_LIMITS`·`FLOW_LIMITS`·`PLAY_LIMITS` 등: 상한과 허용 목록.
 
 ```ts
-import { storyPackToWorld, validateWorld, worldHash } from '@altr/world-format';
+import { storyPackToWorld, validateWorld, worldHash } from '@brnd-corp/altr-world-format';
 
 const { world, report, validation } = storyPackToWorld(pack);
 if (!validation.ok) console.log(validation.errors);

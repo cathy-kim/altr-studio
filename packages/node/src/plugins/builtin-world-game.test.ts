@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, readdir, readFile, realpath, rm, symlink, writeFile } f
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { WORLD_FORMAT, WORLD_MAX_BYTES } from '@altr/world-format';
+import { WORLD_FORMAT, WORLD_MAX_BYTES } from '@brnd-corp/altr-world-format';
 import {
   approvePlan, checkFs, checkNet, createPlan, createToolGateway, parseManifest,
   type ChatEvent, type ChatRequest, type Connector, type Locale,

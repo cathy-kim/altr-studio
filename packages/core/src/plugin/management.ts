@@ -1,5 +1,5 @@
 import { EngineMessageError } from '../locale/messages/engineMessages.ts';
-import type { PluginOrigin, PluginPermissions, PluginPrice, RunsOn } from '@altr/plugin-api';
+import type { PluginOrigin, PluginPermissions, PluginPrice, RunsOn } from '@brnd-corp/altr-plugin-api';
 import type { MediaKind } from './api.ts';
 
 export interface PluginUsage { texts: number; images: number; credits: number; songs: number }

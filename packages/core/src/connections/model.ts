@@ -1,4 +1,4 @@
-import type { ChatProviderId } from '@altr/pack';
+import type { ChatProviderId } from '@brnd-corp/altr-pack';
 
 /**
  * AI 연결(구독 로그인·직접 API)의 공용 타입. Studio 와 본 앱(Story)이 같이 쓴다.

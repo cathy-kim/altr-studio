@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import type { Pack } from '@altr/pack';
+import type { Pack } from '@brnd-corp/altr-pack';
 import { productionDefaults } from './production.ts';
 import { isProductionSpec, productionGaps } from './production-check.ts';
 

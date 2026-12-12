@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, test, vi } from 'vitest';
-import type { World } from '@altr/world-format';
+import type { World } from '@brnd-corp/altr-world-format';
 import { scaffoldPack } from '@opencharacter/node/studio';
 import { WorldExportError, exportWorld, loadWorldDraft, saveWorldDraft } from './studio-world-export.ts';
 

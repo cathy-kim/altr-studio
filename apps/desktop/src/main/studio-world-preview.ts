@@ -7,7 +7,7 @@
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { validateWorld, withEngineKeys } from '@altr/world-format';
+import { validateWorld, withEngineKeys } from '@brnd-corp/altr-world-format';
 import { toolFailure, type WorldCall, type WorldResult } from './studio-world-auth.ts';
 
 /** 작품 id → World Studio 초안 {id, version}. 토큰은 없다. */

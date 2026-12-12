@@ -4,7 +4,7 @@
  * 기본 select·checkbox·details 대신 Studio 부품(StudioSelect·StudioToggle)을 쓴다.
  */
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import type { WorldError } from '@altr/world-format';
+import type { WorldError } from '@brnd-corp/altr-world-format';
 import { t, useI18n } from '../../../../../i18n/index.ts';
 import { StudioSelect } from '../../../StudioSelect.tsx';
 import { StudioToggle } from '../../../StudioToggle.tsx';

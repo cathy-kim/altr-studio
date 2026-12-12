@@ -1,6 +1,6 @@
 // 판매 목록(플러그인·작품)·구매 이용권·작가 장부 항목의 모양. Studio 출판·마켓 화면과 서버가 같이 쓴다(공개). 계산은 비공개 모듈에 있다.
-import type { CostClass, License, PluginKind, PluginManifest, PluginPrice, RunsOn } from '@altr/plugin-api';
-import type { ChatProviderId, PackGenre, Rating } from '@altr/pack';
+import type { CostClass, License, PluginKind, PluginManifest, PluginPrice, RunsOn } from '@brnd-corp/altr-plugin-api';
+import type { ChatProviderId, PackGenre, Rating } from '@brnd-corp/altr-pack';
 import type { Currency, Money } from './currency.ts';
 import type { Locale, Market } from '../locale/settings.ts';
 

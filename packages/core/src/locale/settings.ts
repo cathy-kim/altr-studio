@@ -1,5 +1,5 @@
-// 언어·시장 목록의 정본은 팩 포맷(@altr/pack)이다: 앱 언어와 팩이 받는 언어가 같다.
-import { LOCALES, MARKETS, type Locale, type Market } from '@altr/pack/languages';
+// 언어·시장 목록의 정본은 팩 포맷(@brnd-corp/altr-pack)이다: 앱 언어와 팩이 받는 언어가 같다.
+import { LOCALES, MARKETS, type Locale, type Market } from '@brnd-corp/altr-pack/languages';
 export { LOCALES, MARKETS, type Locale, type Market };
 export const SELECTABLE_LOCALES = LOCALES;
 export const GENDERS = ['male', 'female', 'unspecified'] as const;

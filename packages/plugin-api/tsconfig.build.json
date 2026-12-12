@@ -6,8 +6,8 @@
     "emitDeclarationOnly": false,
     "rewriteRelativeImportExtensions": true,
     "paths": {
-      "@altr/pack": ["../pack/dist/index.d.ts"],
-      "@altr/pack/*": ["../pack/dist/*.d.ts"]
+      "@brnd-corp/altr-pack": ["../pack/dist/index.d.ts"],
+      "@brnd-corp/altr-pack/*": ["../pack/dist/*.d.ts"]
     }
   },
   "include": ["src"],

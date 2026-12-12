@@ -49,8 +49,8 @@ export function tokenFromResponse(json: Record<string, unknown>, now: () => numb
   };
 }
 
-// base64url 정본은 @altr/pack(서명 검증과 같은 인코딩).
-export { base64UrlEncode } from '@altr/pack';
+// base64url 정본은 @brnd-corp/altr-pack(서명 검증과 같은 인코딩).
+export { base64UrlEncode } from '@brnd-corp/altr-pack';
 
 export function base64UrlDecodeText(text: string): string {
   const padded = text.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(text.length / 4) * 4, '=');

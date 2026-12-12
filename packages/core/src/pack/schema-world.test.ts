@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { CharacterSchema, StorySchema } from '@altr/pack';
+import { CharacterSchema, StorySchema } from '@brnd-corp/altr-pack';
 
 const episodes = [{ id: 'free', title: '자유 대화', goal: '세계를 둘러본다', advanceWhen: '끝나지 않는다' }];
 const character = { id: 'rowan', name: '로완', persona: '검사', speech: '짧게', greeting: '*고개를 든다.*' };

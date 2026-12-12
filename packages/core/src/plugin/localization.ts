@@ -1,5 +1,5 @@
 import type { Locale } from '../locale/settings.ts';
-import type { PluginManifest } from '@altr/plugin-api';
+import type { PluginManifest } from '@brnd-corp/altr-plugin-api';
 
 export function localizedSkillPath(path: string, locale: Locale) {
   return path.replace(/\.md$/iu, '') + '.' + locale + '.md';

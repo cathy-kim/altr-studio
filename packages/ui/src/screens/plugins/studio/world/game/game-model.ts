@@ -1,5 +1,5 @@
 /**
- * Studio 세계 게임(segye.world/1) 편집 상태. 문서를 고칠 때마다 @altr/world-format 의 validateWorld 로 다시 검사하고,
+ * Studio 세계 게임(segye.world/1) 편집 상태. 문서를 고칠 때마다 @brnd-corp/altr-world-format 의 validateWorld 로 다시 검사하고,
  * 등급(teen·general·adult)을 고르기 전에는 문서가 맞아도 내보내기를 막는다.
  * 검사 규칙은 형식 패키지가 정본이다. 여기서는 복사하지 않고 부르기만 한다.
  */
@@ -7,7 +7,7 @@ import {
   ACT_KINDS, DIRECTION_STRENGTHS, EPISODE_KINDS, ITEM_SOURCE_FIELDS, ITEM_USE_FIELDS, PERSONA_KINDS, PERSONA_VISIBILITY, REQ_OPS,
   SKY_SEASON_RULES, SKY_SEASONS, SKY_TIMES, SKY_WEATHERS, STATE_KINDS, STATE_TARGETS, TEMPERS, WORLD_BASES, WORLD_FORMAT, WORLD_LANGS,
   validateWorld, withEngineKeys, type World, type WorldError, type WorldTier,
-} from '@altr/world-format';
+} from '@brnd-corp/altr-world-format';
 
 /** 등급을 고르지 않았을 때 tier 칸에 붙이는 편집기 전용 오류 코드(형식 검사기는 등급이 없으면 teen 으로 본다). */
 export const TIER_REQUIRED = 'tier_required';

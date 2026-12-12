@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { parseManifest } from '@altr/plugin-api';
+import { parseManifest } from '@brnd-corp/altr-plugin-api';
 import { checkFs, checkNet } from './permissions.ts';
 import { parseSkillMd } from './skill-md.ts';
 

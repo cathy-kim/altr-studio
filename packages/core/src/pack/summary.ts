@@ -1,6 +1,6 @@
-import type { Rating } from '@altr/pack';
+import type { Rating } from '@brnd-corp/altr-pack';
 import type { Locale, Market } from '../locale/settings.ts';
-import type { PluginPrice } from '@altr/plugin-api';
+import type { PluginPrice } from '@brnd-corp/altr-plugin-api';
 
 /** 보관함 목록에 쓰는 팩 요약. 경로는 이 기기의 절대 경로다. */
 export interface PackSummary {

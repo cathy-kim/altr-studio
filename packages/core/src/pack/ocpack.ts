@@ -1,9 +1,9 @@
-// `.ocpack` 만들기. 읽기(readOcpack)는 @altr/pack 에 있다.
+// `.ocpack` 만들기. 읽기(readOcpack)는 @brnd-corp/altr-pack 에 있다.
 import { EngineMessageError, engineMessages } from '../locale/messages/engineMessages.ts';
-import { ArchiveError, compareCodeUnits, hashFiles, OCPACK_LIMITS, packJsonBytes, parsePackJson, type HashBytes, type PackManifest } from '@altr/pack';
+import { ArchiveError, compareCodeUnits, hashFiles, OCPACK_LIMITS, packJsonBytes, parsePackJson, type HashBytes, type PackManifest } from '@brnd-corp/altr-pack';
 import { deterministicZip } from '../archive/zip.ts';
 
-export { OCPACK_LIMITS, readOcpack, type OcpackRead } from '@altr/pack';
+export { OCPACK_LIMITS, readOcpack, type OcpackRead } from '@brnd-corp/altr-pack';
 
 /** `.ocpack` 에 넣는 파일. 숨김 파일·하위 폴더·그 밖의 형식은 뺀다. */
 export const PACK_INCLUDE = /^(?:pack\.json|character\.yaml|images\.yaml|about\.md|detail\.html|about\/[^/.\\][^/\\]*\.md|story\/[^/.][^/]*\.ya?ml|lorebook\/[^/.][^/]*\.ya?ml|assets\/[^/.\\][^/\\]*\.(?:png|jpg|jpeg|webp|mp3|ogg|wav|m4a|mp4)|audio\/(?:index\.json|[a-zA-Z0-9_-]+\.(?:mp3|wav|ogg|m4a)))$/;

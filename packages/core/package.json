@@ -12,8 +12,8 @@
     "./locale/testing": "./src/locale/testing.ts"
   },
   "dependencies": {
-    "@altr/pack": "workspace:*",
-    "@altr/plugin-api": "workspace:*",
+    "@brnd-corp/altr-pack": "workspace:*",
+    "@brnd-corp/altr-plugin-api": "workspace:*",
     "fflate": "~0.8",
     "yaml": "^2.6.0",
     "zod": "^4.6.7"

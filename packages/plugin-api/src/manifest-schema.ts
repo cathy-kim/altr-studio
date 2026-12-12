@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { RESERVED_COMMANDS } from './pack-command.ts';
 export { packCommand, RESERVED_COMMANDS } from './pack-command.ts';
-import { AccountProviderIdSchema, imageInfo, isCreativeBuiltinId, LOCALES, PATH_SEGMENT_ID, PluginIdSchema, SHA256_TAG, SignatureSchema, type Locale, type ProviderId, type Signature } from '@altr/pack';
+import { AccountProviderIdSchema, imageInfo, isCreativeBuiltinId, LOCALES, PATH_SEGMENT_ID, PluginIdSchema, SHA256_TAG, SignatureSchema, type Locale, type ProviderId, type Signature } from '@brnd-corp/altr-pack';
 
 /** 목록 그림(표지·미리보기) 바이트의 MIME 형식. png·jpeg·webp 이고 크기를 읽을 수 있을 때만 돌려준다. */
 export function coverRefMimeType(bytes: Uint8Array) {

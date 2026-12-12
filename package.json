@@ -11,7 +11,7 @@
     "test": "vitest run",
     "typecheck": "tsc -b",
     "desktop:dev": "cd apps/desktop && ./node_modules/.bin/electron-vite dev",
-    "packages:build": "pnpm --filter @altr/pack --filter @altr/plugin-api --filter @altr/world-format run build",
+    "packages:build": "pnpm --filter @brnd-corp/altr-pack --filter @brnd-corp/altr-plugin-api --filter @brnd-corp/altr-world-format run build",
     "packages:check": "node scripts/check-npm-packages.mjs"
   },
   "devDependencies": {

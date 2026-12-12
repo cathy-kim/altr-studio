@@ -1,5 +1,5 @@
 import type { PackFs } from './load.ts';
-import type { PackManifest } from '@altr/pack';
+import type { PackManifest } from '@brnd-corp/altr-pack';
 
 /**
  * 작품 상세 HTML(manifest.detailHtml 이 가리키는 detail.html). 상세 화면 머리 아래 내용 구역을 작가가 쓴 HTML 로 채운다.

@@ -1,4 +1,4 @@
-export * from '@altr/plugin-api';
+export * from '@brnd-corp/altr-plugin-api';
 export * from './localization.ts';
 export * from './skill-md.ts';
 export * from './permissions.ts';

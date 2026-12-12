@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { lintPack, MAX_PERSONA_PROHIBITIONS, pathIssues, PLACEHOLDER_MARK, prohibitionCount, publishIssues } from './lint.ts';
-import { CharacterSchema, PackManifestSchema, SceneSchema, type AssetInfo, type Pack } from '@altr/pack';
+import { CharacterSchema, PackManifestSchema, SceneSchema, type AssetInfo, type Pack } from '@brnd-corp/altr-pack';
 
 /** 견본 이야기 팩(비 오는 날의 책방). */
 function seoha(): Pack {

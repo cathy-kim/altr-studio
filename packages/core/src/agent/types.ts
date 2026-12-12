@@ -1,7 +1,7 @@
 import type { ChatMessage, ErrorKind, ToolCall, ToolResult, ToolSpec } from '../connectors/types.ts';
-import type { ProviderId } from '@altr/pack';
+import type { ProviderId } from '@brnd-corp/altr-pack';
 import type { InstalledPluginView } from '../plugin/api.ts';
-import type { CostClass, PluginPermissions, ToolEffect } from '@altr/plugin-api';
+import type { CostClass, PluginPermissions, ToolEffect } from '@brnd-corp/altr-plugin-api';
 
 export interface PlanStep { stepId: string; pluginId: string; tool?: string; summary: string; cost: CostClass; estimateKrw: number }
 export interface BillingAccount { method:string; balance:number; unit:string; asOf:number }

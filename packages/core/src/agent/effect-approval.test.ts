@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from 'vitest';
 import type { ToolSpec } from '../connectors/types.ts';
 import type { InstalledPluginView } from '../plugin/api.ts';
-import type { ToolEffect } from '@altr/plugin-api';
+import type { ToolEffect } from '@brnd-corp/altr-plugin-api';
 import { approvePlan, createPlan, createToolGateway } from './index.ts';
 import type { ApprovalPort, ToolGatewayDeps, ToolHandler } from './types.ts';
 

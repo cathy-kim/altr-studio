@@ -2,7 +2,7 @@
 // 공개 모듈만 다시 내보낸다: 팩 포맷·검사, 플러그인 계약·실행, 작업 요청 에이전트, MCP, AI 연결, 로케일, Studio 모델, 판매 목록 모양.
 // Story 엔진·기억·릴레이·프롬프트 조립·대화 트리는 여기서 닿지 않는다(본 앱의 구조 시험이 막는다). 본 앱 진입점(index.ts)은 이것을 확장한다.
 
-// @altr/pack 문구 키를 엔진·검증 문구로 옮기는 번역을 먼저 끼운다(index.ts 와 같다).
+// @brnd-corp/altr-pack 문구 키를 엔진·검증 문구로 옮기는 번역을 먼저 끼운다(index.ts 와 같다).
 import './pack/sdk-messages.ts';
 
 export * from './locale/settings.ts';
@@ -10,7 +10,7 @@ export * from './locale/runtime.ts';
 export { validationMessage } from './locale/messages/validation.ts';
 export { validationErrorText } from './locale/validation-error.ts';
 
-export * from '@altr/pack';
+export * from '@brnd-corp/altr-pack';
 export * from './pack/load.ts';
 export * from './pack/genres.ts';
 export * from './pack/detail-html.ts';

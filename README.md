@@ -19,8 +19,8 @@ pnpm desktop:dev   # run the desktop studio in development mode
 
 ## npm packages
 
-The pack SDK and the plugin contract are published to npm for plugin authors and tools: `npm install @altr/pack @altr/plugin-api`.
-`@altr/world-format` is not published yet: it stays private until its release is approved.
+The pack SDK and the plugin contract are published to npm for plugin authors and tools: `npm install @brnd-corp/altr-pack @brnd-corp/altr-plugin-api`.
+`@brnd-corp/altr-world-format` is not published yet: it stays private until its release is approved.
 Maintainers build them with `pnpm packages:build`, check the tarballs with `pnpm packages:check`, and publish with `pnpm publish` only
 (it swaps `exports` for `publishConfig.exports` and `workspace:^` for version ranges; `npm publish` is refused).
 
