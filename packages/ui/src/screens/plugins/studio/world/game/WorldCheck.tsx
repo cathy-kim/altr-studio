@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { WORLD_TIERS, type WorldTier } from '@altr/world-format';
 import { useI18n } from '../../../../../i18n/index.ts';
 import { errorText, m, type WorldEditorProps } from './fields.tsx';
@@ -12,7 +12,8 @@ export interface WorldCheckProps extends WorldEditorProps {
   /** 오류를 눌렀을 때 그 칸 경로로 옮겨 간다. */
   readonly onJump: (path: string) => void;
   /** world.json 내보내기. 없으면 버튼을 그리지 않는다. 등급 미선택·오류가 있으면 버튼이 막힌다. */
-  readonly onExport?: () => void;
+  /** 내보내기. Promise 를 돌려주면 끝날 때까지 버튼을 잠근다. */
+  readonly onExport?: () => void | Promise<void>;
   /** 내보내기 줄 아래에 둘 것(World 올리기 줄). */
   readonly children?: ReactNode;
 }
@@ -20,6 +21,12 @@ export interface WorldCheckProps extends WorldEditorProps {
 /** 이용 등급 고르기·검사 오류 목록·내보내기. 등급을 고르기 전에는 문서가 맞아도 내보낼 수 없다. */
 export function WorldCheck({ state, onChange, onJump, onExport, children }: WorldCheckProps) {
   const { locale } = useI18n();
+  const [exportBusy, setExportBusy] = useState(false);
+  const handleExport = onExport ? async () => {
+    if (exportBusy) return;
+    setExportBusy(true);
+    try { await onExport(); } finally { setExportBusy(false); }
+  } : undefined;
   const tier = state.doc.tier;
   const errors = state.errors.filter(error => error.code !== TIER_REQUIRED);
   const status = !state.tierChosen ? m('exportBlockedTier') : errors.length > 0 ? m('exportBlockedErrors') : m('exportReady', { bytes: state.bytes ?? 0 });
@@ -66,7 +73,7 @@ export function WorldCheck({ state, onChange, onJump, onExport, children }: Worl
     </section>
 
     {onExport && <div className="wg-export">
-      <button type="button" className="studio-mini" disabled={state.exportDisabled} onClick={onExport} aria-describedby="wg-export-status">{m('export')}</button>
+      <button type="button" className="studio-mini" disabled={state.exportDisabled || exportBusy} onClick={handleExport} aria-describedby="wg-export-status">{m('export')}</button>
       <small id="wg-export-status" role="status">{status}</small>
     </div>}
     {children}

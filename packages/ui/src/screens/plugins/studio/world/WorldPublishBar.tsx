@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { t, useI18n } from '../../../../i18n/index.ts';
 import type { WorldPublishApi, WorldPublishCode, WorldPublishError, WorldPublishFailure, WorldPublishSubmission } from '../../../../studio-context.ts';
 import { TIER_REQUIRED, type WorldGameState } from './game/game-model.ts';
+import { errorText } from './game/fields.tsx';
 import './game/game.css';
 
 // 연결 계약(WorldPublishApi 등)은 앱이 Studio 컨텍스트에 넣는 몫이라 studio-context.ts 에 둔다. 이 화면을 import 하던 곳을 위해 다시 내보낸다.
@@ -24,7 +25,7 @@ const statusText = (row: WorldPublishSubmission) => p(STATUS_KEY[row.status], { 
 
 /** World 게임 검사 칸 아래의 올리기 줄: 로그인, 시험 플레이(내 초안 미리보기), 공개 신청, 내 제출·내리기. */
 export function WorldPublishBar({ api, workId, state, onJump }: WorldPublishBarProps) {
-  useI18n();
+  const { locale } = useI18n();
   const [auth, setAuth] = useState<Auth>('loading');
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState<'submit' | 'overwrite' | null>(null);
@@ -114,6 +115,7 @@ export function WorldPublishBar({ api, workId, state, onJump }: WorldPublishBarP
           <button type="button" className="studio-mini" disabled={busy || state.exportDisabled} onClick={() => setConfirm('submit')}>{p('submit')}</button>
           <button type="button" className="studio-mini" disabled={busy} aria-pressed={rows !== null} onClick={toggleRows}>{p('mySubmissions')}</button>
           {busy && <small role="status">{p('working')}</small>}
+          {!busy && previewBlocked && <small role="status">{p('previewBlocked')}</small>}
         </div>
         {confirm === 'submit' && <div className="wg-export">
           <small>{p('submitConfirm')}</small>
@@ -132,8 +134,8 @@ export function WorldPublishBar({ api, workId, state, onJump }: WorldPublishBarP
         {notice.errors.length > 0 && <ul className="wg-errors">
           {notice.errors.map((error, index) => <li key={`${error.path}-${error.code}-${index}`}>
             {onJump && error.path
-              ? <button type="button" className="wg-error" onClick={() => onJump(error.path)}><code>{error.path}</code> <span className="wg-error__code">{error.code}</span></button>
-              : <span className="wg-error"><code>{error.path || '/'}</code> <span className="wg-error__code">{error.code}</span></span>}
+              ? <button type="button" className="wg-error" onClick={() => onJump(error.path)}><code>{error.path}</code> <span className="wg-error__code">{errorText(error, locale)}</span></button>
+              : <span className="wg-error"><code>{error.path || '/'}</code> <span className="wg-error__code">{errorText(error, locale)}</span></span>}
           </li>)}
         </ul>}
       </div>}
@@ -143,6 +145,7 @@ export function WorldPublishBar({ api, workId, state, onJump }: WorldPublishBarP
         : <ul className="wg-errors" aria-label={p('mySubmissions')}>
           {rows.map(row => <li key={row.id} className="wg-error-row">
             <span>{statusText(row)}</span>
+            {row.status === 'rejected' && row.reviewReason && row.reviewReason !== 'withdrawn' && <small>{row.reviewReason}</small>}
             {row.status !== 'rejected' && <button type="button" className="studio-mini" disabled={busy} aria-label={`${p('unpublish')}: ${row.name}`}
               onClick={() => void unpublish(row.id)}>{p('unpublish')}</button>}
           </li>)}

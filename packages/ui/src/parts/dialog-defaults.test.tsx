@@ -8,7 +8,7 @@ import { Popover } from './Popover.tsx';
 import { Sheet } from './Sheet.tsx';
 import { KEY_STEP } from './useFloatingPanel.tsx';
 
-// 모달·팝업 기본 동작(T-20261210-53da): 가운데, X·Esc 닫기, 끌어 옮기기(화면 안 가둠), 크기 조정(최소·최대), 창 크기 변경 뒤 화면 안.
+// 모달·팝업 기본 동작: 가운데, X·Esc 닫기, 끌어 옮기기(화면 안 가둠), 크기 조정(최소·최대), 창 크기 변경 뒤 화면 안.
 const VIEW = { width: 1440, height: 900 };
 
 // jsdom 에는 PointerEvent 가 없어 fireEvent.pointer* 가 좌표 없는 Event 를 만든다. 마우스 이벤트로 대신한다.

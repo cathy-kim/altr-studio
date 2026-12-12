@@ -69,6 +69,18 @@ test('형식에 없는 칸 오류는 목록에서 바로 지울 수 있다', asy
   expect(next.errors).toEqual([]);
 });
 
+test('내보내기 버튼은 첫 번째 클릭 중 두 번째 클릭을 막는다', async () => {
+  let resolve!: () => void;
+  const slowExport = vi.fn(() => new Promise<void>(r => { resolve = r; }));
+  renderCheck(chooseTier(createWorldGame(base), 'teen'), slowExport);
+  const btn = screen.getByRole('button', { name: 'world.json 내보내기' });
+  await userEvent.click(btn);
+  expect(btn).toBeDisabled();
+  resolve();
+  await vi.waitFor(() => expect(btn).not.toBeDisabled());
+  expect(slowExport).toHaveBeenCalledTimes(1);
+});
+
 test('문서 전체 오류는 옮겨 갈 칸이 없어 누르는 버튼으로 두지 않는다', () => {
   const big = { ...base, lore: '가'.repeat(3000), npcs: Array.from({ length: 6 }, (_, i) => ({ ...mira, id: `p${i}`, persona: '나'.repeat(1500) })) };
   const state = chooseTier(createWorldGame(big), 'teen');

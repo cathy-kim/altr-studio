@@ -5,10 +5,11 @@
  *
  * 공개판에 들어가는 파일이다: World 창·계정 연결(main/world-*)·Story 엔진을 가져오지 않는다(studio-world-boundary.test.ts).
  */
-import { open } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { lstat, mkdir, open, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { WORLD_MAX_BYTES, storyPackToWorld, validateWorld, withEngineKeys, type StoryPackInput, type WorldError } from '@altr/world-format';
-import type { Pack, StudioExport } from '@opencharacter/core/studio';
+import type { Pack, StudioExport, StudioWorldDraft, StudioWorldDraftSave } from '@opencharacter/core/studio';
 
 /** 등급을 고르지 않은 문서의 오류 코드. 편집기(game-model TIER_REQUIRED)와 같은 값이다. */
 export const TIER_REQUIRED = 'tier_required';
@@ -92,4 +93,46 @@ export async function exportWorld(dir: string, id: string, world: unknown, readP
   const doc = world !== undefined ? world : draft !== undefined ? draft : await converted(readPack);
   const bytes = worldJsonBytes(doc, world !== undefined ? draft : undefined);
   return { format: 'world', name: id + '.world.json', bytes };
+}
+
+/** 팩의 World 게임 초안을 읽는다. 없으면 world 가 없고, 상한보다 크거나 JSON 이 아니면 WorldExportError 로 던진다. */
+export async function loadWorldDraft(dir: string): Promise<StudioWorldDraft> {
+  const world = await readDraft(dir);
+  return world === undefined ? {} : { world };
+}
+
+/**
+ * 편집기 문서를 팩의 world/world.json 초안으로 저장한다. 에이전트 도구 write_world 와 같은 규칙이다:
+ * 저장본을 prev 로 엔진 키를 잇고, 검사를 통과한 문서만 임시 파일을 거쳐 바꿔 넣는다. 등급을 고르지 않은 문서도 저장하되
+ * 등급을 채워 넣지 않는다(내보내기·올리기는 여전히 등급을 요구한다). 읽을 수 없는 저장본은 엔진 키를 잃지 않게 덮어쓰지 않는다.
+ */
+export async function saveWorldDraft(dir: string, world: unknown): Promise<StudioWorldDraftSave> {
+  let prev: unknown;
+  try {
+    prev = await readDraft(dir);
+  } catch (error) {
+    if (error instanceof WorldExportError) return { ok: false, errors: error.errors.map(({ path, code, message }) => ({ path, code, message })) };
+    throw error;
+  }
+  const result = validateWorld(withEngineKeys(world, prev), prev === undefined ? {} : { prev });
+  if (!result.ok) return { ok: false, errors: result.errors.map(({ path, code, message }) => ({ path, code, message })) };
+  const folder = join(dir, 'world');
+  const info = await lstat(folder).catch((error: NodeJS.ErrnoException) => { if (error.code === 'ENOENT') return undefined; throw error; });
+  // world 폴더나 초안이 링크·다른 종류면 쓰지 않는다(write_world 와 같다). 화면이 칸 오류처럼 보이게 오류로 돌려준다.
+  const linked = [{ path: 'world/world.json', code: 'bad_draft_path', message: '' }];
+  if (info && !info.isDirectory()) return { ok: false, errors: linked };
+  const target = info && await lstat(join(dir, WORLD_DRAFT_PATH)).catch((error: NodeJS.ErrnoException) => { if (error.code === 'ENOENT') return undefined; throw error; });
+  if (target && !target.isFile()) return { ok: false, errors: linked };
+  if (!info) await mkdir(folder, { mode: 0o700 });
+  // 들여쓴 글이 32KB 를 넘으면 한 줄로 쓴다(write_world 와 같다).
+  const indented = JSON.stringify(result.world, null, 2) + '\n';
+  const pretty = new TextEncoder().encode(indented).length <= WORLD_MAX_BYTES ? indented : JSON.stringify(result.world);
+  const temp = join(folder, '.world-' + randomUUID() + '.json');
+  try {
+    await writeFile(temp, pretty, { flag: 'wx', mode: 0o600 });
+    await rename(temp, join(dir, WORLD_DRAFT_PATH));
+  } finally {
+    await rm(temp, { force: true });
+  }
+  return { ok: true, world: result.world };
 }

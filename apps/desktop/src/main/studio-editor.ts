@@ -1,24 +1,36 @@
-import { desktopMessages } from './locale/messages/desktopMessages.ts';
+import { desktopMessages, type DesktopMessageKey } from './locale/messages/desktopMessages.ts';
+import type { Locale } from '@opencharacter/core/locale';
 import { randomUUID } from 'node:crypto';
 import { mkdir, mkdtemp, readdir, readFile, realpath, rename, rm, writeFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import { imageInfo } from '@opencharacter/core/studio';
-import { buildOcpack, canonicalJson, CharacterSchema, DocumentRewriteError, loadPack, LoreEntrySchema, MAX_ABOUT_BYTES, MAX_DETAIL_HTML_BYTES, PackGenresSchema, PackManifestSchema, readLorebook, readOcpack, readPackAbout, readPackDetailHtml, rewriteCharactersDocument, rewriteLoreDocument, rewriteStoryDocument, StorySchema, type ChatProviderId, type DraftInput, type DraftMessage, type LoreEntry, type StudioChatChange, type StudioChatDepth, type StudioEditor } from '@opencharacter/core/studio';
+import { buildOcpack, canonicalJson, CharacterSchema, DocumentRewriteError, type DocumentRewriteReason, loadPack, LoreEntrySchema, MAX_ABOUT_BYTES, MAX_DETAIL_HTML_BYTES, PackGenresSchema, PackManifestSchema, readLorebook, readOcpack, readPackAbout, readPackDetailHtml, rewriteCharactersDocument, rewriteLoreDocument, rewriteStoryDocument, StorySchema, type ChatProviderId, type DraftInput, type DraftMessage, type LoreEntry, type StudioChatChange, type StudioChatDepth, type StudioEditor } from '@opencharacter/core/studio';
 import { createRefreshLock, nodePackFs, readPackFolder, scaffoldPack } from '@opencharacter/node/studio';
 import { createDraftModel, type DraftModelHost, type PackRevision } from './draft-model.ts';
 import { dropLocalSignature, verifyLocalPackSignature } from './pack-signature.ts';
 
+/** 저장 거절 이유(core 의 사유 코드)마다 사용자에게 보일 문구. core 는 코드만 주고, 문구는 앱 언어로 여기서 고른다. */
+const REJECTED: Record<DocumentRewriteReason, DesktopMessageKey> = {
+  changed: 'anotherEditWasSavedReopenTheWork',
+  unreadable: 'saveRejectedFileUnreadable',
+  unpatchable: 'saveRejectedFileUnpatchable',
+};
+
+/** 저장 거절 문구. file 은 사용자에게 보일 파일 이름이다. */
+export function saveRejectedMessage(reason: DocumentRewriteReason, file: string, locale?: Locale): string {
+  return desktopMessages(REJECTED[reason], { file }, locale);
+}
+
 /**
- * 원문 YAML 을 고쳐 쓴 글. 원문이 읽은 뒤 바뀌었거나 깨졌으면 다시 열라고 알리고, 원문 모양을 고쳐 쓸 수 없으면
- * 파일을 먼저 정리하라고 알린다. 어느 쪽이든 파일을 통째로 새로 쓰지 않는다.
+ * 원문 YAML 을 고쳐 쓴 글. 원문이 읽은 뒤 바뀌었으면 다시 열라고, 깨졌으면 파일을 고친 뒤 다시 열라고, 원문 모양(별칭)
+ * 때문에 고쳐 쓸 수 없으면 파일을 먼저 정리하라고 알린다. 어느 쪽이든 파일을 통째로 새로 쓰지 않는다.
  */
 function rewritten(file: string, text: (source: string) => string, source: string): string {
   try {
     return text(source);
   } catch (cause) {
     if (!(cause instanceof DocumentRewriteError)) throw cause;
-    if (cause.reason === 'unpatchable') throw new Error(`${basename(file)}: ${cause.message}`, { cause });
-    throw new Error(desktopMessages('anotherEditWasSavedReopenTheWork'), { cause });
+    throw new Error(saveRejectedMessage(cause.reason, basename(file)), { cause });
   }
 }
 
@@ -34,7 +46,7 @@ async function saveLore(dir: string, id: string, previous: LoreEntry[], value: L
   if (!loaded.ok || loaded.pack.manifest.id !== id) throw new Error('작품을 다시 여세요.');
   const next = LoreEntrySchema.array().parse(value);
   if (new Set(next.map(entry => entry.id)).size !== next.length) throw new Error('배경 지식 항목의 id 가 겹칩니다.');
-  if (canonicalJson(byId(loaded.pack.lore)) !== canonicalJson(byId(previous))) throw new Error('다른 편집이 저장되었습니다. 다시 열어 주세요.');
+  if (canonicalJson(byId(loaded.pack.lore)) !== canonicalJson(byId(previous))) throw new Error(desktopMessages('anotherEditWasSavedReopenTheWork'));
   const files = await readLorebook(nodePackFs(), dir);
   const home = new Map<string, string>();
   for (const { file, entries } of files) for (const entry of entries) {
@@ -68,7 +80,7 @@ async function saveLore(dir: string, id: string, previous: LoreEntry[], value: L
       originals.set(target, source);
       // 원문을 고칠 수 없으면 주석을 버리고 새로 쓰지 않는다 — 작가가 파일을 먼저 정리하게 한다.
       const text = rewriteLoreDocument(source ?? '', entries);
-      if (text === undefined) throw new Error(`배경 지식 파일 ${file} 을 고칠 수 없습니다. 파일에서 먼저 정리하세요.`);
+      if (text === undefined) throw new Error(desktopMessages('loreFileCannotBeRewritten', { file }));
       await writeFile(temp, text, { flag: 'wx', mode: 0o600 });
       temps.push([temp, target]);
     }

@@ -19,6 +19,8 @@ export interface StudioWorkspaceEditor extends StudioEditor {
   layout(id: string): Promise<StudioLayout | null>;
   saveLayout(id: string, layout: StudioLayout): Promise<void>;
   exportFile: NonNullable<StudioEditor['exportFile']>;
+  worldDraft: NonNullable<StudioEditor['worldDraft']>;
+  saveWorldDraft: NonNullable<StudioEditor['saveWorldDraft']>;
   snapshots(id: string): Promise<StudioSnapshotInfo[]>;
   restoreSnapshot(id: string, snapshotId: string, guard?: StudioRestoreGuard): Promise<void>;
   /** 그린 그림을 그 대상의 버전 목록 끝에 쌓고 고른 버전으로 둔다. 이전 버전은 남는다. */
@@ -83,6 +85,12 @@ export function withStudioWorkspace(editor: StudioEditor, options: StudioWorkspa
       await options.check(id, 'edit');
       return exporter.exportFile(id, format, world);
     },
+    // World 게임 초안은 팩 안 파일이라 고칠 수 있는 작가만 읽고 쓴다. 같은 작품의 저장은 하나씩 한다.
+    async worldDraft(id) {
+      await options.check(id, 'edit');
+      return exporter.worldDraft(id);
+    },
+    saveWorldDraft: async (id, world) => { await options.check(id, 'edit'); return serial(id, () => exporter.saveWorldDraft(id, world)); },
     async snapshots(id) {
       await options.check(id, 'edit');
       return (await options.snapshots.list(id)).map(({ id: snapshotId, at, section }) => ({ id: snapshotId, at, section }));

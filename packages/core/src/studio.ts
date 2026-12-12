@@ -47,11 +47,14 @@ export * from './mcp/index.ts';
 export * from './market/currency.ts';
 export * from './market/listing.ts';
 export * from './market/payment-port.ts';
+export * from './market/stripe-checkout.ts';
 export { CONNECT_PAYOUT_COUNTRIES, isConnectPayoutCountry, payoutRail } from './market/payout-rail.ts';
 export type { ConnectAccountState, PayoutRail, PayoutRailInput, PayoutRailKind, PayoutRailReason } from './market/payout-rail.ts';
 
 export * from './legal/versions.ts';
 export * from './sync/work-share.ts';
+export * from './sync/workspace.ts';
+export * from './sync/workspace-client.ts';
 export * from './sync/studio-link.ts';
 export * from './studio/production.ts';
 export * from './studio/production-check.ts';

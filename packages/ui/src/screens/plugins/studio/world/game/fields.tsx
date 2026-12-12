@@ -42,7 +42,13 @@ function useScope(): Scope {
 
 /** 오류 문구. 한국어는 검사기 문장(세부 값 포함)을, 다른 언어는 코드별 번역 문구를 쓴다. */
 export function errorText(error: WorldError, locale: string): string {
-  return locale === 'ko' && error.message ? error.message : t(errorKey(error.code));
+  if (locale === 'ko' && error.message) return error.message;
+  if (error.code === 'too_long') {
+    const m = /최대 (\d+)자/.exec(error.message ?? '');
+    // 상한 값을 못 읽으면 인자가 필요한 문구 대신 값 없는 문구를 쓴다(빠진 인자는 t() 가 던진다).
+    return m ? t(errorKey(error.code), { max: Number(m[1]) }) : t('studio-world.tooLongPlain');
+  }
+  return t(errorKey(error.code));
 }
 
 /** 아래 칸들이 쓰는 편집 함수(칸 부품 밖에서 버튼으로 고칠 때). */
@@ -216,6 +222,98 @@ export function WordsField({ path, label, by = 'comma', optional = true }: Field
   </Row>;
 }
 
+/** 개체 배열에서 { value: id, label: "이름 (id)" } 목록을 만든다. */
+function entityOptions(arr: readonly unknown[]): readonly { value: string; label: string }[] {
+  const result: { value: string; label: string }[] = [];
+  for (const item of arr) {
+    if (typeof item !== 'object' || item === null) continue;
+    const rec = item as Record<string, unknown>;
+    const id = typeof rec['id'] === 'string' ? rec['id'] : '';
+    const name = typeof rec['name'] === 'string' ? rec['name'] : '';
+    if (id && !result.some(o => o.value === id)) result.push({ value: id, label: name ? `${name} (${id})` : id });
+  }
+  return result;
+}
+
+/** doc.npcs 의 id 선택 목록. */
+export function useNpcOptions(): readonly { value: string; label: string }[] {
+  const { doc } = useScope();
+  return entityOptions(Array.isArray(doc.npcs) ? doc.npcs as unknown[] : []);
+}
+
+/** doc.episodes 의 id 선택 목록. */
+export function useEpisodeOptions(): readonly { value: string; label: string }[] {
+  const { doc } = useScope();
+  return entityOptions(Array.isArray(doc.episodes) ? doc.episodes as unknown[] : []);
+}
+
+/** doc.states 의 id 선택 목록. */
+export function useStateOptions(): readonly { value: string; label: string }[] {
+  const { doc } = useScope();
+  return entityOptions(Array.isArray(doc.states) ? doc.states as unknown[] : []);
+}
+
+/** 세계 엔딩(doc.endings)의 id 선택 목록. 아이템 쓰임의 ending 칸이 가리킨다. */
+export function useWorldEndingOptions(): readonly { value: string; label: string }[] {
+  const { doc } = useScope();
+  const endings = (doc as { endings?: unknown }).endings;
+  return entityOptions(Array.isArray(endings) ? endings as unknown[] : []);
+}
+
+/** 한 에피소드의 결말 id 선택 목록(선행 조건의 '끝낸 결말'). */
+export function useEpisodeEndingOptions(epId: unknown): readonly { value: string; label: string }[] {
+  const { doc } = useScope();
+  const eps = Array.isArray(doc.episodes) ? doc.episodes as unknown[] : [];
+  const ep = eps.find(e => typeof e === 'object' && e !== null && (e as Record<string, unknown>)['id'] === epId) as Record<string, unknown> | undefined;
+  return entityOptions(Array.isArray(ep?.['endings']) ? ep['endings'] as unknown[] : []);
+}
+
+/** id 를 가리키는 글 칸에 datalist 제안 목록을 더한 칸. */
+export function SuggestField({ path, label, optional = false, options }: FieldProps & {
+  readonly options: readonly { value: string; label: string }[];
+}) {
+  const { doc, edit } = useScope();
+  const errors = useFieldErrors(path);
+  const raw = getAt(doc, path);
+  const value = typeof raw === 'string' ? raw : raw === undefined ? '' : String(raw);
+  const id = fieldId(path);
+  const listId = `${id}-list`;
+  const change = (next: string) => edit(draft => setAt(draft, path, next, { optional }));
+  return <Row path={path} label={label} errors={errors} inputId={id}>
+    <input id={id} className="wg-input" value={value} list={listId}
+      onChange={event => change(event.target.value)} {...invalidProps(path, errors)} />
+    <datalist id={listId}>{options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</datalist>
+  </Row>;
+}
+
+/** id 목록 칸에 datalist 제안 목록을 더한 칸(쉼표 구분). */
+export function SuggestWordsField({ path, label, optional = true, options }: FieldProps & {
+  readonly options: readonly { value: string; label: string }[];
+}) {
+  const { doc, edit } = useScope();
+  const errors = useFieldErrors(path, true);
+  const raw = getAt(doc, path);
+  const words = Array.isArray(raw) ? raw.map(String) : [];
+  const [text, setText] = useState(() => joinWords(words, 'comma'));
+  const joined = joinWords(words, 'comma');
+  useEffect(() => {
+    setText(current => joinWords(splitWords(current, 'comma'), 'comma') === joined ? current : joined);
+  }, [joined]);
+  const id = fieldId(path);
+  const hintId = `${id}-hint`;
+  const change = (next: string) => {
+    setText(next);
+    const parsed = splitWords(next, 'comma');
+    edit(draft => setAt(draft, path, parsed, { optional }));
+  };
+  // 쉼표 목록 칸에 datalist 를 붙이면 브라우저가 칸 전체 값으로 거르고 고르면 칸 전체를 바꾼다. 고를 수 있는 id 는 칸 아래 글로 보인다.
+  return <Row path={path} label={label} errors={errors} inputId={id}>
+    <input id={id} className="wg-input" value={text} placeholder={t('studio-world.commaHint')} aria-describedby={options.length ? hintId : undefined}
+      onChange={event => change(event.target.value)} {...invalidProps(path, errors)} />
+    {options.length ? <small id={hintId} className="wg-hint" data-studio="world-id-hint">{t('studio-world.idChoices', { ids: options.map(o => o.label).join(', ') })}</small> : null}
+  </Row>;
+}
+
 /** 칸 묶음(인물 하나, 하늘 같은). 오류 목록에서 옮겨 올 수 있게 id 를 단다. */
 export function Group({ path, title, children, action }: { readonly path: string; readonly title: string; readonly children: ReactNode; readonly action?: ReactNode }) {
   const errors = useFieldErrors(path);
@@ -267,23 +365,38 @@ function RequiresValue({ path }: { readonly path: string }) {
   return <LooseField path={`${path}.value`} label={t('studio-world.value')} kind={useStateKind(`${path}.id`)} />;
 }
 
+function RequiresAllItem({ item }: { readonly item: string }) {
+  const epOpts = useEpisodeOptions();
+  // 끝낸 결말은 고른 에피소드 안의 결말만 가리킬 수 있다.
+  const endingOpts = useEpisodeEndingOptions(useWorldValue(`${item}.ep`));
+  return <>
+    <SuggestField path={`${item}.ep`} label={t('studio-world.requiresEp')} options={epOpts} />
+    <SuggestWordsField path={`${item}.ends`} label={t('studio-world.requiresEnds')} options={endingOpts} />
+  </>;
+}
+
+function RequiresStateItem({ item }: { readonly item: string }) {
+  const stateOpts = useStateOptions();
+  const npcOpts = useNpcOptions();
+  return <>
+    <SuggestField path={`${item}.id`} label={t('studio-world.effectState')} options={stateOpts} />
+    <SuggestField path={`${item}.npc`} label={t('studio-world.effectNpc')} optional options={npcOpts} />
+  </>;
+}
+
 /** 선행 조건(먼저 끝낼 에피소드·상태 조건·가진 아이템). */
-export function RequiresField({ path, label }: { readonly path: string; readonly label: string }) {
+export function RequiresField({ path, label, optional = true }: { readonly path: string; readonly label: string; readonly optional?: boolean }) {
   return <Group path={path} title={label}>
-    <Repeat path={`${path}.all`} title={t('studio-world.requiresAll')} itemTitle={i => `${t('studio-world.requiresEp')} ${i + 1}`} make={() => ({ ep: '' })}>
-      {item => <>
-        <TextField path={`${item}.ep`} label={t('studio-world.requiresEp')} />
-        <WordsField path={`${item}.ends`} label={t('studio-world.requiresEnds')} />
-      </>}
+    <Repeat path={`${path}.all`} title={t('studio-world.requiresAll')} itemTitle={i => `${t('studio-world.requiresEp')} ${i + 1}`} make={() => ({ ep: '' })} optional={optional}>
+      {item => <RequiresAllItem item={item} />}
     </Repeat>
-    <Repeat path={`${path}.state`} title={t('studio-world.requiresState')} itemTitle={i => `${t('studio-world.requiresState')} ${i + 1}`} make={() => ({ id: '', value: 0 })}>
+    <Repeat path={`${path}.state`} title={t('studio-world.requiresState')} itemTitle={i => `${t('studio-world.requiresState')} ${i + 1}`} make={() => ({ id: '', value: 0 })} optional={optional}>
       {item => <>
-        <TextField path={`${item}.id`} label={t('studio-world.effectState')} />
-        <TextField path={`${item}.npc`} label={t('studio-world.effectNpc')} optional />
+        <RequiresStateItem item={item} />
         <ChoiceField path={`${item}.op`} label={t('studio-world.requiresOp')} group="op" />
         <RequiresValue path={item} />
       </>}
     </Repeat>
-    <WordsField path={`${path}.item`} label={t('studio-world.requiresItem')} />
+    <WordsField path={`${path}.item`} label={t('studio-world.requiresItem')} optional={optional} />
   </Group>;
 }

@@ -219,9 +219,12 @@ export function createWorldAuth(o: WorldAuthOptions) {
         return;
       }
       const code = returned.searchParams.get('code');
+      const error = returned.searchParams.get('error');
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' })
         .end('<!doctype html><meta charset="utf-8"><title>ALTR Studio</title><p>ALTR Studio</p><script>window.close()</script>');
-      if (code) receive(code); else reject(new WorldAuthError('sign_in_canceled'));
+      if (code) receive(code);
+      else if (error === 'invite_required') reject(new WorldAuthError('invite_required'));
+      else reject(new WorldAuthError('sign_in_canceled'));
     });
     const timer = setTimeout(() => reject(new WorldAuthError('sign_in_timeout')), o.timeoutMs ?? SIGN_IN_TIMEOUT_MS);
     try {
@@ -324,3 +327,20 @@ export function createWorldAuth(o: WorldAuthOptions) {
 }
 
 export type WorldAuth = ReturnType<typeof createWorldAuth>;
+
+/**
+ * 환경 변수나 설정에서 받은 World 출처를 검증한다.
+ * - 값이 없거나 빈 문자열이면 defaultOrigin 을 돌려준다.
+ * - 값이 `off` 면 경고 없이 null 을 돌려준다(일부러 World 연결을 끈다).
+ * - 값이 있지만 유효하지 않으면 경고를 남기고 null 을 돌려준다(World 연결 끊기).
+ */
+export function resolveWorldOrigin(raw: unknown, defaultOrigin: string): string | null {
+  if (typeof raw !== 'string' || !raw.trim()) return defaultOrigin;
+  if (raw.trim().toLowerCase() === 'off') return null;
+  const validated = worldPublishOrigin(raw);
+  if (validated === null) {
+    console.warn(`[studio-world] ALTR_WORLD_ORIGIN "${raw}" 이 유효하지 않아 World 연결을 끕니다.`);
+    return null;
+  }
+  return validated;
+}

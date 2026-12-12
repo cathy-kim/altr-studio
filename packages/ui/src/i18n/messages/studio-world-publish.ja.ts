@@ -1,6 +1,6 @@
 export default {
   "title": "World に公開",
-  "notConfigured": "World のアドレスが設定されていないため、公開は使えません。world.json の書き出しはそのまま使えます。",
+  "notConfigured": "World への接続がオフのため、公開は使えません。world.json の書き出しはそのまま使えます。",
   "signedOut": "World アカウントでログインすると、テストプレイと公開申請ができます。",
   "signIn": "World にログイン",
   "signingIn": "ブラウザでログインを完了してください。",
@@ -9,6 +9,7 @@ export default {
   "preview": "テストプレイ",
   "previewHint": "自分だけに見える下書きをブラウザで開きます。",
   "previewOpened": "ブラウザでテストプレイを開きました。",
+  "previewBlocked": "バリデーションエラーをすべて修正してからテストプレイしてください。",
   "submit": "公開申請",
   "submitConfirm": "公開申請すると、自動チェックを通った世界はすぐに World で公開されることがあります。送りますか？",
   "send": "送る",
@@ -32,7 +33,7 @@ export default {
   "err_busy": "送信中です。終わるまでお待ちください。",
   "err_sign_in_canceled": "ログインをキャンセルしました。",
   "err_sign_in_timeout": "ログインの時間が切れました。もう一度お試しください。",
-  "err_not_configured": "World のアドレスが設定されていません。",
+  "err_not_configured": "World への接続がオフです。",
   "err_not_found": "World で見つかりませんでした。",
   "err_unavailable": "World に接続できませんでした。少し待ってからもう一度お試しください。"
 };

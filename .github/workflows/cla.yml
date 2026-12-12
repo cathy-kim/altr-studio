@@ -11,6 +11,8 @@
 #    "rules":[{"type":"restrict_action_events","parameters":{"allowed_events":["issue_comment","pull_request_target"]}}]}
 #   JSON
 #
+# The allowlist (comma-separated GitHub logins) skips the signature check for bots and the repository owner.
+#
 # The policy only covers this file. This workflow never checks out or runs pull request code, which is
 # what keeps `pull_request_target` safe: https://gh.io/securely-using-pull_request_target
 name: CLA
@@ -35,11 +37,12 @@ jobs:
     steps:
       - name: CLA Assistant
         if: (github.event.comment.body == 'recheck' || github.event.comment.body == 'I have read the CLA Document and I hereby sign the CLA') || github.event_name == 'pull_request_target'
-        uses: contributor-assistant/github-action@ca4a40a7d1004f18d9960b404b97e5f30a505a08 # v2.6.1 pinned by SHA because it runs on pull_request_target
+        # Every action here is pinned to a commit SHA, this one most of all: it runs on pull_request_target.
+        uses: contributor-assistant/github-action@ca4a40a7d1004f18d9960b404b97e5f30a505a08 # v2.6.1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           path-to-signatures: signatures/cla.json
           path-to-document: https://github.com/cathy-kim/altr-studio/blob/main/CLA.md
           branch: cla-signatures
-          allowlist: dependabot[bot]
+          allowlist: dependabot[bot],cathy-kim

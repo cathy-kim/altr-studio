@@ -39,9 +39,12 @@ export function createWorldPreview(o: WorldPreviewOptions) {
       return {};
     }
   }
+  /** World 출처와 작품 id 를 합쳐 초안 맵 키를 만든다(계정·주소가 바뀌어도 꼬이지 않는다). */
+  const draftKey = (workId: string): string => `${o.origin}:${workId}`;
   async function remember(workId: string, draft: Draft | undefined): Promise<void> {
     const drafts = await load();
-    if (draft) drafts[workId] = draft; else delete drafts[workId];
+    const key = draftKey(workId);
+    if (draft) drafts[key] = draft; else delete drafts[key];
     await writeFile(path, JSON.stringify(drafts, null, 2) + '\n', { mode: 0o600 });
   }
   const failed = toolFailure;
@@ -53,28 +56,33 @@ export function createWorldPreview(o: WorldPreviewOptions) {
      */
     async preview(workId: string, doc: unknown, options: { overwrite?: boolean } = {}): Promise<WorldResult> {
       if (!workId || workId.length > MAX_WORK_ID) return { ok: false, code: 'not_found' };
-      const checked = validateWorld(withEngineKeys(doc, undefined));
+      let draft = (await load())[draftKey(workId)];
+      // 이미 초안이 있으면 서버의 현재 world 를 가져와 엔진 키를 재사용한다(결함 4).
+      let prevWorld: unknown;
+      if (draft) {
+        const got = await o.call('studio_get', { id: draft.id });
+        if (!got.isError && typeof got.data.version === 'number') {
+          prevWorld = got.data.world;
+          if (options.overwrite) draft = { id: draft.id, version: got.data.version };
+        } else if (options.overwrite) {
+          return failed(got.data);
+        }
+      }
+      const checked = validateWorld(withEngineKeys(doc, prevWorld));
       if (!checked.ok) return { ok: false, code: 'invalid_world', errors: checked.errors };
       const world = checked.world;
-      let draft = (await load())[workId];
       if (!draft) {
         const made = await o.call('studio_create', { title: [...world.name].slice(0, 40).join('') });
         if (made.isError || typeof made.data.id !== 'string') return failed(made.data);
         draft = { id: made.data.id, version: typeof made.data.version === 'number' ? made.data.version : 0 };
         await remember(workId, draft);
       }
-      if (options.overwrite) {
-        const latest = await o.call('studio_get', { id: draft.id });
-        if (latest.isError || typeof latest.data.version !== 'number') return failed(latest.data);
-        draft = { id: draft.id, version: latest.data.version };
-      }
       const saved = await o.call('studio_update', { id: draft.id, version: draft.version, world });
       if (saved.isError) {
         if (saved.data.error === 'not_found') await remember(workId, undefined);
         if (saved.data.error === 'conflict') {
-          // 지금 판을 다시 읽어 둔다. 덮어쓸지는 사용자가 고른다(조용히 덮지 않는다).
-          const latest = await o.call('studio_get', { id: draft.id });
-          if (!latest.isError && typeof latest.data.version === 'number') await remember(workId, { id: draft.id, version: latest.data.version });
+          // 덮어쓸지는 사용자가 고른다(조용히 덮지 않는다). 새 판은 여기서 기억하지 않는다: 취소한 뒤 다시 누르면
+          // 같은 판으로 다시 충돌해 다시 묻고, 덮어쓰기(overwrite)를 고른 경우에만 그때 서버의 최신 판을 읽어 쓴다.
           return { ok: false, code: 'conflict' };
         }
         return failed(saved.data);

@@ -8,3 +8,10 @@ onlyBuiltDependencies:
 # @electron/osx-sign 이 쓰는 isbinaryfile 4 는 일부 YAML 파일에서 RangeError 로 서명을 멈춘다. 5 에서 고쳐졌다.
 overrides:
   "@electron/osx-sign>isbinaryfile": ^5.0.7
+  # electron-builder 26.18.0(최신)도 tar 7 을 쓴다(app-builder-lib 직접, @electron/rebuild>node-gyp 12). tar 8 미만은 경로 탈출·심볼릭 링크 우회 high 다수(GHSA-mhqm-9wj8-w7r4 등).
+  # app-builder-lib 는 tar 를 file 옵션의 promise 로만 부른다(create·extract): tar 8 에서 그대로 동작한다.
+  "app-builder-lib>tar": ^8.0.2
+  # node-gyp 13 은 tar ^8.0.2 를 쓰고, 깨지는 변경은 Node 엔진 범위(^22.22.2 || ^24.15.0 || >=26)뿐이다.
+  "@electron/rebuild>node-gyp": ^13.2.0
+  # cross-spawn 7.1.1 미만은 Windows 배치 파일 명령 주입(critical, GHSA-ghv9-86vm-4v8m). 같은 메이저라 전부 올린다.
+  cross-spawn: ^7.1.2

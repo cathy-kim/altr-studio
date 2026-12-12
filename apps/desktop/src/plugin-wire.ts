@@ -1,5 +1,5 @@
 import type { HostedImages, ImageRequest } from '@opencharacter/ui/studio-app';
-import { createPluginActions, type ManifestParseContext, type parseManifest, type AudioKind, type AudioPlacement, type PluginApi, type PluginIpcCommand, type PluginIpcEvent, type SignupConsent, type ClaudeModel } from '@opencharacter/core/studio';
+import { createPluginActions, pollStudioPresence, STUDIO_WORKSPACE_METHODS, type StudioWorkspaceApi, type ManifestParseContext, type parseManifest, type AudioKind, type AudioPlacement, type PluginApi, type PluginIpcCommand, type PluginIpcEvent, type SignupConsent, type ClaudeModel } from '@opencharacter/core/studio';
 
 import { managementClient, type ManagementCommand } from './management-wire.ts';
 import type { StudioWorldCommand, StudioWorldStatus, WorldListResult, WorldResult, WorldSubmitResult } from './main/studio-world-publish.ts';
@@ -27,6 +27,8 @@ export type Command = PluginIpcCommand
   | { type: 'studio-draw-cancel'; runId: string }
   /** world 는 format 이 'world' 일 때 화면이 고친 세계 문서(main 이 다시 검사한다). */
   | { type: 'studio-export'; id: string; format: import('@opencharacter/core/studio').StudioExportFormat; world?: unknown }
+  | { type: 'studio-world-draft'; id: string }
+  | { type: 'studio-world-draft-save'; id: string; world: unknown }
   | { type: 'studio-examples' }
   | { type: 'studio-snapshots'; id: string }
   | { type: 'studio-snapshot-restore'; id: string; snapshotId: string }
@@ -45,6 +47,8 @@ export type Command = PluginIpcCommand
   | { type: 'link-rotate'; id: string }
   | { type: 'link-revoke'; id: string }
   | { type: 'link-open'; input: string }
+  /** 워크스페이스(팀). method 는 STUDIO_WORKSPACE_METHODS 중 하나이고, main 이 목록 밖 이름을 거절한다. */
+  | { type: 'workspace'; method: import('@opencharacter/core/studio').StudioWorkspaceMethod; args: unknown[] }
   | { type: 'check-writing'; work: { id: string; text: string } }
   | { type: 'manifest-check'; raw: unknown; origin: 'market' | 'file' }
   | { type: 'management'; request: ManagementCommand }
@@ -91,6 +95,30 @@ export function createStudioWorldClient(wire: StudioWorldWire) {
 }
 
 type Subscribe = (listener: (event: PluginIpcEvent) => void) => () => void;
+
+/** 창이 보이는지와 다시 보일 때(렌더러 document). document 가 없으면(시험) 늘 보이는 것으로 본다. */
+interface VisibilityDocument { visibilityState?: string; addEventListener(type: 'visibilitychange', fn: () => void): void; removeEventListener(type: 'visibilitychange', fn: () => void): void }
+const visibleDocument = () => (globalThis as { document?: VisibilityDocument }).document;
+
+/** 워크스페이스 IPC 클라이언트. onPresence 는 창이 보일 때만 하트비트를 보낸다(core pollStudioPresence). */
+export function workspaceClient(call: <T>(cmd: Command) => Promise<T>): StudioWorkspaceApi {
+  const methods = Object.fromEntries(STUDIO_WORKSPACE_METHODS.map(method =>
+    [method, (...args: unknown[]) => call({ type: 'workspace', method, args })])) as unknown as Omit<StudioWorkspaceApi, 'onPresence'>;
+  return {
+    ...methods,
+    onPresence: (packId, focus, listener) => pollStudioPresence({
+      presence: methods.presence, packId, focus, listener,
+      visible: () => visibleDocument()?.visibilityState !== 'hidden',
+      onVisible(callback) {
+        const doc = visibleDocument();
+        if (!doc) return () => undefined;
+        const onChange = () => { if (doc.visibilityState !== 'hidden') callback(); };
+        doc.addEventListener('visibilitychange', onChange);
+        return () => doc.removeEventListener('visibilitychange', onChange);
+      },
+    }),
+  };
+}
 /** 프리로드가 window.pluginWire 로 여는 중계. 렌더러가 이 위에 createPluginClient 를 만든다. */
 export interface PluginWire { invoke(cmd: Command): Promise<unknown>; subscribe: Subscribe }
 export function createPluginClient(invoke: (cmd: Command) => Promise<unknown>, subscribe: Subscribe) {
@@ -140,6 +168,8 @@ export function createPluginClient(invoke: (cmd: Command) => Promise<unknown>, s
       draw: input => call({ type: 'studio-draw', input }),
       cancelDraw: runId => call({ type: 'studio-draw-cancel', runId }),
       exportFile: (id, format, world) => call({ type: 'studio-export', id, format, ...(world === undefined ? {} : { world }) }),
+      worldDraft: id => call({ type: 'studio-world-draft', id }),
+      saveWorldDraft: (id, world) => call({ type: 'studio-world-draft-save', id, world }),
       examples: () => call({ type: 'studio-examples' }),
       snapshots: id => call({ type: 'studio-snapshots', id }),
       restoreSnapshot: (id, snapshotId) => call({ type: 'studio-snapshot-restore', id, snapshotId }),
@@ -163,6 +193,7 @@ export function createPluginClient(invoke: (cmd: Command) => Promise<unknown>, s
       revoke: id => call({ type: 'link-revoke', id }),
       open: input => call({ type: 'link-open', input }),
     },
+    workspace: workspaceClient(call),
     management: managementClient(request => call({ type: 'management', request }), fn => subscribe(e => { if (e.type === 'first-use') fn(); })),
     connections: { providers: () => call({ type: 'mcp-providers' }), login: url => call({ type: 'mcp-login', url }),
       probe: (url, apiKey, anonymous) => call({ type: 'mcp-probe', url, apiKey, anonymous }),

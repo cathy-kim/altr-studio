@@ -254,4 +254,8 @@ export const WORLD_GAME_MESSAGE_KEYS = [
   'personaFields', 'personaField', 'personaVisibility', 'personaNpcs', 'personaAsk', 'personaRequired', 'episodeAsk',
   'tier', 'tierTeen', 'tierGeneral', 'tierAdult', 'tierTeenHint', 'tierGeneralHint', 'tierAdultHint',
   'errors', 'errorsNone', 'errorCount', 'jump', 'export', 'exportBlockedTier', 'exportBlockedErrors', 'exportReady',
+  // 작품 초안 저장·불러오기·변환 보고(WorldPanel·useWorldGame)
+  'exportRejected', 'draftLoading', 'draftFromFile', 'draftFromPack', 'draftLoadFailed', 'draftSaving', 'draftSaved', 'draftUnsaved', 'draftRejected',
+  'tooLongPlain', 'idChoices',
+  'reimport', 'reimportConfirm', 'reimportYes', 'reimportNo', 'reportTitle', 'reportFilled', 'reportTruncated', 'reportDropped', 'reportLength', 'ratingAdultWarn',
 ] as const;

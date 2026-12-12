@@ -58,3 +58,6 @@ div.wg-error { cursor: default; }
 .wg-root .studio-mini[aria-pressed="true"] { background: var(--oc-studio-text); color: var(--oc-studio-bg); }
 .wg-root .wg-error { background: transparent; color: var(--oc-studio-text); font-size: var(--oc-studio-type-body); }
 .wg-root .wg-error:hover { background: var(--oc-studio-s5); }
+
+/* 쉼표 목록 칸 아래 고를 수 있는 id 안내. */
+.wg-hint { display: block; margin-top: 4px; color: var(--oc-studio-text-2); font-size: var(--oc-type-sm); overflow-wrap: anywhere; }

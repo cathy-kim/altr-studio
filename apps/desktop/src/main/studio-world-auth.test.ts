@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, test } from 'vitest';
 import type { SafeStorageProvider } from './auth-store.ts';
-import { WORLD_AUTH_FILE, WORLD_SCOPE, WorldAuthError, createWorldAuth, worldNetwork, worldPublishOrigin } from './studio-world-auth.ts';
+import { WORLD_AUTH_FILE, WORLD_SCOPE, WorldAuthError, createWorldAuth, resolveWorldOrigin, worldNetwork, worldPublishOrigin } from './studio-world-auth.ts';
 
 const ORIGIN = 'http://127.0.0.1:9';
 const b64url = (buf: Buffer) => buf.toString('base64url');
@@ -78,7 +78,7 @@ let home: string;
 beforeEach(async () => { home = await mkdtemp(join(tmpdir(), 'oc-world-auth-')); });
 
 /** 시스템 브라우저 흉내: 동의 화면 주소를 검사하고 루프백 주소로 코드를 돌려준다. */
-function browser(world: ReturnType<typeof fakeWorld>, opened: URL[], reply: 'code' | 'deny' | 'none' = 'code') {
+function browser(world: ReturnType<typeof fakeWorld>, opened: URL[], reply: 'code' | 'deny' | 'none' | 'invite_required' = 'code') {
   return async (raw: string) => {
     const url = new URL(raw);
     opened.push(url);
@@ -86,6 +86,8 @@ function browser(world: ReturnType<typeof fakeWorld>, opened: URL[], reply: 'cod
     const redirect = new URL(url.searchParams.get('redirect_uri')!);
     if (reply === 'deny') {
       redirect.searchParams.set('error', 'access_denied');
+    } else if (reply === 'invite_required') {
+      redirect.searchParams.set('error', 'invite_required');
     } else {
       const code = 'code-' + opened.length;
       world.codes.set(code, { challenge: url.searchParams.get('code_challenge')!, redirect: redirect.href, scope: url.searchParams.get('scope') ?? '' });
@@ -97,7 +99,7 @@ function browser(world: ReturnType<typeof fakeWorld>, opened: URL[], reply: 'cod
   };
 }
 
-function auth(world: ReturnType<typeof fakeWorld>, opened: URL[] = [], options: { available?: boolean; reply?: 'code' | 'deny' | 'none'; timeoutMs?: number; now?: () => number } = {}) {
+function auth(world: ReturnType<typeof fakeWorld>, opened: URL[] = [], options: { available?: boolean; reply?: 'code' | 'deny' | 'none' | 'invite_required'; timeoutMs?: number; now?: () => number } = {}) {
   return createWorldAuth({
     origin: ORIGIN, home, storage: storage(options.available ?? true),
     network: worldNetwork(ORIGIN, () => { throw new Error('pinned network is for https only'); }, world.fetch),
@@ -172,6 +174,13 @@ describe('createWorldAuth 로그인', () => {
     const world = fakeWorld();
     await expect(auth(world, [], { reply: 'deny' }).signIn()).rejects.toMatchObject({ code: 'sign_in_canceled' });
     await expect(auth(world, [], { reply: 'none', timeoutMs: 30 }).signIn()).rejects.toMatchObject({ code: 'sign_in_timeout' });
+    expect(world.calls).toEqual([]);
+    expect(await readdir(home)).toEqual([]);
+  });
+
+  test('브라우저에서 invite_required 오류로 돌아오면 invite_required 를 낸다', async () => {
+    const world = fakeWorld();
+    await expect(auth(world, [], { reply: 'invite_required' }).signIn()).rejects.toMatchObject({ code: 'invite_required' });
     expect(world.calls).toEqual([]);
     expect(await readdir(home)).toEqual([]);
   });
@@ -283,5 +292,51 @@ describe('createWorldAuth 갱신', () => {
     const error = await session.refreshAuth('Bearer access-0').catch((cause: unknown) => cause);
     expect(error).toBeInstanceOf(WorldAuthError);
     expect(String((error as Error).message)).not.toMatch(/access-0|refresh-0/);
+  });
+});
+
+describe('resolveWorldOrigin', () => {
+  const DEFAULT = 'https://world.altr.io';
+
+  test('값이 없거나 빈 문자열이면 defaultOrigin 을 돌려준다', () => {
+    expect(resolveWorldOrigin(undefined, DEFAULT)).toBe(DEFAULT);
+    expect(resolveWorldOrigin('', DEFAULT)).toBe(DEFAULT);
+    expect(resolveWorldOrigin('  ', DEFAULT)).toBe(DEFAULT);
+    expect(resolveWorldOrigin(null, DEFAULT)).toBe(DEFAULT);
+  });
+
+  test('유효한 https 주소는 경로를 제거한 origin 을 돌려준다', () => {
+    expect(resolveWorldOrigin('https://world.example.com/path', DEFAULT)).toBe('https://world.example.com');
+  });
+
+  test('유효한 로컬 http 주소도 받는다', () => {
+    expect(resolveWorldOrigin('http://127.0.0.1:9000', DEFAULT)).toBe('http://127.0.0.1:9000');
+  });
+
+  test('off 면 경고 없이 null 을 돌려준다(일부러 끈다)', () => {
+    const warns: unknown[] = [];
+    const original = console.warn;
+    console.warn = (...args: unknown[]) => { warns.push(args[0]); };
+    try {
+      expect(resolveWorldOrigin('off', DEFAULT)).toBeNull();
+      expect(resolveWorldOrigin(' OFF ', DEFAULT)).toBeNull();
+      expect(warns).toHaveLength(0);
+    } finally {
+      console.warn = original;
+    }
+  });
+
+  test('유효하지 않은 값이 있으면 경고 후 null 을 돌려준다', () => {
+    const warns: unknown[] = [];
+    const original = console.warn;
+    console.warn = (...args: unknown[]) => { warns.push(args[0]); };
+    try {
+      const result = resolveWorldOrigin('ftp://bad.origin', DEFAULT);
+      expect(result).toBeNull();
+      expect(warns).toHaveLength(1);
+      expect(String(warns[0])).toContain('ftp://bad.origin');
+    } finally {
+      console.warn = original;
+    }
   });
 });

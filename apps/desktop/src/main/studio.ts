@@ -28,8 +28,12 @@ import { assembleStudio, createAppWindow, handleAssetProtocol, openExternal, pic
 import { registerStudioHostIpc } from './studio-ipc.ts';
 import { studioAccessCheck } from './studio-pack-access.ts';
 import { studioTestConnections, testUserDataDir } from './studio-test-mode.ts';
-import { worldPublishOrigin } from './studio-world-auth.ts';
+import { resolveWorldOrigin } from './studio-world-auth.ts';
 import { createStudioWorld, registerStudioWorldIpc } from './studio-world-publish.ts';
+import { releaseLocksOnQuit } from './studio-team-workspace.ts';
+
+/** 공개 Studio 빌드가 설정 없이 붙는 World 출처(운영 World). 공개 MCP OAuth 주소라 비밀이 아니다. */
+const STUDIO_WORLD_DEFAULT_ORIGIN = 'https://world.altr.bio';
 
 // 저장소 위치는 앱이 준비되기 전에 정해야 한다. 배포 빌드는 환경변수로 검사 모드(가짜 연결·격리 저장소)가 켜지지 않는다.
 const e2eUserData = app.isPackaged ? undefined : testUserDataDir(process.env);
@@ -110,7 +114,7 @@ async function main(): Promise<void> {
   const knownListing = async () => null;
   const checkStudioAccess = studioAccessCheck(plugins.api, knownListing);
   const modelHost = studioModelHost({ home, preferences: preferences.read, host, connectorFor: registry.connectorFor });
-  const { studio } = assembleStudio({
+  const { studio, releaseWorkLocks } = assembleStudio({
     home, plugins, host, modelHost, check: checkStudioAccess, knownListing,
     // Studio 채팅·그림: e2e 는 OPENCHARACTER_E2E_STUDIO_CHAT·_DRAW 가짜 턴을 쓴다.
     fake: {
@@ -130,15 +134,18 @@ async function main(): Promise<void> {
     event => !!event && typeof event === 'object' && 'senderFrame' in event && event.senderFrame === window.webContents.mainFrame,
     sendPlugin, plugins.images);
   plugins.addSignedOutListener?.(() => sendPlugin({ type: 'signed-out' }));
-  // ALTR World 올리기(세계 게임 로그인·시험 플레이·공개 신청). 주소는 설정(ALTR_WORLD_ORIGIN)으로만 받는다: 공개 빌드에는 기본 주소가 없어
-  // 설정하지 않으면 꺼져 있다. World 토큰은 이 프로세스의 world-auth.bin(safeStorage)에만 있다.
-  const studioWorld = createStudioWorld({ origin: worldPublishOrigin(process.env.ALTR_WORLD_ORIGIN), home, storage: safeStorage,
+  // ALTR World 올리기(세계 게임 로그인·시험 플레이·공개 신청). 설정(ALTR_WORLD_ORIGIN)이 없으면 운영 World 에 붙고(2026-12-11 운영자 결정),
+  // 다른 World 는 그 주소로, 끄려면 off 로 둔다. World 토큰은 이 프로세스의 world-auth.bin(safeStorage)에만 있다.
+  const studioWorld = createStudioWorld({ origin: resolveWorldOrigin(process.env.ALTR_WORLD_ORIGIN, STUDIO_WORLD_DEFAULT_ORIGIN), home, storage: safeStorage,
     pinned: createNodeMcpNetwork, openUrl: url => shell.openExternal(url) });
   const offWorld = registerStudioWorldIpc(ipcMain, studioWorld,
     event => !!event && typeof event === 'object' && 'senderFrame' in event && event.senderFrame === window.webContents.mainFrame);
   plugins.addMarketLockedListener?.(lock => sendPlugin({ type: 'market-locked', ...lock }));
 
+  const releaseLocks = releaseLocksOnQuit(app, releaseWorkLocks);
   window.on('close', () => {
+    // 잡은 노드 잠금은 요청 통로를 닫기 전에 풀기 시작한다(종료는 releaseLocksOnQuit 이 잠깐 기다린다).
+    void releaseLocks();
     offPlugins();
     offWorld();
     studioWorld.close();

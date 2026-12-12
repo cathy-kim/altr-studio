@@ -11,6 +11,11 @@ import type { CheckoutRequest } from '../market/payment-port.ts';
 import type { SignupConsent } from '../legal/versions.ts';
 import type { WorkShareAccess, WorkShareMember, WorkShareRole, WorkShareSummary } from '../sync/work-share.ts';
 import type { StudioLinkInfo, StudioLinkOpenResponse } from '../sync/studio-link.ts';
+import type {
+  WorkEditRequest, WorkEditRequestKind, WorkPresenceResponse, WorkVisibility, WorkspaceActivity, WorkspaceDetail, WorkspaceInviteResponse,
+  WorkspaceMember, WorkspaceRole, WorkspaceSummary, WorkspaceWork, WorkspaceWorkStatus,
+} from '../sync/workspace.ts';
+import type { WorkShareDetail } from '../sync/work-share.ts';
 import type { PackAudioApi } from '../pack/audio.ts';
 import type { PackListing } from '../market/listing.ts';
 import type { Market } from '../locale/settings.ts';
@@ -94,6 +99,84 @@ export interface StudioLinkApi {
   /** 붙여 넣은 링크 주소(또는 토큰)로 최신 요약을 연다. 형식이 틀리거나 취소됐으면 오류. */
   open(input: string): Promise<StudioLinkOpenResponse>;
 }
+/** 팀 작품 목록 거르기·정렬(GET /v1/workspaces/:id/works 쿼리). assignee 는 계정 id·'none'(담당자 없음)·'me'(나). */
+export interface StudioWorkspaceWorksQuery { assignee?: string; status?: WorkspaceWorkStatus; sort?: 'updated' | 'title' }
+/** 새 워크스페이스. invites 는 만들자마자 보낼 초대, packIds 는 팀으로 옮길 이 기기의 내 작품. */
+export interface StudioWorkspaceCreateInput {
+  name: string; logoUrl?: string; invites?: { emails: string[]; role: WorkspaceRole }; packIds?: string[];
+}
+/** 만든 결과. 옮기지 못한 작품은 failed 에 사유와 함께 남고, 워크스페이스는 그대로 만들어진다. */
+export interface StudioWorkspaceCreated {
+  workspace: WorkspaceSummary; skipped: WorkspaceInviteResponse['skipped']; works: WorkspaceWork[]; failed: { packId: string; message: string }[];
+}
+/** 팀 작품을 이 기기 보관함에 맞춘 결과. added 는 새로 받은 작품, updated 는 최신 리비전을 받은 작품(작품 id). */
+export interface StudioWorkspaceSync {
+  added: string[]; updated: string[];
+  /** 같은 id 의 다른 작품이 이 기기에 있거나(id_in_use) 받다가 실패한(failed) 팀 작품. */
+  skipped: { workId: string; packId: string; reason: 'id_in_use' | 'failed'; message?: string }[];
+}
+/** 지금 보고 있는 노드('<section>:<id>', 예 episode:ep3)와 고치는 중인지. */
+export interface StudioPresenceFocus { node?: string; editing: boolean }
+/** 하트비트 한 번. since 를 주면 그 시각 뒤의 알림만 받는다. */
+export interface StudioPresenceInput extends StudioPresenceFocus { since?: number }
+/**
+ * 접속 표시 응답. locked 는 editing=true 로 잡으려던 노드를 남이 이미 잡고 있었을 때(서버 409 node_locked)의 잡은 사람이고,
+ * 그때 peers·locks·events 는 내 잠금을 그대로 둔 채 다시 읽은 값이다.
+ */
+export type StudioPresence = WorkPresenceResponse & { workId: string; locked?: { node: string; by: string; name: string } };
+/**
+ * 워크스페이스(팀, core sync/workspace.ts). 서버가 features 에 workspace 를 알릴 때만 enabled() 가 true 다.
+ * 팀 작품은 작품 단위 공유(StudioShareApi)와 같은 묶음 경로로 이 기기 보관함에 들이고(sync), 저장하면 같은 길로 올린다.
+ * 관리 행위(초대·역할·내보내기·공개 범위·담당자·상태)는 서버가 관리자인지 다시 본다.
+ */
+export interface StudioWorkspaceApi {
+  enabled(): Promise<boolean>;
+  list(): Promise<WorkspaceSummary[]>;
+  /** 만들고, 초대를 보내고, 고른 내 작품을 팀으로 옮긴 뒤 그 워크스페이스를 지금 작업공간으로 정한다. */
+  create(input: StudioWorkspaceCreateInput): Promise<StudioWorkspaceCreated>;
+  get(id: string): Promise<WorkspaceDetail>;
+  rename(id: string, name: string): Promise<WorkspaceDetail>;
+  /** 팀 로고(https 주소). null 이면 지운다. */
+  setLogo(id: string, logoUrl: string | null): Promise<WorkspaceDetail>;
+  invite(id: string, emails: string[], role: WorkspaceRole): Promise<WorkspaceInviteResponse>;
+  /** 새 링크·새 기한으로 다시 보낸다. role 을 주면 역할도 바꾼다. */
+  resendInvite(id: string, inviteId: string, role?: WorkspaceRole): Promise<WorkspaceDetail>;
+  cancelInvite(id: string, inviteId: string): Promise<WorkspaceDetail>;
+  members(id: string): Promise<WorkspaceMember[]>;
+  setRole(id: string, accountId: string, role: WorkspaceRole): Promise<WorkspaceDetail>;
+  /** 멤버를 내보낸다. 나 자신을 내보내 더 볼 수 없으면 null. */
+  removeMember(id: string, accountId: string): Promise<WorkspaceDetail | null>;
+  /** 이 워크스페이스에서 나간다. 지금 작업공간이었으면 개인으로 돌아간다. */
+  leave(id: string): Promise<void>;
+  works(id: string, query?: StudioWorkspaceWorksQuery): Promise<WorkspaceWork[]>;
+  /** 팀 작품 목록을 보고 아직 없는 작품은 받아 들이고, 서버 리비전이 앞선 작품은 최신본을 받는다(받기 전 백업). */
+  sync(id: string): Promise<StudioWorkspaceSync>;
+  /** 이 기기의 내 작품을 팀으로 옮긴다. 아직 공유 작품이 아니면 먼저 올린다. */
+  addWork(id: string, packId: string, visibility?: WorkVisibility): Promise<WorkspaceWork[]>;
+  /** 팀 작품을 개인 공유 작품으로 되돌린다(소유자만). */
+  removeWork(id: string, workId: string): Promise<WorkspaceWork[]>;
+  /** 담당자·진행 상태(관리자만). assigneeAccountId null 은 담당자 비우기. */
+  setWork(id: string, workId: string, change: { assigneeAccountId?: string | null; status?: 'draft' | 'review' }): Promise<WorkspaceWork[]>;
+  /** 팀 작품의 공개 범위(소유자·팀 관리자만). */
+  setVisibility(workId: string, visibility: WorkVisibility): Promise<WorkShareDetail>;
+  requests(id: string): Promise<WorkEditRequest[]>;
+  createRequest(id: string, workId: string, kind: WorkEditRequestKind): Promise<WorkEditRequest>;
+  decide(id: string, requestId: string, decision: 'approve' | 'decline', grant?: 'work' | 'workspace'): Promise<WorkEditRequest>;
+  activity(id: string): Promise<WorkspaceActivity[]>;
+  /** 초대 토큰(메일 링크의 # 뒤)으로 들어간다. 들어간 워크스페이스를 지금 작업공간으로 정한다. */
+  accept(token: string): Promise<WorkspaceSummary>;
+  decline(token: string): Promise<void>;
+  /** 하트비트 한 번(작품을 연 동안). 이 기기의 작품이 공유·팀 작품이 아니거나 서버가 접속 표시를 끈 상태면 null. */
+  presence(packId: string, input: StudioPresenceInput): Promise<StudioPresence | null>;
+  /**
+   * 작품을 연 동안 WORK_PRESENCE_INTERVAL_MS 마다 하트비트를 보내고 응답을 넘긴다(창이 보일 때만). 멈추는 함수를 돌려주고,
+   * 멈출 때 고치는 중이었으면 잠금을 푸는 하트비트를 한 번 보낸다. 렌더러 쪽 구현만 둔다(메인·원격은 presence 를 쓴다).
+   */
+  onPresence?(packId: string, focus: () => StudioPresenceFocus, listener: (presence: StudioPresence) => void): () => void;
+  /** 마지막으로 고른 작업공간(워크스페이스 id, 개인이면 null). 그 사이 나갔거나 사라졌으면 null 로 되돌린다. */
+  current(): Promise<string | null>;
+  setCurrent(id: string | null): Promise<void>;
+}
 /** Studio 작업 화면의 탭. 미리보기 탭은 옛 "플레이" 를 대신한다. */
 export const STUDIO_TABS = ['flow', 'canvas', 'preview', 'assets', 'docs'] as const;
 export type StudioTab = typeof STUDIO_TABS[number];
@@ -138,6 +221,12 @@ export interface StudioPlayTurn {
 /** 내보내기: 팩 파일 .ocpack, 원고 .docx, 이미지 묶음 .zip, ALTR World 게임 .world.json(segye.world/1) */
 export type StudioExportFormat = 'ocpack' | 'docx' | 'zip' | 'world';
 export interface StudioExport { format: StudioExportFormat; name: string; bytes: Uint8Array }
+/** 팩의 World 게임 초안(world/world.json). 없으면 world 가 없다. */
+export interface StudioWorldDraft { world?: unknown }
+/** 초안 저장 결과. 검사를 통과한 문서만 저장하고(ok) 저장한 정규화 문서를 돌려준다. 통과하지 못하면 저장하지 않고 오류를 돌려준다. */
+export type StudioWorldDraftSave =
+  | { ok: true; world: unknown }
+  | { ok: false; errors: { path: string; code: string; message: string }[] };
 /** Studio 채팅 한 턴의 입력. input 은 대기열에서 붙은 글이 먼저, 보낸 글이 끝이다. */
 export interface StudioChatInput {
   runId: string;
@@ -236,6 +325,10 @@ export interface StudioEditor {
    * 등급을 고르지 않았거나 오류가 있으면 바이트 없이 거절한다.
    */
   exportFile?(id: string, format: StudioExportFormat, world?: unknown): Promise<StudioExport>;
+  /** 팩의 World 게임 초안(world/world.json, 에이전트 write_world 나 편집기가 저장한 것)을 읽는다. 읽을 수 없는 파일이면 던진다. */
+  worldDraft?(id: string): Promise<StudioWorldDraft>;
+  /** 편집기 문서를 World 게임 초안으로 저장한다. 저장본을 prev 로 엔진 키를 잇고, 검사를 통과한 문서만 쓴다(write_world 와 같은 규칙). */
+  saveWorldDraft?(id: string, world: unknown): Promise<StudioWorldDraftSave>;
   /** Studio 채팅 한 턴. 연결한 모델로 작품을 고치고, 바꾼 값은 changes 로 돌려준다(팩에 쓰는 일은 화면이 한다). */
   chat?(input: StudioChatInput): Promise<StudioChatReply>;
   cancelChat?(runId: string): Promise<void>;
@@ -550,6 +643,8 @@ export interface PluginApi {
   share?: StudioShareApi;
   /** Studio 작업 공유 링크(보기 전용). 서버가 features 에 studio-link 를 알릴 때만 state().enabled 가 true 다. */
   link?: StudioLinkApi;
+  /** 워크스페이스(팀). 서버가 features 에 workspace 를 알릴 때만 enabled() 가 true 다. */
+  workspace?: StudioWorkspaceApi;
   management?: import('./management.ts').PluginManagement;
   host?: 'desktop';
   runHistory?(): Promise<PluginRunSummary[]>;

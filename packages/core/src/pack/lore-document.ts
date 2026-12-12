@@ -217,13 +217,14 @@ export function rewriteYamlDocument(source: string, previous: unknown, next: unk
  */
 export type DocumentRewriteReason = 'changed' | 'unreadable' | 'unpatchable';
 
+// 개발자용 기록 문구. 사용자에게 보일 말은 부른 쪽(앱)이 reason 으로 자기 언어 문구를 고른다(core 는 화면 언어를 모른다).
 const REASON_TEXT: Record<DocumentRewriteReason, string> = {
-  changed: '파일이 읽은 뒤에 바뀌었습니다. 다시 열어 주세요.',
-  unreadable: '파일을 읽을 수 없습니다. 파일에서 먼저 정리하세요.',
-  unpatchable: '파일 모양 때문에 바뀐 칸만 고쳐 쓸 수 없습니다. 파일에서 먼저 정리하세요.',
+  changed: 'document rewrite refused (changed): the file changed after it was read',
+  unreadable: 'document rewrite refused (unreadable): the file is not valid YAML or does not match the schema',
+  unpatchable: 'document rewrite refused (unpatchable): the changed fields cannot be patched in place (for example a YAML alias)',
 };
 
-/** 원문 고쳐 쓰기를 거절할 때 던진다. 부른 쪽은 reason 으로 사용자에게 알릴 말을 고른다. */
+/** 원문 고쳐 쓰기를 거절할 때 던진다. 부른 쪽은 reason 으로 사용자에게 알릴 말을 고른다(message 는 개발자용 영어 기록). */
 export class DocumentRewriteError extends Error {
   readonly reason: DocumentRewriteReason;
   constructor(reason: DocumentRewriteReason) {
